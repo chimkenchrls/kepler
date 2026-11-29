@@ -1,13 +1,17 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { CategoryIcon } from '../../components/CategoryIcon';
+import { Screen } from '../../components/Screen';
+import { Label, Pill, Surface } from '../../components/ui';
 import { categoryLimits } from '../../db/budget';
 import { type Category, type CategoryType, listCategories, swapCategories, unarchiveCategory } from '../../db/categories';
 import { monthOf, today } from '../../rules/dates';
 import { formatAmount } from '../../rules/money';
+import { colors, fonts, radii, type as text } from '../../theme';
 
 const LISTS: [CategoryType, string][] = [['expense', 'Expense'], ['income', 'Income']];
 
@@ -32,90 +36,99 @@ export default function CategoriesScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      {LISTS.map(([type, title]) => {
+    <Screen header={{ crumb: 'KEPLER / MORE', title: 'Categories', back: true }}>
+      {LISTS.map(([type, title], n) => {
+        const active = lists[type].filter((c) => !c.archived);
         const archived = lists[type].filter((c) => c.archived);
         return (
-        <View key={type}>
-          <Text style={styles.heading}>{title}</Text>
-          {lists[type].filter((c) => !c.archived).map((c, i, list) => (
-            <View key={c.id} style={styles.row}>
-              <Pressable
-                style={styles.rowText}
-                onPress={() => router.push({ pathname: '/categories/edit', params: { id: c.id, type } })}
-                accessibilityRole="button"
-              >
-                <Text style={styles.name}>{c.name}</Text>
-                {c.builtIn === 1 && <Text style={styles.builtIn}>Built-in</Text>}
-                {limits.has(c.id) && <Text style={styles.limit}>{formatAmount(limits.get(c.id)!)}</Text>}
-              </Pressable>
-              <Pressable
-                onPress={() => move(list, i, i - 1)}
-                disabled={i === 0}
-                style={[styles.arrow, i === 0 && styles.disabled]}
-                accessibilityRole="button"
-                accessibilityLabel={`Move ${c.name} up`}
-              >
-                <MaterialIcons name="arrow-upward" size={22} />
-              </Pressable>
-              <Pressable
-                onPress={() => move(list, i, i + 1)}
-                disabled={i === list.length - 1}
-                style={[styles.arrow, i === list.length - 1 && styles.disabled]}
-                accessibilityRole="button"
-                accessibilityLabel={`Move ${c.name} down`}
-              >
-                <MaterialIcons name="arrow-downward" size={22} />
-              </Pressable>
-            </View>
-          ))}
-          <Pressable
-            style={styles.addButton}
-            onPress={() => router.push({ pathname: '/categories/edit', params: { type } })}
-            accessibilityRole="button"
-          >
-            <Text style={styles.addText}>+ Add an {title} Category</Text>
-          </Pressable>
+          <View key={type} style={styles.section}>
+            <Label index={n + 1}>{title}</Label>
+            <Surface style={styles.list}>
+              {active.map((c, i, list) => (
+                <View key={c.id} style={[styles.row, i > 0 && styles.divider]}>
+                  <Pressable
+                    style={styles.rowMain}
+                    onPress={() => router.push({ pathname: '/categories/edit', params: { id: c.id, type } })}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Edit ${c.name}`}
+                  >
+                    <View style={styles.iconDisc}>
+                      <CategoryIcon icon={c.icon} size={18} />
+                    </View>
+                    <Text style={[text.body, styles.name]} numberOfLines={1}>{c.name}</Text>
+                    {c.builtIn === 1 && <Text style={styles.tag}>BUILT-IN</Text>}
+                    {limits.has(c.id) && <Text style={styles.limit}>{formatAmount(limits.get(c.id)!)}</Text>}
+                  </Pressable>
+                  <Pressable
+                    onPress={() => move(list, i, i - 1)}
+                    disabled={i === 0}
+                    style={[styles.arrow, i === 0 && styles.off]}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Move ${c.name} up`}
+                  >
+                    <ChevronUp size={20} color={colors.muted} />
+                  </Pressable>
+                  <Pressable
+                    onPress={() => move(list, i, i + 1)}
+                    disabled={i === list.length - 1}
+                    style={[styles.arrow, i === list.length - 1 && styles.off]}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Move ${c.name} down`}
+                  >
+                    <ChevronDown size={20} color={colors.muted} />
+                  </Pressable>
+                </View>
+              ))}
+            </Surface>
+            <Pill label={`Add an ${title} Category`} variant="outline" onPress={() => router.push({ pathname: '/categories/edit', params: { type } })} />
 
-          {archived.length > 0 && (
-            <Pressable
-              style={styles.archivedToggle}
-              onPress={() => setShowArchived((s) => ({ ...s, [type]: !s[type] }))}
-              accessibilityRole="button"
-              accessibilityState={{ expanded: showArchived[type] }}
-            >
-              <MaterialIcons name={showArchived[type] ? 'expand-less' : 'expand-more'} size={22} />
-              <Text style={styles.archivedTitle}>Archived ({archived.length})</Text>
-            </Pressable>
-          )}
-          {showArchived[type] &&
-            archived.map((c) => (
-              <View key={c.id} style={styles.row}>
-                <Text style={[styles.name, styles.rowText, styles.disabled]}>{c.name}</Text>
-                <Pressable onPress={() => unarchiveCategory(db, c.id).then(load)} accessibilityRole="button" accessibilityLabel={`Unarchive ${c.name}`} hitSlop={8}>
-                  <Text style={styles.addText}>Unarchive</Text>
-                </Pressable>
-              </View>
-            ))}
-        </View>
+            {archived.length > 0 && (
+              <Pressable
+                style={styles.archivedToggle}
+                onPress={() => setShowArchived((s) => ({ ...s, [type]: !s[type] }))}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: showArchived[type] }}
+              >
+                {showArchived[type] ? <ChevronUp size={18} color={colors.muted} /> : <ChevronDown size={18} color={colors.muted} />}
+                <Text style={text.label}>Archived ({archived.length})</Text>
+              </Pressable>
+            )}
+            {showArchived[type] && (
+              <Surface style={styles.list}>
+                {archived.map((c, i) => (
+                  <View key={c.id} style={[styles.row, i > 0 && styles.divider]}>
+                    <View style={[styles.rowMain, styles.off]}>
+                      <View style={styles.iconDisc}>
+                        <CategoryIcon icon={c.icon} size={18} />
+                      </View>
+                      <Text style={[text.body, styles.name]} numberOfLines={1}>{c.name}</Text>
+                    </View>
+                    <Pressable onPress={() => unarchiveCategory(db, c.id).then(load)} accessibilityRole="button" accessibilityLabel={`Unarchive ${c.name}`} hitSlop={8}>
+                      <Text style={styles.link}>Unarchive</Text>
+                    </Pressable>
+                  </View>
+                ))}
+              </Surface>
+            )}
+          </View>
         );
       })}
-    </ScrollView>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, gap: 16 },
-  heading: { fontSize: 14, fontWeight: '600', opacity: 0.6, marginBottom: 4 },
+  section: { gap: 10, marginBottom: 12 },
+  list: { paddingVertical: 4 },
   row: { flexDirection: 'row', alignItems: 'center' },
-  rowText: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12 },
-  name: { fontSize: 16 },
-  builtIn: { fontSize: 12, opacity: 0.6, borderWidth: 1, borderColor: '#999', borderRadius: 4, paddingHorizontal: 6 },
-  limit: { marginLeft: 'auto', fontSize: 14, opacity: 0.6 },
-  arrow: { padding: 10 },
-  disabled: { opacity: 0.2 },
-  addButton: { paddingVertical: 12 },
-  addText: { fontSize: 16, color: '#1565c0' },
-  archivedToggle: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 12 },
-  archivedTitle: { fontSize: 14, fontWeight: '600', opacity: 0.6 },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+  iconDisc: { width: 36, height: 36, borderRadius: radii.pill, backgroundColor: colors.raised, alignItems: 'center', justifyContent: 'center' },
+  name: { flexShrink: 1 },
+  tag: { ...text.label, fontSize: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.lineStrong, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  limit: { ...text.mono, marginLeft: 'auto', color: colors.muted },
+  arrow: { padding: 8 },
+  off: { opacity: 0.3 },
+  archivedToggle: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 },
+  link: { fontFamily: fonts.medium, fontSize: 15, color: colors.text, paddingLeft: 12 },
 });

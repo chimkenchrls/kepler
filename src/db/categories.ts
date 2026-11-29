@@ -6,12 +6,13 @@ import { setCategoryLimit } from './budget';
 
 export type CategoryType = 'expense' | 'income';
 
-export type Category = { id: string; name: string; position: number; builtIn: number; archived: number; entries: number };
+/** `icon` is a saved icon key (see rules/icons), or null for the dot. */
+export type Category = { id: string; name: string; icon: string | null; position: number; builtIn: number; archived: number; entries: number };
 
 /** Every Category of one type, active ones first, in list order, with its Entry count. */
 export function listCategories(db: SQLiteDatabase, type: CategoryType) {
   return db.getAllAsync<Category>(
-    `SELECT id, name, position, built_in AS builtIn, archived,
+    `SELECT id, name, icon, position, built_in AS builtIn, archived,
        (SELECT COUNT(*) FROM entries WHERE category_id = categories.id) AS entries
      FROM categories WHERE type = ? ORDER BY archived, position`,
     type,
@@ -19,16 +20,17 @@ export function listCategories(db: SQLiteDatabase, type: CategoryType) {
 }
 
 /** Adds the Category at the end of its list. */
-export async function addCategory(db: SQLiteDatabase, type: CategoryType, name: string) {
+export async function addCategory(db: SQLiteDatabase, type: CategoryType, name: string, icon: string | null) {
   await db.runAsync(
-    `INSERT INTO categories (id, name, type, position, updated_at)
-     SELECT ?, ?, ?, COALESCE(MAX(position) + 1, 0), ? FROM categories WHERE type = ?`,
-    randomUUID(), name, type, new Date().toISOString(), type,
+    `INSERT INTO categories (id, name, icon, type, position, updated_at)
+     SELECT ?, ?, ?, ?, COALESCE(MAX(position) + 1, 0), ? FROM categories WHERE type = ?`,
+    randomUUID(), name, icon, type, new Date().toISOString(), type,
   );
 }
 
-export async function renameCategory(db: SQLiteDatabase, id: string, name: string) {
-  await db.runAsync('UPDATE categories SET name = ?, updated_at = ? WHERE id = ?', name, new Date().toISOString(), id);
+/** Saves a Category's name and icon. */
+export async function updateCategory(db: SQLiteDatabase, id: string, name: string, icon: string | null) {
+  await db.runAsync('UPDATE categories SET name = ?, icon = ?, updated_at = ? WHERE id = ?', name, icon, new Date().toISOString(), id);
 }
 
 /** Swaps two Categories' places in their list, in one statement so it can't half-apply. */

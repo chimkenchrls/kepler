@@ -1,9 +1,11 @@
 import { randomUUID } from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { defaultIcon, defaultIconNames } from '../rules/icons';
+
 // Schema changes, run in order at app start (ADR 0001). Never edit a step after it has merged:
 // a fix is a new step added to the end of this list.
-const MIGRATIONS: ((db: SQLiteDatabase) => Promise<void>)[] = [
+export const MIGRATIONS: ((db: SQLiteDatabase) => Promise<void>)[] = [
   // 1: the Phase 1 schema, the default Categories and one ₱0 Cash Account.
   async (db) => {
     await db.execAsync(`
@@ -92,6 +94,16 @@ const MIGRATIONS: ((db: SQLiteDatabase) => Promise<void>)[] = [
       "INSERT INTO accounts (id, name, kind, starting_balance, position, updated_at) VALUES (?, 'Cash', 'cash', 0, 0, ?)",
       randomUUID(), now,
     );
+  },
+
+  // 2: Category icons. Defaults still carrying their seeded name get theirs; the rest show the dot.
+  async (db) => {
+    await db.execAsync('ALTER TABLE categories ADD COLUMN icon TEXT');
+    for (const type of ['expense', 'income'] as const) {
+      for (const name of defaultIconNames(type)) {
+        await db.runAsync('UPDATE categories SET icon = ? WHERE type = ? AND name = ?', defaultIcon(type, name), type, name);
+      }
+    }
   },
 ];
 

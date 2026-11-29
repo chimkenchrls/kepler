@@ -1,0 +1,106 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
+
+import { MIGRATIONS, migrate, SCHEMA_VERSION } from './migrations';
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- jest.mock factories can't use imports
+jest.mock('expo-crypto', () => ({ randomUUID: () => require('node:crypto').randomUUID() }));
+
+type Param = string | number | null;
+type Statement = { run: (...p: Param[]) => unknown; get: (...p: Param[]) => unknown; all: (...p: Param[]) => unknown[] };
+// Node's built-in SQLite (Node 22.5+, CI runs 24): no extra dependency. require, because the app has no Node types.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { DatabaseSync } = require('node:sqlite') as { DatabaseSync: new (path: string) => { exec: (sql: string) => void; prepare: (sql: string) => Statement } };
+
+/** Node's built-in SQLite behind the few expo-sqlite methods the migrations use. */
+function openTestDb() {
+  const d = new DatabaseSync(':memory:');
+  const db = {
+    execAsync: async (sql: string) => void d.exec(sql),
+    runAsync: async (sql: string, ...params: Param[]) => d.prepare(sql).run(...params),
+    getFirstAsync: async (sql: string, ...params: Param[]) => d.prepare(sql).get(...params) ?? null,
+    getAllAsync: async (sql: string, ...params: Param[]) => d.prepare(sql).all(...params),
+    withTransactionAsync: async (work: () => Promise<void>) => {
+      d.exec('BEGIN');
+      try {
+        await work();
+        d.exec('COMMIT');
+      } catch (e) {
+        d.exec('ROLLBACK');
+        throw e;
+      }
+    },
+  };
+  return db as unknown as SQLiteDatabase;
+}
+
+/** A database as Phase 1 left it: schema version 1. */
+async function versionOneDb() {
+  const db = openTestDb();
+  await db.withTransactionAsync(async () => {
+    await MIGRATIONS[0](db);
+    await db.execAsync('PRAGMA user_version = 1');
+  });
+  return db;
+}
+
+const icons = (db: SQLiteDatabase) =>
+  db.getAllAsync<{ name: string; type: string; icon: string | null }>('SELECT name, type, icon FROM categories ORDER BY type, position');
+const version = async (db: SQLiteDatabase) => (await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version'))!.user_version;
+
+describe('migration 2: Category icons', () => {
+  test('defaults get their icons; a renamed default and user-made Categories get the dot', async () => {
+    const db = await versionOneDb();
+    await db.runAsync("UPDATE categories SET name = 'Pamasahe' WHERE name = 'Transport'");
+    await db.runAsync("INSERT INTO categories (id, name, type, position, updated_at) VALUES ('u1', 'Ulam', 'expense', 11, 'now')");
+    await db.runAsync("INSERT INTO categories (id, name, type, position, updated_at) VALUES ('u2', 'Bonus', 'income', 4, 'now')");
+
+    await migrate(db);
+
+    const rows = await icons(db);
+    const icon = (type: string, name: string) => rows.find((r) => r.type === type && r.name === name)?.icon;
+    expect(icon('expense', 'Food')).toBe('food');
+    expect(icon('expense', 'Fees')).toBe('fees');
+    expect(icon('expense', 'Pamasahe')).toBeNull();
+    expect(icon('expense', 'Ulam')).toBeNull();
+    expect(icon('income', 'Salary')).toBe('salary');
+    expect(icon('income', 'Other')).toBe('other');
+    expect(icon('income', 'Bonus')).toBeNull();
+    expect(await version(db)).toBe(SCHEMA_VERSION);
+  });
+
+  test('Entries and Accounts survive it unchanged', async () => {
+    const db = await versionOneDb();
+    const cash = (await db.getFirstAsync<{ id: string }>('SELECT id FROM accounts'))!.id;
+    const food = (await db.getFirstAsync<{ id: string }>("SELECT id FROM categories WHERE name = 'Food'"))!.id;
+    await db.runAsync(
+      "INSERT INTO entries (id, kind, amount, date, created_at, account_id, category_id, updated_at) VALUES ('e1', 'expense', 4000, '2026-11-29', 'now', ?, ?, 'now')",
+      cash, food,
+    );
+
+    await migrate(db);
+
+    expect(await db.getAllAsync('SELECT id, amount, category_id AS c FROM entries')).toEqual([{ id: 'e1', amount: 4000, c: food }]);
+    expect(await db.getAllAsync('SELECT name FROM accounts')).toEqual([{ name: 'Cash' }]);
+  });
+
+  test('an empty database migrates all the way, with every default icon set', async () => {
+    const db = openTestDb();
+
+    await migrate(db);
+
+    const rows = await icons(db);
+    expect(rows).toHaveLength(15);
+    expect(rows.every((r) => r.icon !== null)).toBe(true);
+    expect(await version(db)).toBe(SCHEMA_VERSION);
+  });
+
+  test('running it again on an up-to-date database changes nothing', async () => {
+    const db = openTestDb();
+    await migrate(db);
+    await db.runAsync("UPDATE categories SET icon = 'car' WHERE name = 'Transport'");
+
+    await migrate(db);
+
+    expect((await icons(db)).find((r) => r.name === 'Transport')?.icon).toBe('car');
+  });
+});

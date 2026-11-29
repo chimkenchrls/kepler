@@ -1,6 +1,6 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useState } from 'react';
-import { Animated, Pressable, type StyleProp, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Animated, Pressable, type StyleProp, StyleSheet, Text, TextInput, type TextInputProps, View, type ViewStyle } from 'react-native';
 
 import { colors, fonts, radii, space, type } from '../theme';
 
@@ -69,6 +69,11 @@ export function Pill({ label, onPress, variant = 'solid', arrow = false, disable
   );
 }
 
+/** A themed text field. */
+export function Input({ style, ...props }: TextInputProps) {
+  return <TextInput placeholderTextColor={colors.faint} selectionColor={colors.muted} cursorColor={colors.text} {...props} style={[styles.input, style]} />;
+}
+
 /** A rounded track with a fill; red when over. `fraction` is spent / limit and may pass 1. */
 export function ProgressTrack({ fraction, over = false, height = 6 }: { fraction: number; over?: boolean; height?: number }) {
   const width = `${Math.min(Math.max(fraction, 0), 1) * 100}%` as const;
@@ -89,6 +94,7 @@ const styles = StyleSheet.create({
   pillTextSolid: { color: colors.bg },
   arrow: { width: 36, height: 36, borderRadius: radii.pill, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   disabled: { opacity: 0.5 },
+  input: { backgroundColor: colors.raised, borderRadius: radii.small, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingHorizontal: 14, paddingVertical: 12, fontFamily: fonts.regular, fontSize: 16, color: colors.text },
   track: { backgroundColor: colors.track, borderRadius: radii.pill, overflow: 'hidden' },
   fill: { height: '100%', backgroundColor: colors.text, borderRadius: radii.pill },
   fillOver: { backgroundColor: colors.danger },

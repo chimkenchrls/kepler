@@ -24,7 +24,7 @@ export function Screen({ header, children }: { header: Header; children: React.R
       {/* The BlurView must sit outside the view it blurs, so the header comes after the target. */}
       <BlurTargetView ref={target} style={styles.root}>
         <View style={styles.glow} />
-        <ScrollView contentContainerStyle={[styles.content, { paddingTop: headerHeight + space.gutter, paddingBottom: Math.max(tabBar.space, insets.bottom + 32) }]}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingTop: headerHeight + space.gutter, paddingBottom: Math.max(tabBar.space, insets.bottom + 32) }]}>
           {children}
         </ScrollView>
       </BlurTargetView>
