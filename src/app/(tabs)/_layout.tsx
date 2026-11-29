@@ -45,6 +45,7 @@ export default function TabLayout() {
         name="more"
         options={{
           title: 'More',
+          headerShown: false, // Screen draws its own glass header
           tabBarIcon: ({ color, size }) => <MaterialIcons name="more-horiz" color={color as string} size={size} />,
         }}
       />

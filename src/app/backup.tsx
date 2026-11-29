@@ -4,11 +4,14 @@ import { useFocusEffect } from 'expo-router';
 import { shareAsync } from 'expo-sharing';
 import { type SQLiteDatabase, useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
+import { Screen } from '../components/Screen';
+import { Label, Pill, Surface } from '../components/ui';
 import { getBackupStatus, openBackup, restoreBackup, summarize, writeBackup } from '../db/backup';
 import { SCHEMA_VERSION } from '../db/migrations';
 import { checkRestore, lastBackupLabel } from '../rules/backup';
+import { colors, type } from '../theme';
 
 export default function BackupScreen() {
   const db = useSQLiteContext();
@@ -77,26 +80,31 @@ export default function BackupScreen() {
     });
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.label}>Last backup</Text>
-      <Text style={styles.value}>{lastBackupLabel(lastBackup, new Date())}</Text>
+    <Screen header={{ crumb: 'KEPLER / MORE', title: 'Backup', back: true }}>
+      <Surface style={styles.card}>
+        <Label index={1}>Last backup</Label>
+        <Text style={styles.value}>{lastBackupLabel(lastBackup, new Date())}</Text>
+      </Surface>
 
-      <Text style={styles.label}>Back up now</Text>
-      <Text style={styles.hint}>Makes a file with a copy of all your data.</Text>
-      <Pressable style={[styles.button, busy && styles.disabled]} onPress={saveToPhone} disabled={busy} accessibilityRole="button">
-        <Text style={styles.buttonText}>Save to phone</Text>
-      </Pressable>
-      <Pressable style={[styles.button, busy && styles.disabled]} onPress={share} disabled={busy} accessibilityRole="button">
-        <Text style={styles.buttonText}>Share to Drive, Messenger…</Text>
-      </Pressable>
+      <Surface style={styles.card}>
+        <Label index={2}>Back up now</Label>
+        <Text style={type.bodySmall}>Makes a file with a copy of all your data.</Text>
+        <View style={styles.pills}>
+          <Pill label="Save to phone" onPress={saveToPhone} disabled={busy} arrow />
+          <Pill label="Share to Drive, Messenger…" onPress={share} disabled={busy} variant="outline" />
+        </View>
+      </Surface>
 
-      <Pressable style={[styles.button, styles.secondary, styles.gap, busy && styles.disabled]} onPress={restore} disabled={busy} accessibilityRole="button">
-        <Text style={[styles.buttonText, styles.secondaryText]}>Restore from backup</Text>
-      </Pressable>
-      <Text style={styles.hint}>Replaces all your data with a Backup file. Nothing is merged.</Text>
+      <Surface style={styles.card}>
+        <Label index={3}>Restore</Label>
+        <Text style={type.bodySmall}>Replaces all your data with a Backup file. Nothing is merged.</Text>
+        <View style={styles.pills}>
+          <Pill label="Restore from backup" onPress={restore} disabled={busy} variant="outline" />
+        </View>
+      </Surface>
 
-      {message && <Text style={[styles.message, message.error && styles.error]}>{message.text}</Text>}
-    </View>
+      {message && <Text style={[type.body, styles.message, message.error && styles.error]}>{message.text}</Text>}
+    </Screen>
   );
 }
 
@@ -122,16 +130,9 @@ async function confirmReplace(db: SQLiteDatabase, backup: SQLiteDatabase) {
 const entries = (n: number) => `${n} ${n === 1 ? 'Entry' : 'Entries'}`;
 
 const styles = StyleSheet.create({
-  container: { padding: 16, gap: 8 },
-  label: { fontSize: 14 },
-  value: { fontSize: 20, fontWeight: '600', marginBottom: 16 },
-  button: { backgroundColor: '#1565c0', borderRadius: 8, padding: 14, alignItems: 'center', marginTop: 16 },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
-  secondary: { backgroundColor: 'transparent', borderWidth: 1, borderColor: '#1565c0' },
-  secondaryText: { color: '#1565c0' },
-  gap: { marginTop: 32 },
-  disabled: { opacity: 0.5 },
-  hint: { fontSize: 13, opacity: 0.6 },
-  message: { marginTop: 16, fontSize: 15 },
-  error: { color: '#c62828' },
+  card: { gap: 10 },
+  value: { ...type.title, fontSize: 24, letterSpacing: -1.2 },
+  pills: { gap: 10, marginTop: 6 },
+  message: { paddingHorizontal: 4 },
+  error: { color: colors.danger },
 });
