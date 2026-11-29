@@ -25,7 +25,7 @@ The Gemini API key lives only on the backend, loaded from Secret Manager (or a l
 
 ## Build phases
 
-Current phase: **1 is done.** Next: the visual design, pulled forward from Phase 4.
+Current phase: **3, Kepler features.** Phase 1 and the monochrome redesign (pulled forward from Phase 4; spec in `docs/superpowers/specs/2026-11-29-monochrome-redesign-design.md`) are done. Phase 3 goes before Phase 2 because it needs no backend; Phase 2 waits on the backend decisions in `docs/vision.md`.
 
 1. Foundation: manual entry, categories, accounts, monthly budget, transaction list
 2. AI logging: Taglish text/voice, then receipt and screenshot scanning
