@@ -1,5 +1,5 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
@@ -62,7 +62,7 @@ export default function EntriesScreen() {
         keyExtractor={(e) => e.id}
         renderSectionHeader={({ section }) => <Text style={styles.day}>{dayLabel(section.date, todayDate)}</Text>}
         renderItem={({ item: e }) => (
-          <View style={styles.row}>
+          <Pressable style={styles.row} onPress={() => router.push({ pathname: '/entry', params: { id: e.id } })} accessibilityRole="button">
             <View style={styles.rowText}>
               <Text style={styles.category}>{e.kind === 'transfer' ? `${e.accountName} → ${e.toAccountName}` : e.categoryName}</Text>
               <Text style={styles.detail} numberOfLines={1}>
@@ -70,7 +70,7 @@ export default function EntriesScreen() {
               </Text>
             </View>
             <Text style={styles.amount}>{signedAmount(e)}</Text>
-          </View>
+          </Pressable>
         )}
         ListEmptyComponent={<Text style={styles.empty}>No Entries in {monthLabel(month)}.</Text>}
         contentContainerStyle={styles.list}

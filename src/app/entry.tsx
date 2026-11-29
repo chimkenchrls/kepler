@@ -1,6 +1,6 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { router, usePreventRemove } from 'expo-router';
+import { router, Stack, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, ToastAndroid, View } from 'react-native';
@@ -8,24 +8,26 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, ToastAndroid
 import { Chip, Chips } from '../components/Chip';
 import { listAccounts } from '../db/accounts';
 import { type Category, listCategories } from '../db/categories';
-import { addEntry } from '../db/entries';
+import { addEntry, deleteEntry, type EntryRow, getEntry, updateEntry } from '../db/entries';
 import { getSetting } from '../db/settings';
-import { addDays, toLocalDate, today } from '../rules/dates';
-import { type EntryForm, validateEntry } from '../rules/entries';
+import { addDays, shortDate, toLocalDate, today } from '../rules/dates';
+import { type EntryForm, switchKind, validateEntry } from '../rules/entries';
 import { formatAmount } from '../rules/money';
 
 const KINDS = [['expense', 'Expense'], ['income', 'Income'], ['transfer', 'Transfer']] as const;
 
-/** The add form for all three kinds of Entry. */
+/** Adds an Entry of any kind, or edits one when opened with ?id=… */
 export default function EntryScreen() {
   const db = useSQLiteContext();
+  const { id } = useLocalSearchParams<{ id?: string }>();
   const [categories, setCategories] = useState<Record<'expense' | 'income', Category[]>>({ expense: [], income: [] });
   const [accounts, setAccounts] = useState<{ id: string; name: string }[]>([]);
+  const [saved, setSaved] = useState<EntryRow | null>(null); // the Entry being edited, as stored
   // The form's starting values, to tell whether anything changed.
-  const [start, setStart] = useState(() => ({ date: today(), accountId: null as string | null }));
-  const [form, setForm] = useState<EntryForm>({
-    kind: 'expense', amountText: '', date: start.date, categoryId: null, accountId: null, toAccountId: null, feeText: '', note: '',
-  });
+  const [start, setStart] = useState<EntryForm>(() => ({
+    kind: 'expense', amountText: '', date: today(), categoryId: null, accountId: null, toAccountId: null, feeText: '', note: '',
+  }));
+  const [form, setForm] = useState<EntryForm>(start);
   const [pickingDate, setPickingDate] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
@@ -36,17 +38,28 @@ export default function EntryScreen() {
       ([expense, income, accountRows, lastUsed]) => {
         setCategories({ expense, income });
         setAccounts(accountRows);
+        if (id) return;
         // The last-used Account, unless it has since been archived.
         const accountId = accountRows.find((a) => a.id === lastUsed)?.id ?? accountRows[0]?.id ?? null;
         setStart((s) => ({ ...s, accountId }));
         setForm((f) => ({ ...f, accountId }));
       },
     );
-  }, [db]);
+    if (!id) return;
+    getEntry(db, id).then((e) => {
+      if (!e) return;
+      setSaved(e);
+      const pesos = (centavos: number) => formatAmount(centavos).slice(1); // drop the ₱; the rest parses back
+      const loaded: EntryForm = {
+        kind: e.kind, amountText: pesos(e.amount), date: e.date, categoryId: e.categoryId, accountId: e.accountId,
+        toAccountId: e.toAccountId, feeText: e.fee ? pesos(e.fee) : '', note: e.note ?? '',
+      };
+      setStart(loaded);
+      setForm(loaded);
+    });
+  }, [db, id]);
 
-  const changed =
-    form.kind !== 'expense' || form.amountText !== '' || form.categoryId !== null || form.note !== '' ||
-    form.date !== start.date || form.accountId !== start.accountId || form.toAccountId !== null || form.feeText !== '';
+  const changed = (Object.keys(form) as (keyof EntryForm)[]).some((k) => form[k] !== start[k]);
 
   usePreventRemove(changed && !leaving, ({ repeat }) =>
     Alert.alert('Discard changes?', undefined, [
@@ -66,23 +79,47 @@ export default function EntryScreen() {
     const result = validateEntry(form, today());
     if (!result.ok) return setError(result.error);
     try {
-      await addEntry(db, result.entry);
+      await (id ? updateEntry(db, id, result.entry) : addEntry(db, result.entry));
     } catch (e) {
       return setError(`Couldn't save: ${e instanceof Error ? e.message : String(e)}`);
     }
+    leave(`Saved ${formatAmount(result.entry.amount)}`);
+  }
+
+  function leave(message: string) {
     setLeaving(true);
-    ToastAndroid.show(`Saved ${formatAmount(result.entry.amount)}`, ToastAndroid.SHORT); // Android only (spec)
+    ToastAndroid.show(message, ToastAndroid.SHORT); // Android only (spec)
     router.back();
+  }
+
+  function confirmDelete() {
+    if (!id || !saved) return;
+    const what = `${formatAmount(saved.amount)} ${saved.kind === 'transfer' ? `${saved.accountName} → ${saved.toAccountName}` : saved.categoryName}`;
+    Alert.alert(`Delete ${what} on ${shortDate(saved.date)}?`, undefined, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await deleteEntry(db, id);
+          } catch (e) {
+            return setError(`Couldn't delete: ${e instanceof Error ? e.message : String(e)}`);
+          }
+          leave(`Deleted ${what}`);
+        },
+      },
+    ]);
   }
 
   const isToday = form.date === today();
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <Stack.Screen options={{ title: id ? 'Edit entry' : 'New entry' }} />
       <Chips>
         {KINDS.map(([kind, label]) => (
-          // The Categories differ per kind, so a kind change clears the pick.
-          <Chip key={kind} label={label} selected={form.kind === kind} onPress={() => set({ kind, categoryId: null })} />
+          <Chip key={kind} label={label} selected={form.kind === kind} onPress={() => setForm((f) => switchKind(f, kind))} />
         ))}
       </Chips>
 
@@ -93,7 +130,7 @@ export default function EntryScreen() {
         onChangeText={(amountText) => set({ amountText })}
         keyboardType="decimal-pad"
         placeholder="0"
-        autoFocus
+        autoFocus={!id}
       />
 
       {form.kind !== 'transfer' && (
@@ -170,6 +207,12 @@ export default function EntryScreen() {
       <Pressable style={styles.save} onPress={save} accessibilityRole="button">
         <Text style={styles.saveText}>Save</Text>
       </Pressable>
+
+      {id && (
+        <Pressable style={styles.delete} onPress={confirmDelete} accessibilityRole="button">
+          <Text style={styles.deleteText}>Delete</Text>
+        </Pressable>
+      )}
     </ScrollView>
   );
 }
@@ -186,4 +229,6 @@ const styles = StyleSheet.create({
   error: { color: '#c62828', marginTop: 8 },
   save: { marginTop: 16, backgroundColor: '#1565c0', borderRadius: 8, padding: 14, alignItems: 'center' },
   saveText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  delete: { borderWidth: 1, borderColor: '#c62828', borderRadius: 8, padding: 14, alignItems: 'center' },
+  deleteText: { color: '#c62828', fontSize: 16, fontWeight: '600' },
 });

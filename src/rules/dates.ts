@@ -44,6 +44,11 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export function dayLabel(date: string, todayDate: string): string {
   if (date === todayDate) return 'Today';
   if (date === addDays(todayDate, -1)) return 'Yesterday';
+  return shortDate(date);
+}
+
+/** A date as Nov 26. */
+export function shortDate(date: string): string {
   const [, m, d] = date.split('-').map(Number);
   return `${MONTHS[m - 1]} ${d}`;
 }
