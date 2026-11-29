@@ -17,7 +17,7 @@ The Gemini API key lives only on the backend, loaded from Secret Manager (or a l
 ## Tech choices
 
 - App: React Native + Expo + TypeScript (Expo Go for testing on the phone)
-- Navigation: Expo Router, per `AGENTS.md`. Not installed yet: `App.tsx` is still the blank-template entry point.
+- Navigation: Expo Router, per `AGENTS.md`
 - AI: Gemini API, called only from the backend
 - Later: backend on Google Cloud (Cloud Run, Cloud Scheduler, Secret Manager), Terraform, GitHub Actions CI/CD, monitoring, separate dev and prod environments
 - First version has no login
@@ -25,7 +25,7 @@ The Gemini API key lives only on the backend, loaded from Secret Manager (or a l
 
 ## Build phases
 
-Current phase: **0, setup** (scaffold only, no features yet).
+Current phase: **1 is done.** Next: the visual design, pulled forward from Phase 4.
 
 1. Foundation: manual entry, categories, accounts, monthly budget, transaction list
 2. AI logging: Taglish text/voice, then receipt and screenshot scanning
