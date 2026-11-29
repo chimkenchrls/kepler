@@ -1,0 +1,19 @@
+import { randomUUID } from 'expo-crypto';
+import type { SQLiteDatabase } from 'expo-sqlite';
+
+// Small settings live in the database, not AsyncStorage, so a Backup holds them too.
+export type SettingKey = 'last_backup' | 'last_used_account';
+
+export async function getSetting(db: SQLiteDatabase, key: SettingKey) {
+  const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', key);
+  return row?.value ?? null;
+}
+
+export async function setSetting(db: SQLiteDatabase, key: SettingKey, value: string) {
+  const now = new Date().toISOString();
+  await db.runAsync(
+    `INSERT INTO settings (id, key, value, updated_at) VALUES (?, ?, ?, ?)
+     ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+    randomUUID(), key, value, now,
+  );
+}

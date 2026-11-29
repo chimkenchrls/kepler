@@ -1,0 +1,38 @@
+// Dates are 'YYYY-MM-DD' text in the phone's local calendar (ADR 0001), so they sort and compare as text.
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** The phone's local calendar date; a day ends at midnight. */
+export function today(now: Date = new Date()): string {
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** The date as a local Date at noon, so a daylight-saving shift can't move it to another day. */
+export function toLocalDate(date: string): Date {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(y, m - 1, d, 12);
+}
+
+/** The date `days` days later (negative goes back). */
+export function addDays(date: string, days: number): string {
+  const d = toLocalDate(date);
+  d.setDate(d.getDate() + days);
+  return today(d);
+}
+
+/** True for a date after today. Planned spending isn't logged as real. */
+export function isFuture(date: string, todayDate: string): boolean {
+  return date > todayDate;
+}
+
+/** The calendar month ('YYYY-MM') a date counts toward. */
+export function monthOf(date: string): string {
+  return date.slice(0, 7);
+}
+
+/** The first and last date of a month ('YYYY-MM'), both inclusive. */
+export function monthRange(month: string): { start: string; end: string } {
+  const start = `${month}-01`;
+  const [y, m] = month.split('-').map(Number);
+  return { start, end: addDays(today(new Date(y, m, 1, 12)), -1) }; // the day before next month's 1st
+}

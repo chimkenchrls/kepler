@@ -1,8 +1,9 @@
-import { randomUUID } from 'expo-crypto';
 import { File, Paths } from 'expo-file-system';
 import { backupDatabaseAsync, deserializeDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
+import { today } from '../rules/dates';
 import { migrate } from './migrations';
+import { setSetting } from './settings';
 
 /** What Home and the Backup screen need to know about the last Backup. */
 export function getBackupStatus(db: SQLiteDatabase) {
@@ -25,13 +26,8 @@ export function getBackupStatus(db: SQLiteDatabase) {
 export async function writeBackup(db: SQLiteDatabase) {
   const now = new Date();
   // Recorded first, so the file itself knows when it was made (the Restore summary shows it).
-  await db.runAsync(
-    `INSERT INTO settings (id, key, value, updated_at) VALUES (?, 'last_backup', ?, ?)
-     ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
-    randomUUID(), now.toISOString(), now.toISOString(),
-  );
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const file = new File(Paths.cache, `kepler-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.db`);
+  await setSetting(db, 'last_backup', now.toISOString());
+  const file = new File(Paths.cache, `kepler-backup-${today(now)}.db`);
   file.create({ overwrite: true });
   await file.write(await db.serializeAsync());
   return file;

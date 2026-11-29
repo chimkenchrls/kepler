@@ -5,12 +5,15 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ACCOUNT_KINDS } from '../../components/accountKinds';
-import { type Account, listAccounts } from '../../db/accounts';
+import { listAccounts } from '../../db/accounts';
+import { currentBalance } from '../../rules/balance';
 import { formatAmount } from '../../rules/money';
+
+type Row = Awaited<ReturnType<typeof listAccounts>>[number];
 
 export default function AccountsScreen() {
   const db = useSQLiteContext();
-  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [accounts, setAccounts] = useState<Row[]>([]);
 
   // Reload every time the screen comes back into view, e.g. after saving the form.
   useFocusEffect(
@@ -19,9 +22,7 @@ export default function AccountsScreen() {
     }, [db]),
   );
 
-  // shortcut: Current balance is only the Starting balance until Entries exist (#13 adds the balance rule)
-  const balance = (a: Account) => a.startingBalance;
-  const total = accounts.reduce((sum, a) => sum + balance(a), 0);
+  const total = accounts.reduce((sum, a) => sum + currentBalance(a), 0);
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -42,7 +43,7 @@ export default function AccountsScreen() {
             <Text style={styles.name}>{a.name}</Text>
             <Text style={styles.kind}>{ACCOUNT_KINDS[a.kind].label}</Text>
           </View>
-          <Text style={[styles.amount, balance(a) < 0 && styles.negative]}>{formatAmount(balance(a))}</Text>
+          <Text style={[styles.amount, currentBalance(a) < 0 && styles.negative]}>{formatAmount(currentBalance(a))}</Text>
         </Pressable>
       ))}
 
