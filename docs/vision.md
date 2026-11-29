@@ -31,6 +31,10 @@ These are the features most budget apps have.
 
 See `CLAUDE.md` for the phase list and the current phase.
 
+## Decided
+
+- **Daily number** (2026-11-30): money in counted Accounts ÷ days until the next allowance or salary, guessed as one month after the last; it stops dividing when that's late, is fixed for the day, and rolls over at midnight. Overspending shrinks the following days on its own. Payday mode's bills and savings come later. Full design: `docs/superpowers/specs/2026-11-30-daily-number-design.md`.
+
 ## Open questions
 
 These decisions have not been made yet. Each has some context and the options seen so far. None of them is a recommendation.
@@ -48,10 +52,6 @@ These decisions have not been made yet. Each has some context and the options se
 
 ### Kepler features
 
-- **How does the daily number handle overspending?** If today goes ₱100 over, does tomorrow's number shrink, is the overage spread across the remaining days, or does it just show as negative?
-- **What counts as "flexible money"?** Which bills, savings and padala get subtracted before dividing, and how are future bills due before payday handled?
-- **What is the payday schedule?** For example: monthly, semi-monthly on the 15th and 30th, or irregular. This changes "days until payday".
-- **When does a day roll over?** At midnight, or at a set time, for example after the nightly wallet count?
 - **What happens to untracked cash?** Is it just shown, or logged as an "untracked" expense so balances stay correct?
 - **How does voice input work?** On-device speech-to-text with the text sent to Gemini, or audio sent to Gemini directly?
 - **How does the AI test suite run in CI?** It needs a key from CI secrets, has a per-run cost, and needs a decision on whether it runs on every push or on a schedule.
