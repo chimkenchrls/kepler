@@ -16,3 +16,26 @@ export async function addEntry(db: SQLiteDatabase, entry: ValidEntry) {
     await setSetting(db, 'last_used_account', entry.accountId);
   });
 }
+
+export type EntryRow = {
+  id: string;
+  kind: 'expense' | 'income' | 'transfer';
+  amount: number; // centavos
+  date: string;
+  note: string | null;
+  accountName: string;
+  categoryName: string | null; // null for a Transfer
+};
+
+/** One month's Entries, newest day first and newest-created first within a day. Archived names still show. */
+export function listEntries(db: SQLiteDatabase, { start, end }: { start: string; end: string }) {
+  return db.getAllAsync<EntryRow>(
+    `SELECT e.id, e.kind, e.amount, e.date, e.note, a.name AS accountName, c.name AS categoryName
+     FROM entries e
+     JOIN accounts a ON a.id = e.account_id
+     LEFT JOIN categories c ON c.id = e.category_id
+     WHERE e.date BETWEEN ? AND ?
+     ORDER BY e.date DESC, e.created_at DESC`,
+    start, end,
+  );
+}
