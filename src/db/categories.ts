@@ -1,6 +1,9 @@
 import { randomUUID } from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { monthOf, today } from '../rules/dates';
+import { setCategoryLimit } from './budget';
+
 export type CategoryType = 'expense' | 'income';
 
 export type Category = { id: string; name: string; position: number; builtIn: number; archived: number; entries: number };
@@ -36,8 +39,14 @@ export async function swapCategories(db: SQLiteDatabase, a: Category, b: Categor
   );
 }
 
+/** Archives a Category and ends its limit from this month on. Unarchiving doesn't bring the limit back. */
 export async function archiveCategory(db: SQLiteDatabase, id: string) {
-  await db.runAsync('UPDATE categories SET archived = 1, updated_at = ? WHERE id = ?', new Date().toISOString(), id);
+  await db.withTransactionAsync(async () => {
+    await db.runAsync('UPDATE categories SET archived = 1, updated_at = ? WHERE id = ?', new Date().toISOString(), id);
+    if (await db.getFirstAsync('SELECT 1 FROM category_limit_changes WHERE category_id = ?', id)) {
+      await setCategoryLimit(db, monthOf(today()), id, null);
+    }
+  });
 }
 
 /** Brings an Archived Category back at the end of its list. */
@@ -50,7 +59,10 @@ export async function unarchiveCategory(db: SQLiteDatabase, id: string) {
   );
 }
 
-/** Removes a Category for good. The database refuses if any Entry still uses it. */
+/** Removes a Category and its limit history for good. The database refuses (and keeps both) if any Entry still uses it. */
 export async function deleteCategory(db: SQLiteDatabase, id: string) {
-  await db.runAsync('DELETE FROM categories WHERE id = ?', id);
+  await db.withTransactionAsync(async () => {
+    await db.runAsync('DELETE FROM category_limit_changes WHERE category_id = ?', id);
+    await db.runAsync('DELETE FROM categories WHERE id = ?', id);
+  });
 }

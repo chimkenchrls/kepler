@@ -1,24 +1,36 @@
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { Chip, Chips } from '../../components/Chip';
 import { MonthSwitcher } from '../../components/MonthSwitcher';
-import { monthSpending, setMonthlyBudget } from '../../db/budget';
-import type { MonthSpending } from '../../rules/budget';
+import { monthSpending, setCategoryLimit, setMonthlyBudget } from '../../db/budget';
+import { type Category, listCategories } from '../../db/categories';
+import { budgetRefusal, everythingElse, limitRefusal, type MonthSpending } from '../../rules/budget';
 import { monthLabel, monthOf, today } from '../../rules/dates';
 import { formatAmount, parseAmount } from '../../rules/money';
+
+/** Which form is open: the Monthly budget's, or a Category limit's (adding one, or changing an existing one). */
+type Form = { kind: 'budget' } | { kind: 'limit'; categoryId: string | null; adding: boolean } | null;
+
+const amountText = (centavos: number) => formatAmount(centavos).slice(1); // drop the ₱; the rest parses back
 
 export default function BudgetScreen() {
   const db = useSQLiteContext();
   const [currentMonth, setCurrentMonth] = useState(() => monthOf(today()));
   const [month, setMonth] = useState(currentMonth);
   const [spending, setSpending] = useState<MonthSpending | null>(null);
-  const [editing, setEditing] = useState(false);
-  const [amountText, setAmountText] = useState('');
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [form, setForm] = useState<Form>(null);
+  const [amount, setAmount] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(() => monthSpending(db, month).then(setSpending), [db, month]);
+  const load = useCallback(async () => {
+    const [s, c] = await Promise.all([monthSpending(db, month), listCategories(db, 'expense')]);
+    setSpending(s);
+    setCategories(c);
+  }, [db, month]);
 
   // Reload on coming back into view (e.g. after logging an Entry) and on a month change.
   useFocusEffect(
@@ -28,72 +40,132 @@ export default function BudgetScreen() {
     }, [load]),
   );
 
-  // Only the current month's budget can change: past months keep theirs, future ones can't be set ahead.
+  // Only the current month's budget and limits can change: past months keep theirs, future ones can't be set ahead.
   const isCurrent = month === currentMonth;
   const budget = spending?.budget ?? null;
-  const showForm = isCurrent && (budget === null || editing);
+  const limits = spending?.limits ?? [];
+  const rest = spending && everythingElse(spending);
+  const openForm: Form = isCurrent && budget === null ? { kind: 'budget' } : form;
+  const unlimited = categories.filter((c) => !c.archived && !limits.some((l) => l.categoryId === c.id));
 
-  async function save(amount: number | null) {
+  function open(next: Form, centavos: number | null) {
+    setForm(next);
+    setAmount(centavos === null ? '' : amountText(centavos));
+    setError(null);
+  }
+
+  async function save(write: () => Promise<void>) {
     try {
-      await setMonthlyBudget(db, month, amount);
+      await write();
     } catch (e) {
       return setError(`Couldn't save: ${e instanceof Error ? e.message : String(e)}`);
     }
-    setEditing(false);
-    setError(null);
+    open(null, null);
     await load();
   }
 
   function submit() {
-    const parsed = parseAmount(amountText);
+    const parsed = parseAmount(amount);
     if (!parsed.ok) return setError(parsed.error);
-    save(parsed.centavos);
+    if (openForm?.kind === 'budget') {
+      const refusal = budgetRefusal(parsed.centavos, limits);
+      if (refusal) return setError(refusal);
+      return save(() => setMonthlyBudget(db, month, parsed.centavos));
+    }
+    const categoryId = openForm?.kind === 'limit' ? openForm.categoryId : null;
+    if (!categoryId) return setError('Pick a Category.');
+    const refusal = limitRefusal(budget!, limits, categoryId, parsed.centavos);
+    if (refusal) return setError(refusal);
+    save(() => setCategoryLimit(db, month, categoryId, parsed.centavos));
+  }
+
+  function removeBudget() {
+    if (limits.length === 0) return save(() => setMonthlyBudget(db, month, null));
+    Alert.alert('Remove the Monthly budget?', 'Your Category limits are removed too, from this month on.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Remove', style: 'destructive', onPress: () => save(() => setMonthlyBudget(db, month, null)) },
+    ]);
   }
 
   function changeMonth(m: string) {
     setMonth(m);
-    setEditing(false);
-    setError(null);
+    open(null, null);
   }
+
+  const editingLimit = openForm?.kind === 'limit' && !openForm.adding ? limits.find((l) => l.categoryId === openForm.categoryId) : undefined;
 
   return (
     <View style={styles.container}>
       <MonthSwitcher month={month} currentMonth={currentMonth} onChange={changeMonth} />
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-        {spending && budget !== null && !showForm && <BudgetLine budget={budget} spent={spending.spent} />}
         {spending && budget === null && !isCurrent && <Text style={styles.empty}>No Monthly budget in {monthLabel(month)}.</Text>}
 
-        {spending && isCurrent && !showForm && (
-          <Pressable
-            onPress={() => {
-              setAmountText(formatAmount(budget!).slice(1)); // drop the ₱; the rest parses back
-              setEditing(true);
-            }}
-            accessibilityRole="button"
-          >
-            <Text style={styles.link}>Change the Monthly budget</Text>
-          </Pressable>
+        {spending && budget !== null && !openForm && (
+          <>
+            <BudgetLine title="Monthly budget" limit={budget} spent={spending.spent} />
+            {limits.map((l) => (
+              <BudgetLine
+                key={l.categoryId}
+                title={l.name}
+                limit={l.limit}
+                spent={l.spent}
+                onPress={isCurrent ? () => open({ kind: 'limit', categoryId: l.categoryId, adding: false }, l.limit) : undefined}
+              />
+            ))}
+            {rest && <BudgetLine title="Everything else" limit={rest.limit} spent={rest.spent} />}
+            {isCurrent && (
+              <>
+                <Pressable onPress={() => open({ kind: 'budget' }, budget)} accessibilityRole="button">
+                  <Text style={styles.link}>Change the Monthly budget</Text>
+                </Pressable>
+                {unlimited.length > 0 && (
+                  <Pressable onPress={() => open({ kind: 'limit', categoryId: null, adding: true }, null)} accessibilityRole="button">
+                    <Text style={styles.link}>+ Add a Category limit</Text>
+                  </Pressable>
+                )}
+              </>
+            )}
+          </>
         )}
 
-        {spending && showForm && (
+        {spending && openForm && (
           <>
-            <Text style={styles.heading}>{budget === null ? 'Set a monthly budget' : 'Change the Monthly budget'}</Text>
+            {openForm.kind === 'budget' ? (
+              <Text style={styles.heading}>{budget === null ? 'Set a monthly budget' : 'Change the Monthly budget'}</Text>
+            ) : (
+              <Text style={styles.heading}>{editingLimit ? `Change the ${editingLimit.name} limit` : 'Add a Category limit'}</Text>
+            )}
             <Text style={styles.hint}>From {monthLabel(month)} on. Earlier months keep theirs.</Text>
+            {openForm.kind === 'limit' && openForm.adding && (
+              <>
+                <Text style={styles.label}>Category</Text>
+                <Chips>
+                  {unlimited.map((c) => (
+                    <Chip key={c.id} label={c.name} selected={openForm.categoryId === c.id} onPress={() => setForm({ ...openForm, categoryId: c.id })} />
+                  ))}
+                </Chips>
+              </>
+            )}
             <Text style={styles.label}>Amount (₱)</Text>
-            <TextInput style={styles.input} value={amountText} onChangeText={setAmountText} keyboardType="decimal-pad" placeholder="e.g. 10,000" />
+            <TextInput style={styles.input} value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="e.g. 10,000" />
             {error && <Text style={styles.error}>{error}</Text>}
             <Pressable style={styles.save} onPress={submit} accessibilityRole="button">
               <Text style={styles.saveText}>Save</Text>
             </Pressable>
+            {openForm.kind === 'budget' && budget !== null && (
+              <Pressable style={styles.remove} onPress={removeBudget} accessibilityRole="button">
+                <Text style={styles.removeText}>Remove the Monthly budget</Text>
+              </Pressable>
+            )}
+            {editingLimit && (
+              <Pressable style={styles.remove} onPress={() => save(() => setCategoryLimit(db, month, editingLimit.categoryId, null))} accessibilityRole="button">
+                <Text style={styles.removeText}>Remove the {editingLimit.name} limit</Text>
+              </Pressable>
+            )}
             {budget !== null && (
-              <>
-                <Pressable style={styles.remove} onPress={() => save(null)} accessibilityRole="button">
-                  <Text style={styles.removeText}>Remove the Monthly budget</Text>
-                </Pressable>
-                <Pressable onPress={() => { setEditing(false); setError(null); }} accessibilityRole="button">
-                  <Text style={styles.link}>Cancel</Text>
-                </Pressable>
-              </>
+              <Pressable onPress={() => open(null, null)} accessibilityRole="button">
+                <Text style={styles.link}>Cancel</Text>
+              </Pressable>
             )}
           </>
         )}
@@ -102,22 +174,22 @@ export default function BudgetScreen() {
   );
 }
 
-/** "₱X of ₱Y", a progress bar, and "₱X left" or red "₱X over". Only two states. */
-function BudgetLine({ budget, spent }: { budget: number; spent: number }) {
-  const left = budget - spent;
+/** A title, "₱X of ₱Y", a progress bar, and "₱X left" or red "₱X over". Only two states. Tappable when it can be changed. */
+function BudgetLine({ title, limit, spent, onPress }: { title: string; limit: number; spent: number; onPress?: () => void }) {
+  const left = limit - spent;
   const over = left < 0;
-  const percent = Math.min(spent / budget, 1) * 100;
+  const percent = Math.min(spent / Math.max(limit, 1), 1) * 100; // a ₱0 Everything else is empty, or full once anything is spent
   return (
-    <View style={styles.line}>
-      <Text style={styles.lineTitle}>Monthly budget</Text>
+    <Pressable style={styles.line} onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityHint={onPress ? `Change ${title}` : undefined}>
+      <Text style={styles.lineTitle}>{title}</Text>
       <Text style={styles.ofText}>
-        {formatAmount(spent)} of {formatAmount(budget)}
+        {formatAmount(spent)} of {formatAmount(limit)}
       </Text>
       <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(percent) }}>
         <View style={[styles.fill, { width: `${percent}%` }, over && styles.overFill]} />
       </View>
       <Text style={[styles.leftText, over && styles.over]}>{over ? `${formatAmount(-left)} over` : `${formatAmount(left)} left`}</Text>
-    </View>
+    </Pressable>
   );
 }
 
