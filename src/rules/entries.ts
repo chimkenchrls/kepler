@@ -45,3 +45,14 @@ export function validateEntry(form: EntryForm, todayDate: string): Result {
   }
   return { ok: true, entry: { ...base, kind: 'transfer', accountId: form.accountId, toAccountId: form.toAccountId, fee } };
 }
+
+/** Changes the form's kind, keeping what fits: Income's Account and a Transfer's To both receive money. */
+export function switchKind(form: EntryForm, kind: EntryForm['kind']): EntryForm {
+  if (kind === form.kind) return form;
+  let accountId = form.accountId;
+  let toAccountId: string | null = null;
+  if (form.kind === 'income' && kind === 'transfer') [accountId, toAccountId] = [null, form.accountId];
+  if (form.kind === 'transfer' && kind === 'income') accountId = form.toAccountId;
+  // Categories differ per kind, and only a Transfer has a Fee.
+  return { ...form, kind, accountId, toAccountId, categoryId: null, feeText: '' };
+}

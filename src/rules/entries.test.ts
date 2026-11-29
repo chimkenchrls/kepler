@@ -1,4 +1,4 @@
-import { type EntryForm, validateEntry } from './entries';
+import { type EntryForm, switchKind, validateEntry } from './entries';
 
 const TODAY = '2026-11-28';
 const form = (changes: Partial<EntryForm> = {}): EntryForm => ({
@@ -94,5 +94,27 @@ describe('validateEntry: an Expense', () => {
     const result = validateEntry(form({ toAccountId: 'gcash', feeText: 'abc' }), TODAY);
     expect(result).toMatchObject({ ok: true, entry: { kind: 'expense' } });
     expect(result).not.toHaveProperty('entry.fee');
+  });
+});
+
+describe('switchKind keeps what fits and clears the rest', () => {
+  const expense = form({ categoryId: 'food', accountId: 'bpi' });
+  const income = form({ kind: 'income', categoryId: 'salary', accountId: 'bpi' });
+  const transfer = form({ kind: 'transfer', categoryId: null, accountId: 'bpi', toAccountId: 'cash', feeText: '15' });
+  const kept = { amountText: '40', date: TODAY, note: '' };
+
+  test.each([
+    ['Expense → Transfer: the Account becomes From', expense, 'transfer', { accountId: 'bpi', toAccountId: null }],
+    ['Income → Transfer: the Account becomes To', income, 'transfer', { accountId: null, toAccountId: 'bpi' }],
+    ['Transfer → Expense: From becomes the Account', transfer, 'expense', { accountId: 'bpi', toAccountId: null }],
+    ['Transfer → Income: To becomes the Account', transfer, 'income', { accountId: 'cash', toAccountId: null }],
+    ['Expense → Income: the Account stays', expense, 'income', { accountId: 'bpi', toAccountId: null }],
+    ['Income → Expense: the Account stays', income, 'expense', { accountId: 'bpi', toAccountId: null }],
+  ] as const)('%s, the Category and Fee clear', (_, from, kind, accounts) => {
+    expect(switchKind(from, kind)).toEqual({ ...kept, kind, categoryId: null, feeText: '', ...accounts });
+  });
+
+  test('picking the same kind changes nothing', () => {
+    expect(switchKind(transfer, 'transfer')).toBe(transfer);
   });
 });
