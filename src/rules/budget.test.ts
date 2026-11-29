@@ -1,4 +1,4 @@
-import { budgetInEffect, budgetRefusal, everythingElse, limitRefusal, limitsInEffect, newlyOver, spentIn, spentOn } from './budget';
+import { budgetInEffect, budgetRefusal, everythingElse, limitRefusal, limitsInEffect, newlyOver, overLines, spentIn, spentOn } from './budget';
 
 describe('budgetInEffect', () => {
   const changes = [
@@ -190,5 +190,23 @@ describe('newlyOver', () => {
     test('says nothing about a Category that was already over', () => {
       expect(newlyOver('2026-11', month(310000, 310000), month(330000, 330000), NOW)).toBeNull();
     });
+  });
+});
+
+describe('overLines', () => {
+  const food = { categoryId: 'f', name: 'Food', limit: 500000, spent: 550000 };
+  const fun = { categoryId: 'g', name: 'Fun', limit: 200000, spent: 200000 };
+
+  test('lists each Category limit over, then Everything else, with how much over', () => {
+    // budget 10,000; limits 7,000; Everything else 3,000 with 4,000 spent outside the limits
+    expect(overLines({ budget: 1000000, spent: 1150000, limits: [food, fun] })).toEqual([
+      { name: 'Food', over: 50000 },
+      { name: 'Everything else', over: 400000 - 300000 },
+    ]);
+  });
+
+  test('leaves out lines exactly at their limit, and is empty with no limits', () => {
+    expect(overLines({ budget: 1000000, spent: 200000, limits: [fun] })).toEqual([]);
+    expect(overLines({ budget: 100, spent: 5000, limits: [] })).toEqual([]);
   });
 });
