@@ -387,6 +387,7 @@ const styles = StyleSheet.create({
   dateText: { fontFamily: fonts.medium, fontSize: 13, color: colors.text },
   noteRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, paddingHorizontal: 16, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   noteInput: { flex: 1, fontFamily: fonts.regular, fontSize: 15, color: colors.text, paddingVertical: 12 },
-  saveBar: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 48, paddingHorizontal: space.gutter, backgroundImage: `linear-gradient(180deg, rgba(9,9,11,0) 0%, rgba(9,9,11,0.92) 55%, ${colors.bg} 100%)` },
+  // box-none: the fade lets taps through to what scrolls behind it; only the pill catches them.
+  saveBar: { pointerEvents: 'box-none', position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 48, paddingHorizontal: space.gutter, backgroundImage: `linear-gradient(180deg, rgba(9,9,11,0) 0%, rgba(9,9,11,0.92) 55%, ${colors.bg} 100%)` },
   saveShadow: { borderRadius: radii.pill, boxShadow: shadow },
 });

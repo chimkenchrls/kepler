@@ -40,7 +40,10 @@ export function Screen({ header, children, overlay, bottom = 0 }: { header: Head
       </BlurTargetView>
       <GlassHeader {...header} target={target} onHeight={setHeaderHeight} />
       {overlay}
-      <Image source={require('../../assets/grain.png')} resizeMode="repeat" style={styles.grain} accessible={false} />
+      {/* The wrapper lets taps through: Android's Image ignores pointerEvents, a View honours it. */}
+      <View style={styles.grain}>
+        <Image source={require('../../assets/grain.png')} resizeMode="repeat" style={styles.grainImage} accessible={false} />
+      </View>
     </View>
   );
 }
@@ -95,5 +98,6 @@ const styles = StyleSheet.create({
   centerCrumb: { ...type.label, flex: 1, textAlign: 'center', letterSpacing: 1.5 },
   spacer: { width: 44 },
   // Tiled noise at low opacity; adjust here if it's too visible on the phone.
-  grain: { ...StyleSheet.absoluteFill, pointerEvents: 'none', width: '100%', height: '100%', opacity: 0.06 },
+  grain: { ...StyleSheet.absoluteFill, pointerEvents: 'none', opacity: 0.06 },
+  grainImage: { width: '100%', height: '100%' },
 });
