@@ -1,13 +1,16 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ACCOUNT_KINDS } from '../../components/accountKinds';
+import { Screen } from '../../components/Screen';
+import { Crosshairs, Label, Pill, Surface, Tile } from '../../components/ui';
 import { listAccounts, unarchiveAccount } from '../../db/accounts';
 import { currentBalance } from '../../rules/balance';
 import { formatAmount } from '../../rules/money';
+import { colors, fonts, radii, space, type as text } from '../../theme';
 
 type Row = Awaited<ReturnType<typeof listAccounts>>[number];
 
@@ -25,66 +28,74 @@ export default function AccountsScreen() {
   const total = accounts.reduce((sum, a) => sum + currentBalance(a), 0);
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.totalBox}>
-        <Text style={styles.totalLabel}>Total</Text>
-        <Text style={[styles.total, total < 0 && styles.negative]}>{formatAmount(total)}</Text>
-      </View>
+    <Screen header={{ crumb: 'KEPLER / MORE', title: 'Accounts', back: true }}>
+      <Crosshairs>
+        <Surface style={styles.hero}>
+          <Label index={1}>Total</Label>
+          <Text style={[text.heroAmount, styles.heroAmount, total < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>
+            {formatAmount(total)}
+          </Text>
+        </Surface>
+      </Crosshairs>
 
-      {accounts.map((a) => (
-        <Pressable
-          key={a.id}
-          style={styles.row}
-          onPress={() => router.push({ pathname: '/accounts/edit', params: { id: a.id } })}
-          accessibilityRole="button"
-        >
-          <MaterialIcons name={ACCOUNT_KINDS[a.kind].icon} size={24} />
-          <View style={styles.rowText}>
-            <Text style={styles.name}>{a.name}</Text>
-            <Text style={styles.kind}>{ACCOUNT_KINDS[a.kind].label}</Text>
-          </View>
-          <Text style={[styles.amount, currentBalance(a) < 0 && styles.negative]}>{formatAmount(currentBalance(a))}</Text>
-        </Pressable>
-      ))}
+      {accounts.map((a, i) => {
+        const balance = currentBalance(a);
+        return (
+          <Tile
+            key={a.id}
+            style={styles.tile}
+            onPress={() => router.push({ pathname: '/accounts/edit', params: { id: a.id } })}
+            accessibilityLabel={`${a.name}, ${ACCOUNT_KINDS[a.kind].label}, ${formatAmount(balance)}`}
+            accessibilityHint="Edits this Account"
+          >
+            <View style={styles.tileText}>
+              <Label index={i + 2}>{ACCOUNT_KINDS[a.kind].label}</Label>
+              <Text style={styles.name} numberOfLines={1}>{a.name}</Text>
+            </View>
+            <Text style={[styles.amount, balance < 0 && styles.danger]}>{formatAmount(balance)}</Text>
+          </Tile>
+        );
+      })}
 
-      <Pressable style={styles.addButton} onPress={() => router.push('/accounts/edit')} accessibilityRole="button">
-        <Text style={styles.addText}>+ Add an Account</Text>
-      </Pressable>
+      <Pill label="Add an Account" variant="outline" onPress={() => router.push('/accounts/edit')} />
 
       {archived.length > 0 && (
         <Pressable style={styles.archivedToggle} onPress={() => setShowArchived((s) => !s)} accessibilityRole="button" accessibilityState={{ expanded: showArchived }}>
-          <MaterialIcons name={showArchived ? 'expand-less' : 'expand-more'} size={22} />
-          <Text style={styles.archivedTitle}>Archived ({archived.length})</Text>
+          {showArchived ? <ChevronUp size={18} color={colors.muted} /> : <ChevronDown size={18} color={colors.muted} />}
+          <Text style={text.label}>Archived ({archived.length})</Text>
         </Pressable>
       )}
-      {showArchived &&
-        archived.map((a) => (
-          <View key={a.id} style={styles.row}>
-            <MaterialIcons name={ACCOUNT_KINDS[a.kind].icon} size={24} style={styles.faded} />
-            <Text style={[styles.name, styles.rowText, styles.faded]}>{a.name}</Text>
-            <Pressable onPress={() => unarchiveAccount(db, a.id).then(load)} accessibilityRole="button" accessibilityLabel={`Unarchive ${a.name}`} hitSlop={8}>
-              <Text style={styles.addText}>Unarchive</Text>
-            </Pressable>
-          </View>
-        ))}
-    </ScrollView>
+      {showArchived && (
+        <Surface style={styles.list}>
+          {archived.map((a, i) => (
+            <View key={a.id} style={[styles.row, i > 0 && styles.divider]}>
+              {/* Muted rather than faded, so the text keeps 4.5:1 contrast. */}
+              <View style={styles.tileText}>
+                <Label>{ACCOUNT_KINDS[a.kind].label}</Label>
+                <Text style={text.bodySmall} numberOfLines={1}>{a.name}</Text>
+              </View>
+              <Pressable onPress={() => unarchiveAccount(db, a.id).then(load)} accessibilityRole="button" accessibilityLabel={`Unarchive ${a.name}`} hitSlop={8}>
+                <Text style={styles.link}>Unarchive</Text>
+              </Pressable>
+            </View>
+          ))}
+        </Surface>
+      )}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, gap: 8 },
-  totalBox: { paddingVertical: 12 },
-  totalLabel: { fontSize: 14 },
-  total: { fontSize: 28, fontWeight: '600' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
-  rowText: { flex: 1 },
-  name: { fontSize: 16 },
-  kind: { fontSize: 13, opacity: 0.6 },
-  amount: { fontSize: 16 },
-  negative: { color: '#c62828' },
-  addButton: { paddingVertical: 16 },
-  addText: { fontSize: 16, color: '#1565c0' },
-  archivedToggle: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 12 },
-  archivedTitle: { fontSize: 14, fontWeight: '600', opacity: 0.6 },
-  faded: { opacity: 0.5 },
+  hero: { gap: 18, padding: space.heroPad, borderRadius: radii.hero, backgroundImage: `linear-gradient(180deg, ${colors.raised} 0%, ${colors.surface} 100%)` },
+  heroAmount: { lineHeight: 64 },
+  danger: { color: colors.danger },
+  tile: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  tileText: { flex: 1, gap: 6 },
+  name: { fontFamily: fonts.semibold, fontSize: 18, letterSpacing: -0.5, color: colors.text },
+  amount: { ...text.mono, fontSize: 16 },
+  archivedToggle: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 },
+  list: { paddingVertical: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  link: { fontFamily: fonts.medium, fontSize: 15, color: colors.text, paddingLeft: 12 },
 });

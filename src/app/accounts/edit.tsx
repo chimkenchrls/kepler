@@ -1,14 +1,17 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, ToastAndroid, View } from 'react-native';
+import { Alert, StyleSheet, Text, ToastAndroid, View } from 'react-native';
 
 import { ACCOUNT_KINDS } from '../../components/accountKinds';
 import { Chip, Chips } from '../../components/Chip';
+import { Screen } from '../../components/Screen';
+import { Input, Label, Pill, Surface } from '../../components/ui';
 import { type AccountKind, addAccount, archiveAccount, deleteAccount, listAccounts, updateAccount } from '../../db/accounts';
 import { currentBalance } from '../../rules/balance';
 import { removal } from '../../rules/lifecycle';
 import { formatAmount, parseAmount } from '../../rules/money';
+import { colors, type as text } from '../../theme';
 
 /** Adds an Account, or edits one when opened with ?id=… */
 export default function AccountForm() {
@@ -72,46 +75,39 @@ export default function AccountForm() {
   }
 
   return (
-    <View style={styles.container}>
-      <Stack.Screen options={{ title: id ? 'Edit Account' : 'New Account' }} />
+    <Screen header={{ crumb: 'KEPLER / ACCOUNTS', title: id ? 'Edit Account' : 'New Account', back: true }}>
+      <Surface style={styles.form}>
+        <View style={styles.field}>
+          <Label index={1}>Name</Label>
+          <Input value={name} onChangeText={setName} placeholder="e.g. BPI Savings" autoFocus={!id} accessibilityLabel="Name" />
+        </View>
 
-      <Text style={styles.label}>Name</Text>
-      <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="e.g. BPI Savings" autoFocus={!id} />
+        <View style={styles.field}>
+          <Label index={2}>Kind</Label>
+          <Chips>
+            {(Object.keys(ACCOUNT_KINDS) as AccountKind[]).map((k) => (
+              <Chip key={k} label={ACCOUNT_KINDS[k].label} selected={kind === k} onPress={() => setKind(k)} />
+            ))}
+          </Chips>
+        </View>
 
-      <Text style={styles.label}>Kind</Text>
-      <Chips>
-        {(Object.keys(ACCOUNT_KINDS) as AccountKind[]).map((k) => (
-          <Chip key={k} label={ACCOUNT_KINDS[k].label} selected={kind === k} onPress={() => setKind(k)} />
-        ))}
-      </Chips>
+        <View style={styles.field}>
+          <Label index={3}>Starting balance (₱)</Label>
+          <Input value={balanceText} onChangeText={setBalanceText} keyboardType="decimal-pad" selectTextOnFocus accessibilityLabel="Starting balance in pesos" />
+          <Text style={text.bodySmall}>What the Account holds today. It doesn&apos;t count as Income.</Text>
+        </View>
 
-      <Text style={styles.label}>Starting balance (₱)</Text>
-      <TextInput style={styles.input} value={balanceText} onChangeText={setBalanceText} keyboardType="decimal-pad" selectTextOnFocus />
-      <Text style={styles.hint}>What the Account holds today. It doesn&apos;t count as Income.</Text>
+        {error && <Text style={[text.body, styles.error]}>{error}</Text>}
+      </Surface>
 
-      {error && <Text style={styles.error}>{error}</Text>}
-
-      <Pressable style={styles.save} onPress={save} accessibilityRole="button">
-        <Text style={styles.saveText}>Save</Text>
-      </Pressable>
-
-      {removable && (
-        <Pressable style={styles.remove} onPress={confirmRemove} accessibilityRole="button">
-          <Text style={styles.removeText}>{removable.action === 'archive' ? 'Archive' : 'Delete'}</Text>
-        </Pressable>
-      )}
-    </View>
+      <Pill label="Save" onPress={save} arrow />
+      {removable && <Pill label={removable.action === 'archive' ? 'Archive' : 'Delete'} onPress={confirmRemove} variant="outline" />}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, gap: 8 },
-  label: { fontSize: 14, marginTop: 8 },
-  input: { borderWidth: 1, borderColor: '#999', borderRadius: 8, padding: 12, fontSize: 16 },
-  hint: { fontSize: 13, opacity: 0.6 },
-  error: { color: '#c62828', marginTop: 8 },
-  save: { marginTop: 16, backgroundColor: '#1565c0', borderRadius: 8, padding: 14, alignItems: 'center' },
-  saveText: { color: '#fff', fontSize: 16, fontWeight: '600' },
-  remove: { borderWidth: 1, borderColor: '#c62828', borderRadius: 8, padding: 14, alignItems: 'center' },
-  removeText: { color: '#c62828', fontSize: 16, fontWeight: '600' },
+  form: { gap: 14 },
+  field: { gap: 8 },
+  error: { color: colors.danger },
 });
