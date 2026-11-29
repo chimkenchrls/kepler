@@ -1,10 +1,14 @@
-/** An Account's money totals in centavos, summed by the database. #16 adds Income and Transfers. */
+/** An Account's money totals in centavos, summed by the database. */
 export type AccountTotals = {
   startingBalance: number;
+  income: number;
   expenses: number;
+  transfersIn: number;
+  transfersOut: number;
+  fees: number; // Fees on Transfers out of this Account
 };
 
 /** What the Account holds now. It may go negative, which hints at a missing Entry. */
-export function currentBalance({ startingBalance, expenses }: AccountTotals): number {
-  return startingBalance - expenses;
+export function currentBalance(t: AccountTotals): number {
+  return t.startingBalance + t.income - t.expenses + t.transfersIn - t.transfersOut - t.fees;
 }

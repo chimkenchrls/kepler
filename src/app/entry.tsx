@@ -14,23 +14,27 @@ import { addDays, toLocalDate, today } from '../rules/dates';
 import { type EntryForm, validateEntry } from '../rules/entries';
 import { formatAmount } from '../rules/money';
 
-/** The add form. Only Expenses for now; #16 adds the Expense / Income / Transfer toggle. */
+const KINDS = [['expense', 'Expense'], ['income', 'Income'], ['transfer', 'Transfer']] as const;
+
+/** The add form for all three kinds of Entry. */
 export default function EntryScreen() {
   const db = useSQLiteContext();
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<Record<'expense' | 'income', Category[]>>({ expense: [], income: [] });
   const [accounts, setAccounts] = useState<{ id: string; name: string }[]>([]);
   // The form's starting values, to tell whether anything changed.
   const [start, setStart] = useState(() => ({ date: today(), accountId: null as string | null }));
-  const [form, setForm] = useState<EntryForm>({ kind: 'expense', amountText: '', date: start.date, categoryId: null, accountId: null, note: '' });
+  const [form, setForm] = useState<EntryForm>({
+    kind: 'expense', amountText: '', date: start.date, categoryId: null, accountId: null, toAccountId: null, feeText: '', note: '',
+  });
   const [pickingDate, setPickingDate] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
   const set = (changes: Partial<EntryForm>) => setForm((f) => ({ ...f, ...changes }));
 
   useEffect(() => {
-    Promise.all([listCategories(db, 'expense'), listAccounts(db), getSetting(db, 'last_used_account')]).then(
-      ([categoryRows, accountRows, lastUsed]) => {
-        setCategories(categoryRows);
+    Promise.all([listCategories(db, 'expense'), listCategories(db, 'income'), listAccounts(db), getSetting(db, 'last_used_account')]).then(
+      ([expense, income, accountRows, lastUsed]) => {
+        setCategories({ expense, income });
         setAccounts(accountRows);
         // The last-used Account, unless it has since been archived.
         const accountId = accountRows.find((a) => a.id === lastUsed)?.id ?? accountRows[0]?.id ?? null;
@@ -41,7 +45,8 @@ export default function EntryScreen() {
   }, [db]);
 
   const changed =
-    form.amountText !== '' || form.categoryId !== null || form.note !== '' || form.date !== start.date || form.accountId !== start.accountId;
+    form.kind !== 'expense' || form.amountText !== '' || form.categoryId !== null || form.note !== '' ||
+    form.date !== start.date || form.accountId !== start.accountId || form.toAccountId !== null || form.feeText !== '';
 
   usePreventRemove(changed && !leaving, ({ repeat }) =>
     Alert.alert('Discard changes?', undefined, [
@@ -74,6 +79,13 @@ export default function EntryScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <Chips>
+        {KINDS.map(([kind, label]) => (
+          // The Categories differ per kind, so a kind change clears the pick.
+          <Chip key={kind} label={label} selected={form.kind === kind} onPress={() => set({ kind, categoryId: null })} />
+        ))}
+      </Chips>
+
       <Text style={styles.label}>Amount (₱)</Text>
       <TextInput
         style={[styles.input, styles.amount]}
@@ -84,19 +96,37 @@ export default function EntryScreen() {
         autoFocus
       />
 
-      <Text style={styles.label}>Category</Text>
-      <Chips>
-        {categories.map((c) => (
-          <Chip key={c.id} label={c.name} selected={form.categoryId === c.id} onPress={() => set({ categoryId: c.id })} />
-        ))}
-      </Chips>
+      {form.kind !== 'transfer' && (
+        <>
+          <Text style={styles.label}>Category</Text>
+          <Chips>
+            {categories[form.kind].map((c) => (
+              <Chip key={c.id} label={c.name} selected={form.categoryId === c.id} onPress={() => set({ categoryId: c.id })} />
+            ))}
+          </Chips>
+        </>
+      )}
 
-      <Text style={styles.label}>Account</Text>
+      <Text style={styles.label}>{form.kind === 'transfer' ? 'From' : 'Account'}</Text>
       <Chips>
         {accounts.map((a) => (
           <Chip key={a.id} label={a.name} selected={form.accountId === a.id} onPress={() => set({ accountId: a.id })} />
         ))}
       </Chips>
+
+      {form.kind === 'transfer' && (
+        <>
+          <Text style={styles.label}>To</Text>
+          <Chips>
+            {accounts.map((a) => (
+              <Chip key={a.id} label={a.name} selected={form.toAccountId === a.id} onPress={() => set({ toAccountId: a.id })} />
+            ))}
+          </Chips>
+
+          <Text style={styles.label}>Fee (₱, optional)</Text>
+          <TextInput style={styles.input} value={form.feeText} onChangeText={(feeText) => set({ feeText })} keyboardType="decimal-pad" placeholder="0" />
+        </>
+      )}
 
       <Text style={styles.label}>Date</Text>
       <View style={styles.dateRow}>

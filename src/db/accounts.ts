@@ -1,6 +1,8 @@
 import { randomUUID } from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import type { AccountTotals } from '../rules/balance';
+
 export type AccountKind = 'cash' | 'gcash' | 'maya' | 'bank';
 
 export type Account = {
@@ -12,11 +14,17 @@ export type Account = {
 
 const COLUMNS = 'id, name, kind, starting_balance AS startingBalance';
 
-/** Active Accounts in list order, each with its Expense total for the balance rule. */
+/** Active Accounts in list order, each with the totals the balance rule needs. */
 export function listAccounts(db: SQLiteDatabase) {
-  return db.getAllAsync<Account & { expenses: number }>(
+  const sum = (column: string, where: string) =>
+    `(SELECT COALESCE(SUM(${column}), 0) FROM entries WHERE ${where}) AS`;
+  return db.getAllAsync<Account & AccountTotals>(
     `SELECT ${COLUMNS},
-       (SELECT COALESCE(SUM(amount), 0) FROM entries WHERE account_id = accounts.id AND kind = 'expense') AS expenses
+       ${sum('amount', "account_id = accounts.id AND kind = 'income'")} income,
+       ${sum('amount', "account_id = accounts.id AND kind = 'expense'")} expenses,
+       ${sum('amount', 'to_account_id = accounts.id')} transfersIn,
+       ${sum('amount', "account_id = accounts.id AND kind = 'transfer'")} transfersOut,
+       ${sum('fee', "account_id = accounts.id AND kind = 'transfer'")} fees
      FROM accounts WHERE archived = 0 ORDER BY position`,
   );
 }
