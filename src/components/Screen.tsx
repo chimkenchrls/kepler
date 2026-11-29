@@ -6,11 +6,12 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, fonts, space, type } from '../theme';
+import { Logo } from './Logo';
 import { TabBarContext } from './TabBar';
 
 /**
  * With a title: breadcrumb over a big title (optional back arrow, right side such as the month switcher).
- * Without: one compact row: `left` (e.g. a close button) or the Kepler mark, the crumb, then `right`.
+ * Without: one compact row: `left` (e.g. a close button) or the Kepler logo, the crumb, then `right`.
  */
 type Header = { crumb: string; title?: string; back?: boolean; left?: React.ReactNode; right?: React.ReactNode };
 
@@ -62,7 +63,7 @@ function GlassHeader({ crumb, title, back, left, right, target, onHeight }: Head
     >
       {title === undefined ? (
         <View style={styles.compactRow}>
-          {left ?? <View style={styles.mark} />}
+          {left ?? <Logo height={18} />}
           <Text style={left ? styles.centerCrumb : styles.brand} accessibilityRole="header">{crumb}</Text>
           {right ?? (left ? <View style={styles.spacer} /> : null)}
         </View>
@@ -92,8 +93,7 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
   headerText: { flex: 1, gap: 6 },
   back: { paddingBottom: 6 },
-  compactRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
-  mark: { width: 8, height: 8, borderRadius: 2, backgroundColor: colors.text },
+  compactRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   brand: { flex: 1, fontFamily: fonts.monoMedium, fontSize: 12, letterSpacing: 1.7, color: colors.text },
   centerCrumb: { ...type.label, flex: 1, textAlign: 'center', letterSpacing: 1.5 },
   spacer: { width: 44 },
