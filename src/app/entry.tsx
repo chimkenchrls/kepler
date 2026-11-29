@@ -7,10 +7,12 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, ToastAndroid
 
 import { Chip, Chips } from '../components/Chip';
 import { listAccounts } from '../db/accounts';
+import { monthSpending } from '../db/budget';
 import { type Category, listCategories } from '../db/categories';
 import { addEntry, deleteEntry, type EntryRow, getEntry, updateEntry } from '../db/entries';
 import { getSetting } from '../db/settings';
-import { addDays, shortDate, toLocalDate, today } from '../rules/dates';
+import { newlyOver } from '../rules/budget';
+import { addDays, monthOf, shortDate, toLocalDate, today } from '../rules/dates';
 import { type EntryForm, switchKind, validateEntry } from '../rules/entries';
 import { lockHint } from '../rules/lifecycle';
 import { formatAmount } from '../rules/money';
@@ -90,17 +92,25 @@ export default function EntryScreen() {
   async function save() {
     const result = validateEntry(form, today(), { archived, saved: saved ?? undefined });
     if (!result.ok) return setError(result.error);
+    // Only the Entry's own month can newly go over: a date moved out of a month only lowers that month.
+    const month = monthOf(result.entry.date);
+    let before;
     try {
+      before = await monthSpending(db, month);
       await (id ? updateEntry(db, id, result.entry) : addEntry(db, result.entry));
     } catch (e) {
       return setError(`Couldn't save: ${e instanceof Error ? e.message : String(e)}`);
     }
-    leave(`Saved ${formatAmount(result.entry.amount)}`);
+    // Saved already, so a failed re-read only skips the warning.
+    const after = await monthSpending(db, month).catch(() => null);
+    const warning = after && newlyOver(month, before, after, monthOf(today()));
+    const message = `Saved ${formatAmount(result.entry.amount)}`;
+    leave(warning ? `${message}. ${warning}.` : message, warning ? ToastAndroid.LONG : ToastAndroid.SHORT);
   }
 
-  function leave(message: string) {
+  function leave(message: string, duration: number = ToastAndroid.SHORT) {
     setLeaving(true);
-    ToastAndroid.show(message, ToastAndroid.SHORT); // Android only (spec)
+    ToastAndroid.show(message, duration); // Android only (spec)
     router.back();
   }
 

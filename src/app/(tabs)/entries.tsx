@@ -1,11 +1,11 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 
+import { MonthSwitcher } from '../../components/MonthSwitcher';
 import { type EntryRow, listEntries } from '../../db/entries';
-import { addMonths, dayLabel, monthLabel, monthOf, monthRange, today } from '../../rules/dates';
+import { dayLabel, monthLabel, monthOf, monthRange, today } from '../../rules/dates';
 import { formatAmount } from '../../rules/money';
 
 /** − for an Expense, + for an Income, no sign for a Transfer: its money stays in the user's Accounts. */
@@ -35,27 +35,9 @@ export default function EntriesScreen() {
     sections.at(-1)!.data.push(e);
   }
 
-  const atCurrentMonth = month >= monthOf(todayDate);
-
   return (
     <View style={styles.container}>
-      <View style={styles.switcher}>
-        <Pressable onPress={() => setMonth(addMonths(month, -1))} accessibilityRole="button" accessibilityLabel="Previous month" hitSlop={12}>
-          <MaterialIcons name="chevron-left" size={28} />
-        </Pressable>
-        <Text style={styles.month}>{monthLabel(month)}</Text>
-        <Pressable
-          onPress={() => setMonth(addMonths(month, 1))}
-          disabled={atCurrentMonth}
-          accessibilityRole="button"
-          accessibilityLabel="Next month"
-          accessibilityState={{ disabled: atCurrentMonth }}
-          hitSlop={12}
-          style={atCurrentMonth && styles.disabled}
-        >
-          <MaterialIcons name="chevron-right" size={28} />
-        </Pressable>
-      </View>
+      <MonthSwitcher month={month} currentMonth={monthOf(todayDate)} onChange={setMonth} />
 
       <SectionList
         sections={sections}
@@ -81,9 +63,6 @@ export default function EntriesScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  switcher: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 24, paddingVertical: 12 },
-  month: { fontSize: 18, fontWeight: '600', minWidth: 100, textAlign: 'center' },
-  disabled: { opacity: 0.25 },
   list: { paddingHorizontal: 16, paddingBottom: 16 },
   day: { fontSize: 14, fontWeight: '600', opacity: 0.6, paddingTop: 16, paddingBottom: 4, backgroundColor: '#f2f2f2' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
