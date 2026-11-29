@@ -12,8 +12,13 @@ export type Account = {
 
 const COLUMNS = 'id, name, kind, starting_balance AS startingBalance';
 
+/** Active Accounts in list order, each with its Expense total for the balance rule. */
 export function listAccounts(db: SQLiteDatabase) {
-  return db.getAllAsync<Account>(`SELECT ${COLUMNS} FROM accounts WHERE archived = 0 ORDER BY position`);
+  return db.getAllAsync<Account & { expenses: number }>(
+    `SELECT ${COLUMNS},
+       (SELECT COALESCE(SUM(amount), 0) FROM entries WHERE account_id = accounts.id AND kind = 'expense') AS expenses
+     FROM accounts WHERE archived = 0 ORDER BY position`,
+  );
 }
 
 export function getAccount(db: SQLiteDatabase, id: string) {

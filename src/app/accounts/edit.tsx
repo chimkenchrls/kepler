@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ACCOUNT_KINDS } from '../../components/accountKinds';
+import { Chip, Chips } from '../../components/Chip';
 import { type AccountKind, addAccount, getAccount, updateAccount } from '../../db/accounts';
 import { formatAmount, parseAmount } from '../../rules/money';
 
@@ -47,19 +48,11 @@ export default function AccountForm() {
       <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="e.g. BPI Savings" autoFocus={!id} />
 
       <Text style={styles.label}>Kind</Text>
-      <View style={styles.chips}>
+      <Chips>
         {(Object.keys(ACCOUNT_KINDS) as AccountKind[]).map((k) => (
-          <Pressable
-            key={k}
-            onPress={() => setKind(k)}
-            style={[styles.chip, kind === k && styles.chipSelected]}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: kind === k }}
-          >
-            <Text style={kind === k && styles.chipSelectedText}>{ACCOUNT_KINDS[k].label}</Text>
-          </Pressable>
+          <Chip key={k} label={ACCOUNT_KINDS[k].label} selected={kind === k} onPress={() => setKind(k)} />
         ))}
-      </View>
+      </Chips>
 
       <Text style={styles.label}>Starting balance (₱)</Text>
       <TextInput style={styles.input} value={balanceText} onChangeText={setBalanceText} keyboardType="decimal-pad" selectTextOnFocus />
@@ -78,10 +71,6 @@ const styles = StyleSheet.create({
   container: { padding: 16, gap: 8 },
   label: { fontSize: 14, marginTop: 8 },
   input: { borderWidth: 1, borderColor: '#999', borderRadius: 8, padding: 12, fontSize: 16 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: '#999', borderRadius: 16, paddingVertical: 8, paddingHorizontal: 14 },
-  chipSelected: { backgroundColor: '#1565c0', borderColor: '#1565c0' },
-  chipSelectedText: { color: '#fff' },
   hint: { fontSize: 13, opacity: 0.6 },
   error: { color: '#c62828', marginTop: 8 },
   save: { marginTop: 16, backgroundColor: '#1565c0', borderRadius: 8, padding: 14, alignItems: 'center' },
