@@ -22,16 +22,16 @@ const KINDS = [['expense', 'Expense'], ['income', 'Income'], ['transfer', 'Trans
 type Item = { id: string; name: string; archived: number };
 const chipLabel = (item: Item) => (item.archived ? `${item.name} (Archived)` : item.name);
 
-/** Adds an Entry of any kind, or edits one when opened with ?id=… */
+/** Adds an Entry of any kind (an Expense in ?categoryId=… when given, for Home's Quick log), or edits one when opened with ?id=… */
 export default function EntryScreen() {
   const db = useSQLiteContext();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, categoryId } = useLocalSearchParams<{ id?: string; categoryId?: string }>();
   const [categories, setCategories] = useState<Record<'expense' | 'income', Category[]>>({ expense: [], income: [] });
   const [accounts, setAccounts] = useState<Item[]>([]);
   const [saved, setSaved] = useState<EntryRow | null>(null); // the Entry being edited, as stored
   // The form's starting values, to tell whether anything changed.
   const [start, setStart] = useState<EntryForm>(() => ({
-    kind: 'expense', amountText: '', date: today(), categoryId: null, accountId: null, toAccountId: null, feeText: '', note: '',
+    kind: 'expense', amountText: '', date: today(), categoryId: categoryId ?? null, accountId: null, toAccountId: null, feeText: '', note: '',
   }));
   const [form, setForm] = useState<EntryForm>(start);
   const [pickingDate, setPickingDate] = useState(false);
@@ -155,6 +155,8 @@ export default function EntryScreen() {
         keyboardType="decimal-pad"
         placeholder="0"
         autoFocus={!id}
+        returnKeyType="done"
+        onSubmitEditing={save} // the keyboard's Done saves: Home's Quick log logs ₱40 in 4 taps even with Save hidden behind the keyboard
       />
 
       {form.kind !== 'transfer' && (

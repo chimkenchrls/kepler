@@ -70,7 +70,14 @@ export function budgetRefusal(amount: number, limits: readonly Limit[]): string 
 type Line = { limit: number; spent: number };
 const isOver = (line: Line | null | undefined) => !!line && line.spent > line.limit;
 
-const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** Each Category limit over this month, then Everything else if it is over, with how much over in centavos. */
+export function overLines(s: MonthSpending): { name: string; over: number }[] {
+  const rest = everythingElse(s);
+  const lines = [...s.limits, ...(rest ? [{ name: 'Everything else', ...rest }] : [])];
+  return lines.filter(isOver).map((l) => ({ name: l.name, over: l.spent - l.limit }));
+}
+
+const MONTH_NAMES =['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /**
  * The warning when a save newly takes a month over its budget, a Category limit or Everything else, or null.
