@@ -54,6 +54,19 @@ export function everythingElse({ budget, spent, limits }: MonthSpending): { limi
   return { limit: budget - sum(limits.map((l) => l.limit)), spent: spent - sum(limits.map((l) => l.spent)) };
 }
 
+/** How full a line's track is, 0 to 1. A ₱0 line (Everything else) is empty, or full once anything is spent. */
+export function lineFill({ limit, spent }: { limit: number; spent: number }): number {
+  return limit > 0 ? Math.min(Math.max(spent / limit, 0), 1) : spent > 0 ? 1 : 0;
+}
+
+/** The Budget hero's split bar: one segment per Category limit plus Everything else (or the whole budget without limits). */
+export function splitBar(s: MonthSpending): { name: string; share: number; fill: number; over: boolean }[] {
+  if (s.budget === null) return [];
+  const rest = everythingElse(s);
+  const lines = rest ? [...s.limits, { name: 'Everything else', ...rest }] : [{ name: 'Monthly budget', limit: s.budget, spent: s.spent }];
+  return lines.map((l) => ({ name: l.name, share: l.limit, fill: lineFill(l), over: l.spent > l.limit }));
+}
+
 type Limit = Pick<LimitLine, 'categoryId' | 'limit'>;
 
 /** Why a Category limit can't be set, or null. All limits together must fit in the Monthly budget. */

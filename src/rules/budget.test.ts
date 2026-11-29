@@ -1,4 +1,4 @@
-import { budgetInEffect, budgetRefusal, everythingElse, limitRefusal, limitsInEffect, newlyOver, overLines, spentIn, spentOn } from './budget';
+import { budgetInEffect, budgetRefusal, everythingElse, lineFill, limitRefusal, limitsInEffect, newlyOver, overLines, spentIn, spentOn, splitBar } from './budget';
 
 describe('budgetInEffect', () => {
   const changes = [
@@ -208,5 +208,56 @@ describe('overLines', () => {
   test('leaves out lines exactly at their limit, and is empty with no limits', () => {
     expect(overLines({ budget: 1000000, spent: 200000, limits: [fun] })).toEqual([]);
     expect(overLines({ budget: 100, spent: 5000, limits: [] })).toEqual([]);
+  });
+});
+
+describe('lineFill', () => {
+  test('is the share of the limit spent', () => {
+    expect(lineFill({ limit: 400000, spent: 100000 })).toBe(0.25);
+  });
+
+  test('stops at full when over', () => {
+    expect(lineFill({ limit: 400000, spent: 550000 })).toBe(1);
+  });
+
+  test('a ₱0 line is empty, or full once anything is spent', () => {
+    expect(lineFill({ limit: 0, spent: 0 })).toBe(0);
+    expect(lineFill({ limit: 0, spent: 100 })).toBe(1);
+  });
+});
+
+describe('splitBar', () => {
+  const limits = [
+    { categoryId: 'food', name: 'Food', limit: 500000, spent: 550000 },
+    { categoryId: 'bus', name: 'Transport', limit: 200000, spent: 124000 },
+    { categoryId: 'groc', name: 'Groceries', limit: 400000, spent: 315000 },
+  ];
+
+  test('has one segment per limit plus Everything else, each as wide as its limit', () => {
+    const bar = splitBar({ budget: 2000000, spent: 1158000, limits });
+    expect(bar.map((s) => [s.name, s.share])).toEqual([
+      ['Food', 500000],
+      ['Transport', 200000],
+      ['Groceries', 400000],
+      ['Everything else', 900000],
+    ]);
+  });
+
+  test('fills each segment by what it spent, and marks it over past its limit', () => {
+    const bar = splitBar({ budget: 2000000, spent: 1158000, limits });
+    expect(bar.map((s) => [s.fill, s.over])).toEqual([
+      [1, true],
+      [0.62, false],
+      [0.7875, false],
+      [169000 / 900000, false],
+    ]);
+  });
+
+  test('without limits, is one segment for the whole budget', () => {
+    expect(splitBar({ budget: 1000000, spent: 1200000, limits: [] })).toEqual([{ name: 'Monthly budget', share: 1000000, fill: 1, over: true }]);
+  });
+
+  test('is empty without a budget', () => {
+    expect(splitBar({ budget: null, spent: 50000, limits: [] })).toEqual([]);
   });
 });

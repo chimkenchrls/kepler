@@ -1,16 +1,18 @@
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
-import { useTabBarSpace } from '../../components/TabBar';
 import { Chip, Chips } from '../../components/Chip';
 import { MonthSwitcher } from '../../components/MonthSwitcher';
+import { Screen } from '../../components/Screen';
+import { Crosshairs, Input, Label, Pill, ProgressTrack, Surface, Tag, Tile } from '../../components/ui';
 import { monthSpending, setCategoryLimit, setMonthlyBudget } from '../../db/budget';
 import { type Category, listCategories } from '../../db/categories';
-import { budgetRefusal, everythingElse, limitRefusal, type MonthSpending } from '../../rules/budget';
-import { monthLabel, monthOf, today } from '../../rules/dates';
+import { budgetRefusal, everythingElse, lineFill, limitRefusal, type MonthSpending, splitBar } from '../../rules/budget';
+import { monthLabel, monthName, monthOf, today } from '../../rules/dates';
 import { formatAmount, parseAmount } from '../../rules/money';
+import { colors, fonts, radii, space, type } from '../../theme';
 
 /** Which form is open: the Monthly budget's, or a Category limit's (adding one, or changing an existing one). */
 type Form = { kind: 'budget' } | { kind: 'limit'; categoryId: string | null; adding: boolean } | null;
@@ -19,7 +21,6 @@ const amountText = (centavos: number) => formatAmount(centavos).slice(1); // dro
 
 export default function BudgetScreen() {
   const db = useSQLiteContext();
-  const tabSpace = useTabBarSpace();
   const [currentMonth, setCurrentMonth] = useState(() => monthOf(today()));
   const [month, setMonth] = useState(currentMonth);
   const [spending, setSpending] = useState<MonthSpending | null>(null);
@@ -97,124 +98,168 @@ export default function BudgetScreen() {
   const editingLimit = openForm?.kind === 'limit' && !openForm.adding ? limits.find((l) => l.categoryId === openForm.categoryId) : undefined;
 
   return (
-    <View style={styles.container}>
-      <MonthSwitcher month={month} currentMonth={currentMonth} onChange={changeMonth} />
-      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: tabSpace }]} keyboardShouldPersistTaps="handled">
-        {spending && budget === null && !isCurrent && <Text style={styles.empty}>No Monthly budget in {monthLabel(month)}.</Text>}
+    <Screen header={{ crumb: 'KEPLER / BUDGET', title: monthName(month), right: <MonthSwitcher month={month} currentMonth={currentMonth} onChange={changeMonth} /> }}>
+      {spending && budget === null && !isCurrent && (
+        <Surface>
+          <Text style={type.bodySmall}>No Monthly budget in {monthLabel(month)}.</Text>
+        </Surface>
+      )}
 
-        {spending && budget !== null && !openForm && (
-          <>
-            <BudgetLine title="Monthly budget" limit={budget} spent={spending.spent} />
-            {limits.map((l) => (
-              <BudgetLine
-                key={l.categoryId}
-                title={l.name}
-                limit={l.limit}
-                spent={l.spent}
-                onPress={isCurrent ? () => open({ kind: 'limit', categoryId: l.categoryId, adding: false }, l.limit) : undefined}
-              />
-            ))}
-            {rest && <BudgetLine title="Everything else" limit={rest.limit} spent={rest.spent} />}
-            {isCurrent && (
-              <>
-                <Pressable onPress={() => open({ kind: 'budget' }, budget)} accessibilityRole="button">
-                  <Text style={styles.link}>Change the Monthly budget</Text>
-                </Pressable>
-                {unlimited.length > 0 && (
-                  <Pressable onPress={() => open({ kind: 'limit', categoryId: null, adding: true }, null)} accessibilityRole="button">
-                    <Text style={styles.link}>+ Add a Category limit</Text>
-                  </Pressable>
-                )}
-              </>
-            )}
-          </>
-        )}
+      {spending && budget !== null && !openForm && (
+        <>
+          <Hero spending={spending} budget={budget} />
+          {limits.map((l, i) => (
+            <LimitTile
+              key={l.categoryId}
+              index={i + 2}
+              name={l.name}
+              line={l}
+              onPress={isCurrent ? () => open({ kind: 'limit', categoryId: l.categoryId, adding: false }, l.limit) : undefined}
+            />
+          ))}
+          {rest && <LimitTile index={limits.length + 2} name="Everything else" line={rest} />}
+          {isCurrent && (
+            <View style={styles.row}>
+              <Pill label="Change budget" variant="outline" grow onPress={() => open({ kind: 'budget' }, budget)} />
+              {unlimited.length > 0 && <Pill label="Add limit" arrow grow onPress={() => open({ kind: 'limit', categoryId: null, adding: true }, null)} />}
+            </View>
+          )}
+        </>
+      )}
 
-        {spending && openForm && (
-          <>
-            {openForm.kind === 'budget' ? (
-              <Text style={styles.heading}>{budget === null ? 'Set a monthly budget' : 'Change the Monthly budget'}</Text>
-            ) : (
-              <Text style={styles.heading}>{editingLimit ? `Change the ${editingLimit.name} limit` : 'Add a Category limit'}</Text>
-            )}
-            <Text style={styles.hint}>From {monthLabel(month)} on. Earlier months keep theirs.</Text>
+      {spending && openForm && (
+        <>
+          <Surface style={styles.form}>
+            <Text style={styles.heading} accessibilityRole="header">
+              {openForm.kind === 'budget'
+                ? budget === null ? 'Set a monthly budget' : 'Change the Monthly budget'
+                : editingLimit ? `Change the ${editingLimit.name} limit` : 'Add a Category limit'}
+            </Text>
+            <Text style={type.bodySmall}>From {monthLabel(month)} on. Earlier months keep theirs.</Text>
             {openForm.kind === 'limit' && openForm.adding && (
-              <>
-                <Text style={styles.label}>Category</Text>
+              <View style={styles.field}>
+                <Label index={1}>Category</Label>
                 <Chips>
                   {unlimited.map((c) => (
                     <Chip key={c.id} label={c.name} selected={openForm.categoryId === c.id} onPress={() => setForm({ ...openForm, categoryId: c.id })} />
                   ))}
                 </Chips>
-              </>
+              </View>
             )}
-            <Text style={styles.label}>Amount (₱)</Text>
-            <TextInput style={styles.input} value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="e.g. 10,000" />
-            {error && <Text style={styles.error}>{error}</Text>}
-            <Pressable style={styles.save} onPress={submit} accessibilityRole="button">
-              <Text style={styles.saveText}>Save</Text>
-            </Pressable>
-            {openForm.kind === 'budget' && budget !== null && (
-              <Pressable style={styles.remove} onPress={removeBudget} accessibilityRole="button">
-                <Text style={styles.removeText}>Remove the Monthly budget</Text>
-              </Pressable>
-            )}
-            {editingLimit && (
-              <Pressable style={styles.remove} onPress={() => save(() => setCategoryLimit(db, month, editingLimit.categoryId, null))} accessibilityRole="button">
-                <Text style={styles.removeText}>Remove the {editingLimit.name} limit</Text>
-              </Pressable>
-            )}
-            {budget !== null && (
-              <Pressable onPress={() => open(null, null)} accessibilityRole="button">
-                <Text style={styles.link}>Cancel</Text>
-              </Pressable>
-            )}
-          </>
-        )}
-      </ScrollView>
+            <View style={styles.field}>
+              <Label index={openForm.kind === 'limit' && openForm.adding ? 2 : 1}>Amount (₱)</Label>
+              <Input value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="e.g. 10,000" accessibilityLabel="Amount in pesos" />
+            </View>
+            {error && <Text style={[type.body, styles.danger]}>{error}</Text>}
+          </Surface>
+          <View style={styles.row}>
+            {budget !== null && <Pill label="Cancel" variant="outline" grow onPress={() => open(null, null)} />}
+            <Pill label="Save" arrow grow onPress={submit} />
+          </View>
+          {openForm.kind === 'budget' && budget !== null && <Pill label="Remove the Monthly budget" variant="outline" onPress={removeBudget} />}
+          {editingLimit && (
+            <Pill label={`Remove the ${editingLimit.name} limit`} variant="outline" onPress={() => save(() => setCategoryLimit(db, month, editingLimit.categoryId, null))} />
+          )}
+        </>
+      )}
+    </Screen>
+  );
+}
+
+/** 01: what's left (or red over), the split bar of every limit plus Everything else, then budget, spent and % used. */
+function Hero({ spending, budget }: { spending: MonthSpending; budget: number }) {
+  const left = budget - spending.spent;
+  const over = left < 0;
+  const bar = splitBar(spending);
+  return (
+    <Crosshairs bottom={false}>
+      <Surface style={styles.hero}>
+        <Label index={1}>Monthly budget</Label>
+        <View style={styles.amountRow}>
+          <Text style={[type.budgetAmount, styles.heroAmount, over && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>
+            {formatAmount(Math.abs(left))}
+          </Text>
+          <Text style={[type.bodySmall, over && styles.danger]}>{over ? 'over' : 'left'}</Text>
+        </View>
+        <View
+          style={styles.bar}
+          accessible
+          accessibilityLabel={bar.map((s) => `${s.name} ${Math.round(s.fill * 100)}% used${s.over ? ', over' : ''}`).join('. ')}
+        >
+          {/* A ₱0 Everything else has no width; leaving it out avoids a double gap. */}
+          {bar.filter((s) => s.share > 0).map((s) => (
+            <View key={s.name} style={[styles.segment, { flex: s.share }]}>
+              <View style={[styles.segmentFill, { width: `${s.fill * 100}%` }, s.over && styles.fillOver]} />
+            </View>
+          ))}
+        </View>
+        <View style={styles.stats}>
+          <Stat label="BUDGET" value={formatAmount(budget)} />
+          <Stat label="SPENT" value={formatAmount(spending.spent)} divider />
+          <Stat label="USED" value={`${Math.round((spending.spent / budget) * 100)}%`} divider />
+        </View>
+      </Surface>
+    </Crosshairs>
+  );
+}
+
+function Stat({ label, value, divider = false }: { label: string; value: string; divider?: boolean }) {
+  return (
+    <View style={[styles.stat, divider && styles.statDivider]}>
+      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={type.mono} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
     </View>
   );
 }
 
-/** A title, "₱X of ₱Y", a progress bar, and "₱X left" or red "₱X over". Only two states. Tappable when it can be changed. */
-function BudgetLine({ title, limit, spent, onPress }: { title: string; limit: number; spent: number; onPress?: () => void }) {
-  const left = limit - spent;
-  const over = left < 0;
-  const percent = Math.min(spent / Math.max(limit, 1), 1) * 100; // a ₱0 Everything else is empty, or full once anything is spent
-  return (
-    <Pressable style={styles.line} onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityHint={onPress ? `Change ${title}` : undefined}>
-      <Text style={styles.lineTitle}>{title}</Text>
-      <Text style={styles.ofText}>
-        {formatAmount(spent)} of {formatAmount(limit)}
-      </Text>
-      <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(percent) }}>
-        <View style={[styles.fill, { width: `${percent}%` }, over && styles.overFill]} />
+/** A limit (or Everything else): index, name, `₱X LEFT` or red `₱X OVER`, a track and spent / limit. Tappable when it can be changed. */
+function LimitTile({ index, name, line, onPress }: { index: number; name: string; line: { limit: number; spent: number }; onPress?: () => void }) {
+  const over = line.spent > line.limit;
+  const content = (
+    <>
+      <View style={styles.tileTop}>
+        <Text style={styles.monoSmall}>{String(index).padStart(2, '0')}</Text>
+        <Text style={styles.name} numberOfLines={1}>{name}</Text>
+        <Tag tone={over ? 'danger' : 'muted'}>{over ? `${formatAmount(line.spent - line.limit)} OVER` : `${formatAmount(line.limit - line.spent)} LEFT`}</Tag>
       </View>
-      <Text style={[styles.leftText, over && styles.over]}>{over ? `${formatAmount(-left)} over` : `${formatAmount(left)} left`}</Text>
-    </Pressable>
+      <View style={styles.tileBottom}>
+        <View style={styles.grow}>
+          <ProgressTrack fraction={lineFill(line)} over={over} height={4} />
+        </View>
+        <Text style={styles.monoSmall}>{formatAmount(line.spent)} / {formatAmount(line.limit)}</Text>
+      </View>
+    </>
+  );
+  return onPress ? (
+    <Tile onPress={onPress} style={styles.tile} accessibilityHint={`Change the ${name} limit`}>
+      {content}
+    </Tile>
+  ) : (
+    <Surface style={styles.tile}>{content}</Surface>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  body: { padding: 16, gap: 8 },
-  empty: { textAlign: 'center', paddingTop: 48, opacity: 0.6 },
-  line: { gap: 6, paddingVertical: 8 },
-  lineTitle: { fontSize: 14, fontWeight: '600', opacity: 0.6 },
-  ofText: { fontSize: 20, fontWeight: '600' },
-  track: { height: 10, borderRadius: 5, backgroundColor: '#e0e0e0', overflow: 'hidden' },
-  fill: { height: '100%', backgroundColor: '#1565c0' },
-  overFill: { backgroundColor: '#c62828' },
-  leftText: { fontSize: 16 },
-  over: { color: '#c62828', fontWeight: '600' },
-  heading: { fontSize: 18, fontWeight: '600', marginTop: 8 },
-  hint: { fontSize: 13, opacity: 0.6 },
-  label: { fontSize: 14, marginTop: 8 },
-  input: { borderWidth: 1, borderColor: '#999', borderRadius: 8, padding: 12, fontSize: 16 },
-  error: { color: '#c62828', marginTop: 8 },
-  save: { marginTop: 16, backgroundColor: '#1565c0', borderRadius: 8, padding: 14, alignItems: 'center' },
-  saveText: { color: '#fff', fontSize: 16, fontWeight: '600' },
-  remove: { borderWidth: 1, borderColor: '#c62828', borderRadius: 8, padding: 14, alignItems: 'center' },
-  removeText: { color: '#c62828', fontSize: 16, fontWeight: '600' },
-  link: { fontSize: 16, color: '#1565c0', paddingVertical: 12 },
+  row: { flexDirection: 'row', gap: space.gap },
+  grow: { flex: 1 },
+  danger: { color: colors.danger },
+  hero: { gap: 16, padding: space.heroPad, borderRadius: radii.hero, backgroundImage: `linear-gradient(180deg, ${colors.raised} 0%, ${colors.surface} 100%)` },
+  amountRow: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
+  heroAmount: { lineHeight: 56, flexShrink: 1 },
+  bar: { flexDirection: 'row', gap: 3, height: 10 },
+  segment: { backgroundColor: colors.track, borderRadius: radii.pill, overflow: 'hidden' },
+  segmentFill: { height: '100%', backgroundColor: colors.text, borderRadius: radii.pill },
+  fillOver: { backgroundColor: colors.danger },
+  stats: { flexDirection: 'row', paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  stat: { flex: 1, gap: 4 },
+  statDivider: { paddingLeft: 12, borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.line },
+  statLabel: { fontFamily: fonts.mono, fontSize: 10, letterSpacing: 0.8, color: colors.muted },
+  tile: { gap: 10, paddingVertical: 14 },
+  tileTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  tileBottom: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  monoSmall: { fontFamily: fonts.mono, fontSize: 11, fontVariant: ['tabular-nums'], color: colors.muted },
+  name: { flex: 1, fontFamily: fonts.semibold, fontSize: 16, letterSpacing: -0.3, color: colors.text },
+  form: { gap: 14 },
+  heading: { fontFamily: fonts.semibold, fontSize: 20, letterSpacing: -0.5, color: colors.text },
+  field: { gap: 8 },
 });

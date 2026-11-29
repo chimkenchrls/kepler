@@ -28,7 +28,7 @@ export default function TabLayout() {
             },
           }}
         />
-        <Tabs.Screen name="budget" options={{ title: 'Budget', tabBarIcon: ({ color, size }) => <ChartPie color={color} size={size} /> }} />
+        <Tabs.Screen name="budget" options={{ title: 'Budget', headerShown: false, tabBarIcon: ({ color, size }) => <ChartPie color={color} size={size} /> }} />
         <Tabs.Screen
           name="more"
           options={{
