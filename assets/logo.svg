@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Kepler: an orbit with the sun at one focus and a planet on the ring (Kepler's first law). -->
+  <defs><mask id="gap"><rect width="1024" height="1024" fill="#fff"/><circle cx="787.8" cy="546.7" r="64" fill="#000"/></mask></defs>
+  
+  <g transform="translate(512 512) scale(1.0) translate(-512 -512)" fill="#F4F4F5">
+    <g mask="url(#gap)"><ellipse cx="512" cy="512" rx="320" ry="215" transform="rotate(-24 512 512)" fill="none" stroke="#F4F4F5" stroke-width="30"/></g>
+    <circle cx="295.5" cy="608.4" r="46"/>
+    <circle cx="787.8" cy="546.7" r="40"/>
+  </g>
+</svg>
