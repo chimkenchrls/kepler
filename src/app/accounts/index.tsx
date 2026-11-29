@@ -6,11 +6,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ACCOUNT_KINDS } from '../../components/accountKinds';
 import { Screen } from '../../components/Screen';
-import { Crosshairs, Label, Pill, Surface, Tile } from '../../components/ui';
+import { Label, Pill, Surface, Tile } from '../../components/ui';
 import { listAccounts, unarchiveAccount } from '../../db/accounts';
 import { currentBalance } from '../../rules/balance';
 import { formatAmount } from '../../rules/money';
-import { colors, fonts, radii, space, type as text } from '../../theme';
+import { colors, fonts, heroBackground, radii, space, type as text } from '../../theme';
 
 type Row = Awaited<ReturnType<typeof listAccounts>>[number];
 
@@ -29,14 +29,12 @@ export default function AccountsScreen() {
 
   return (
     <Screen header={{ crumb: 'KEPLER / MORE', title: 'Accounts', back: true }}>
-      <Crosshairs>
         <Surface style={styles.hero}>
           <Label index={1}>Total</Label>
           <Text style={[text.heroAmount, styles.heroAmount, total < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>
             {formatAmount(total)}
           </Text>
         </Surface>
-      </Crosshairs>
 
       {accounts.map((a, i) => {
         const balance = currentBalance(a);
@@ -86,7 +84,7 @@ export default function AccountsScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { gap: 18, padding: space.heroPad, borderRadius: radii.hero, backgroundImage: `linear-gradient(180deg, ${colors.raised} 0%, ${colors.surface} 100%)` },
+  hero: { gap: 18, padding: space.heroPad, borderRadius: radii.hero, backgroundImage: heroBackground },
   heroAmount: { lineHeight: 64 },
   danger: { color: colors.danger },
   tile: { flexDirection: 'row', alignItems: 'center', gap: 12 },

@@ -76,22 +76,6 @@ export function Tag({ children, tone = 'plain' }: { children: string; tone?: 'pl
   return <Text style={[styles.tag, tone === 'muted' && styles.tagMuted, tone === 'danger' && styles.tagDanger]}>{children}</Text>;
 }
 
-/** The decor `+` marks at a hero tile's corners (top only with `bottom={false}`). Wraps the tile. */
-export function Crosshairs({ bottom = true, children }: { bottom?: boolean; children: React.ReactNode }) {
-  const corners = bottom ? (['tl', 'tr', 'bl', 'br'] as const) : (['tl', 'tr'] as const);
-  return (
-    <View>
-      {children}
-      {corners.map((c) => (
-        <View key={c} style={[styles.cross, c[0] === 't' ? { top: -5 } : { bottom: -5 }, c[1] === 'l' ? { left: -5 } : { right: -5 }]}>
-          <View style={styles.crossH} />
-          <View style={styles.crossV} />
-        </View>
-      ))}
-    </View>
-  );
-}
-
 /** A themed text field. */
 export function Input({ style, ...props }: TextInputProps) {
   return <TextInput placeholderTextColor={colors.faint} selectionColor={colors.muted} cursorColor={colors.text} {...props} style={[styles.input, style]} />;
@@ -124,9 +108,6 @@ const styles = StyleSheet.create({
   tag: { fontFamily: fonts.mono, fontSize: 11, color: colors.text, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radii.pill, overflow: 'hidden', backgroundColor: colors.highlight, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   tagMuted: { color: colors.muted },
   tagDanger: { color: colors.danger, backgroundColor: colors.dangerBg, borderColor: 'transparent' },
-  cross: { position: 'absolute', width: 9, height: 9, pointerEvents: 'none' },
-  crossH: { position: 'absolute', top: 4, left: 0, width: 9, height: 1, backgroundColor: colors.decor },
-  crossV: { position: 'absolute', left: 4, top: 0, width: 1, height: 9, backgroundColor: colors.decor },
   input: { backgroundColor: colors.raised, borderRadius: radii.small, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingHorizontal: 14, paddingVertical: 12, fontFamily: fonts.regular, fontSize: 16, color: colors.text },
   track: { backgroundColor: colors.track, borderRadius: radii.pill, overflow: 'hidden' },
   fill: { height: '100%', backgroundColor: colors.text, borderRadius: radii.pill },

@@ -47,10 +47,6 @@ export default function EntriesScreen() {
               <Text style={[type.label, styles.dayName]}>{day}</Text>
               <Text style={type.label}>{date}</Text>
               <View style={styles.rule} />
-              <View style={styles.cross}>
-                <View style={styles.crossH} />
-                <View style={styles.crossV} />
-              </View>
             </View>
             <Surface style={styles.card}>
               {s.data.map((e, i) => <EntryItem key={e.id} entry={e} divider={i > 0} />)}
@@ -68,7 +64,4 @@ const styles = StyleSheet.create({
   dayName: { color: colors.text },
   rule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
   card: { paddingVertical: 0, paddingHorizontal: 14 },
-  cross: { width: 9, height: 9 },
-  crossH: { position: 'absolute', top: 4, left: 0, width: 9, height: 1, backgroundColor: colors.decor },
-  crossV: { position: 'absolute', left: 4, top: 0, width: 1, height: 9, backgroundColor: colors.decor },
 });

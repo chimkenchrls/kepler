@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CategoryIcon } from '../../components/CategoryIcon';
 import { EntryItem } from '../../components/EntryItem';
 import { Screen } from '../../components/Screen';
-import { Crosshairs, Label, ProgressTrack, Surface, Tag, Tile } from '../../components/ui';
+import { Label, ProgressTrack, Surface, Tag, Tile } from '../../components/ui';
 import { type Account, listAccounts } from '../../db/accounts';
 import { getBackupStatus } from '../../db/backup';
 import { monthSpending } from '../../db/budget';
@@ -18,7 +18,7 @@ import { needsBackupNudge } from '../../rules/backup';
 import { everythingElse, type MonthSpending, overLines } from '../../rules/budget';
 import { dateStamp, monthOf, monthRange, today } from '../../rules/dates';
 import { formatAmount } from '../../rules/money';
-import { colors, fonts, radii, space, type } from '../../theme';
+import { colors, fonts, heroBackground, radii, space, type } from '../../theme';
 
 type Home = {
   date: string;
@@ -118,7 +118,6 @@ export default function HomeScreen() {
 function Hero({ spending: { budget, spent } }: { spending: MonthSpending }) {
   const left = budget === null ? 0 : budget - spent;
   return (
-    <Crosshairs>
       <Tile onPress={() => router.navigate('/budget')} style={styles.hero} accessibilityHint="Opens Budget">
         {budget === null ? (
           <>
@@ -144,7 +143,6 @@ function Hero({ spending: { budget, spent } }: { spending: MonthSpending }) {
           </>
         )}
       </Tile>
-    </Crosshairs>
   );
 }
 
@@ -208,7 +206,7 @@ const styles = StyleSheet.create({
   date: { ...type.label, letterSpacing: 0.88 },
   stack: { gap: 12 },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  hero: { gap: 18, padding: space.heroPad, borderRadius: radii.hero, backgroundImage: `linear-gradient(180deg, ${colors.raised} 0%, ${colors.surface} 100%)` },
+  hero: { gap: 18, padding: space.heroPad, borderRadius: radii.hero, backgroundImage: heroBackground },
   heroAmount: { lineHeight: 64 },
   trackBlock: { gap: 10 },
   small: { fontFamily: fonts.mono, fontSize: 10, letterSpacing: 0.8, color: colors.muted },

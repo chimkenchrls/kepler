@@ -6,13 +6,13 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 import { Chip, Chips } from '../../components/Chip';
 import { MonthSwitcher } from '../../components/MonthSwitcher';
 import { Screen } from '../../components/Screen';
-import { Crosshairs, Input, Label, Pill, ProgressTrack, Surface, Tag, Tile } from '../../components/ui';
+import { Input, Label, Pill, ProgressTrack, Surface, Tag, Tile } from '../../components/ui';
 import { monthSpending, setCategoryLimit, setMonthlyBudget } from '../../db/budget';
 import { type Category, listCategories } from '../../db/categories';
 import { budgetRefusal, everythingElse, lineFill, limitRefusal, type MonthSpending, splitBar } from '../../rules/budget';
 import { monthLabel, monthName, monthOf, today } from '../../rules/dates';
 import { formatAmount, parseAmount } from '../../rules/money';
-import { colors, fonts, radii, space, type } from '../../theme';
+import { colors, fonts, heroBackground, radii, space, type } from '../../theme';
 
 /** Which form is open: the Monthly budget's, or a Category limit's (adding one, or changing an existing one). */
 type Form = { kind: 'budget' } | { kind: 'limit'; categoryId: string | null; adding: boolean } | null;
@@ -172,7 +172,6 @@ function Hero({ spending, budget }: { spending: MonthSpending; budget: number })
   const over = left < 0;
   const bar = splitBar(spending);
   return (
-    <Crosshairs bottom={false}>
       <Surface style={styles.hero}>
         <Label index={1}>Monthly budget</Label>
         <View style={styles.amountRow}>
@@ -199,7 +198,6 @@ function Hero({ spending, budget }: { spending: MonthSpending; budget: number })
           <Stat label="USED" value={`${Math.round((spending.spent / budget) * 100)}%`} divider />
         </View>
       </Surface>
-    </Crosshairs>
   );
 }
 
@@ -243,7 +241,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: space.gap },
   grow: { flex: 1 },
   danger: { color: colors.danger },
-  hero: { gap: 16, padding: space.heroPad, borderRadius: radii.hero, backgroundImage: `linear-gradient(180deg, ${colors.raised} 0%, ${colors.surface} 100%)` },
+  hero: { gap: 16, padding: space.heroPad, borderRadius: radii.hero, backgroundImage: heroBackground },
   amountRow: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
   heroAmount: { lineHeight: 56, flexShrink: 1 },
   bar: { flexDirection: 'row', gap: 3, height: 10 },

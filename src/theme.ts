@@ -39,6 +39,12 @@ export const type = {
   mono: { fontFamily: fonts.mono, fontSize: 14, fontVariant: ['tabular-nums' as const], color: colors.text },
 };
 
+// Hero tiles: a soft light from the top-right corner over a diagonal charcoal fade. The light sits behind the
+// corner Tag (light text); grey labels stay on the darker top-left, so text keeps 4.5:1.
+export const heroBackground =
+  'radial-gradient(circle at 100% 0%, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 55%), ' +
+  `linear-gradient(160deg, ${colors.track} 0%, ${colors.raised} 40%, ${colors.surface} 100%)`;
+
 // Only floating things (the tab bar, the Save pill) cast a shadow.
 export const shadow = '0 8px 24px rgba(0,0,0,0.45)';
 
