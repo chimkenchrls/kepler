@@ -7,8 +7,9 @@ export default function MoreScreen() {
       <Pressable style={styles.row} onPress={() => router.push('/accounts')} accessibilityRole="button">
         <Text style={styles.text}>Accounts</Text>
       </Pressable>
-      {/* Placeholder until #18 (Categories) */}
-      <Text style={[styles.row, styles.text, styles.soon]}>Categories</Text>
+      <Pressable style={styles.row} onPress={() => router.push('/categories')} accessibilityRole="button">
+        <Text style={styles.text}>Categories</Text>
+      </Pressable>
       <Pressable style={styles.row} onPress={() => router.push('/backup')} accessibilityRole="button">
         <Text style={styles.text}>Backup & restore</Text>
       </Pressable>
@@ -20,5 +21,4 @@ const styles = StyleSheet.create({
   container: { padding: 16 },
   row: { paddingVertical: 16 },
   text: { fontSize: 16 },
-  soon: { opacity: 0.4 },
 });
