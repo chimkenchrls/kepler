@@ -12,16 +12,20 @@ import { addEntry, deleteEntry, type EntryRow, getEntry, updateEntry } from '../
 import { getSetting } from '../db/settings';
 import { addDays, shortDate, toLocalDate, today } from '../rules/dates';
 import { type EntryForm, switchKind, validateEntry } from '../rules/entries';
+import { lockHint } from '../rules/lifecycle';
 import { formatAmount } from '../rules/money';
 
 const KINDS = [['expense', 'Expense'], ['income', 'Income'], ['transfer', 'Transfer']] as const;
+
+type Item = { id: string; name: string; archived: number };
+const chipLabel = (item: Item) => (item.archived ? `${item.name} (Archived)` : item.name);
 
 /** Adds an Entry of any kind, or edits one when opened with ?id=… */
 export default function EntryScreen() {
   const db = useSQLiteContext();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const [categories, setCategories] = useState<Record<'expense' | 'income', Category[]>>({ expense: [], income: [] });
-  const [accounts, setAccounts] = useState<{ id: string; name: string }[]>([]);
+  const [accounts, setAccounts] = useState<Item[]>([]);
   const [saved, setSaved] = useState<EntryRow | null>(null); // the Entry being edited, as stored
   // The form's starting values, to tell whether anything changed.
   const [start, setStart] = useState<EntryForm>(() => ({
@@ -40,7 +44,8 @@ export default function EntryScreen() {
         setAccounts(accountRows);
         if (id) return;
         // The last-used Account, unless it has since been archived.
-        const accountId = accountRows.find((a) => a.id === lastUsed)?.id ?? accountRows[0]?.id ?? null;
+        const active = accountRows.filter((a) => !a.archived);
+        const accountId = active.find((a) => a.id === lastUsed)?.id ?? active[0]?.id ?? null;
         setStart((s) => ({ ...s, accountId }));
         setForm((f) => ({ ...f, accountId }));
       },
@@ -61,6 +66,13 @@ export default function EntryScreen() {
 
   const changed = (Object.keys(form) as (keyof EntryForm)[]).some((k) => form[k] !== start[k]);
 
+  // Archived items are offered only where they are this Entry's own.
+  const own = saved ? [saved.accountId, saved.toAccountId, saved.categoryId] : [];
+  const offered = (items: Item[]) => items.filter((i) => !i.archived || own.includes(i.id));
+  const archived = new Set([...accounts, ...categories.expense, ...categories.income].filter((i) => i.archived).map((i) => i.id));
+  const hint = lockHint(accounts.filter((a) => a.id === saved?.accountId || a.id === saved?.toAccountId).map((a) => ({ name: a.name, archived: a.archived === 1 })));
+  const locked = hint !== null;
+
   usePreventRemove(changed && !leaving, ({ repeat }) =>
     Alert.alert('Discard changes?', undefined, [
       { text: 'Keep editing', style: 'cancel' },
@@ -76,7 +88,7 @@ export default function EntryScreen() {
   );
 
   async function save() {
-    const result = validateEntry(form, today());
+    const result = validateEntry(form, today(), { archived, saved: saved ?? undefined });
     if (!result.ok) return setError(result.error);
     try {
       await (id ? updateEntry(db, id, result.entry) : addEntry(db, result.entry));
@@ -119,13 +131,15 @@ export default function EntryScreen() {
       <Stack.Screen options={{ title: id ? 'Edit entry' : 'New entry' }} />
       <Chips>
         {KINDS.map(([kind, label]) => (
-          <Chip key={kind} label={label} selected={form.kind === kind} onPress={() => setForm((f) => switchKind(f, kind))} />
+          <Chip key={kind} label={label} selected={form.kind === kind} onPress={() => setForm((f) => switchKind(f, kind))} disabled={locked} />
         ))}
       </Chips>
+      {hint && <Text style={styles.hint}>{hint}</Text>}
 
       <Text style={styles.label}>Amount (₱)</Text>
       <TextInput
-        style={[styles.input, styles.amount]}
+        style={[styles.input, styles.amount, locked && styles.locked]}
+        editable={!locked}
         value={form.amountText}
         onChangeText={(amountText) => set({ amountText })}
         keyboardType="decimal-pad"
@@ -137,8 +151,8 @@ export default function EntryScreen() {
         <>
           <Text style={styles.label}>Category</Text>
           <Chips>
-            {categories[form.kind].map((c) => (
-              <Chip key={c.id} label={c.name} selected={form.categoryId === c.id} onPress={() => set({ categoryId: c.id })} />
+            {offered(categories[form.kind]).map((c) => (
+              <Chip key={c.id} label={chipLabel(c)} selected={form.categoryId === c.id} onPress={() => set({ categoryId: c.id })} />
             ))}
           </Chips>
         </>
@@ -146,8 +160,8 @@ export default function EntryScreen() {
 
       <Text style={styles.label}>{form.kind === 'transfer' ? 'From' : 'Account'}</Text>
       <Chips>
-        {accounts.map((a) => (
-          <Chip key={a.id} label={a.name} selected={form.accountId === a.id} onPress={() => set({ accountId: a.id })} />
+        {offered(accounts).map((a) => (
+          <Chip key={a.id} label={chipLabel(a)} selected={form.accountId === a.id} onPress={() => set({ accountId: a.id })} disabled={locked} />
         ))}
       </Chips>
 
@@ -155,13 +169,13 @@ export default function EntryScreen() {
         <>
           <Text style={styles.label}>To</Text>
           <Chips>
-            {accounts.map((a) => (
-              <Chip key={a.id} label={a.name} selected={form.toAccountId === a.id} onPress={() => set({ toAccountId: a.id })} />
+            {offered(accounts).map((a) => (
+              <Chip key={a.id} label={chipLabel(a)} selected={form.toAccountId === a.id} onPress={() => set({ toAccountId: a.id })} disabled={locked} />
             ))}
           </Chips>
 
           <Text style={styles.label}>Fee (₱, optional)</Text>
-          <TextInput style={styles.input} value={form.feeText} onChangeText={(feeText) => set({ feeText })} keyboardType="decimal-pad" placeholder="0" />
+          <TextInput style={[styles.input, locked && styles.locked]} editable={!locked} value={form.feeText} onChangeText={(feeText) => set({ feeText })} keyboardType="decimal-pad" placeholder="0" />
         </>
       )}
 
@@ -209,7 +223,13 @@ export default function EntryScreen() {
       </Pressable>
 
       {id && (
-        <Pressable style={styles.delete} onPress={confirmDelete} accessibilityRole="button">
+        <Pressable
+          style={[styles.delete, locked && styles.locked]}
+          onPress={confirmDelete}
+          disabled={locked}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: locked }}
+        >
           <Text style={styles.deleteText}>Delete</Text>
         </Pressable>
       )}
@@ -226,6 +246,8 @@ const styles = StyleSheet.create({
   dateButton: { flex: 1, borderWidth: 1, borderColor: '#999', borderRadius: 8, padding: 12, alignItems: 'center' },
   dateText: { fontSize: 16 },
   disabled: { opacity: 0.3 },
+  locked: { opacity: 0.5 },
+  hint: { fontSize: 13, opacity: 0.7 },
   error: { color: '#c62828', marginTop: 8 },
   save: { marginTop: 16, backgroundColor: '#1565c0', borderRadius: 8, padding: 14, alignItems: 'center' },
   saveText: { color: '#fff', fontSize: 16, fontWeight: '600' },
