@@ -1,13 +1,14 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 /** One tappable choice in a row of chips; only one in a row is selected. */
-export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+export function Chip({ label, selected, onPress, disabled = false }: { label: string; selected: boolean; onPress: () => void; disabled?: boolean }) {
   return (
     <Pressable
       onPress={onPress}
-      style={[styles.chip, selected && styles.selected]}
+      disabled={disabled}
+      style={[styles.chip, selected && styles.selected, disabled && styles.disabled]}
       accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      accessibilityState={{ selected, disabled }}
     >
       <Text style={selected && styles.selectedText}>{label}</Text>
     </Pressable>
@@ -24,4 +25,5 @@ const styles = StyleSheet.create({
   chip: { borderWidth: 1, borderColor: '#999', borderRadius: 16, paddingVertical: 8, paddingHorizontal: 14 },
   selected: { backgroundColor: '#1565c0', borderColor: '#1565c0' },
   selectedText: { color: '#fff' },
+  disabled: { opacity: 0.5 },
 });

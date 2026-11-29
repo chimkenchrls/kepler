@@ -118,3 +118,28 @@ describe('switchKind keeps what fits and clears the rest', () => {
     expect(switchKind(transfer, 'transfer')).toBe(transfer);
   });
 });
+
+describe('validateEntry with Archived items', () => {
+  const archived = new Set(['maya', 'ulam']);
+  const onMaya = { accountId: 'maya', toAccountId: null, categoryId: 'ulam' }; // the saved Entry
+
+  test.each([
+    ['an Archived Account', { accountId: 'maya' }, 'That Account is archived. Pick another one.'],
+    ['an Archived Category', { categoryId: 'ulam' }, 'That Category is archived. Pick another one.'],
+    ['an Archived To Account', { kind: 'transfer', categoryId: null, toAccountId: 'maya' }, 'That Account is archived. Pick another one.'],
+  ] as const)('refuses a new Entry on %s', (_, changes, error) => {
+    expect(validateEntry(form(changes), TODAY, { archived })).toEqual({ ok: false, error });
+  });
+
+  test('keeps an edited Entry on its own Archived Account and Category', () => {
+    expect(validateEntry(form({ accountId: 'maya', categoryId: 'ulam' }), TODAY, { archived, saved: onMaya })).toMatchObject({ ok: true });
+  });
+
+  test('refuses moving an edited Entry onto a different Archived item', () => {
+    const saved = { accountId: 'cash', toAccountId: null, categoryId: 'transport' };
+    expect(validateEntry(form({ categoryId: 'ulam' }), TODAY, { archived, saved })).toEqual({
+      ok: false,
+      error: 'That Category is archived. Pick another one.',
+    });
+  });
+});

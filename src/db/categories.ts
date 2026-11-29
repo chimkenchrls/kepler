@@ -3,20 +3,16 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 export type CategoryType = 'expense' | 'income';
 
-export type Category = { id: string; name: string; position: number; builtIn: number };
+export type Category = { id: string; name: string; position: number; builtIn: number; archived: number; entries: number };
 
-const COLUMNS = 'id, name, position, built_in AS builtIn';
-
-/** Active Categories of one type, in list order. */
+/** Every Category of one type, active ones first, in list order, with its Entry count. */
 export function listCategories(db: SQLiteDatabase, type: CategoryType) {
   return db.getAllAsync<Category>(
-    `SELECT ${COLUMNS} FROM categories WHERE type = ? AND archived = 0 ORDER BY position`,
+    `SELECT id, name, position, built_in AS builtIn, archived,
+       (SELECT COUNT(*) FROM entries WHERE category_id = categories.id) AS entries
+     FROM categories WHERE type = ? ORDER BY archived, position`,
     type,
   );
-}
-
-export function getCategory(db: SQLiteDatabase, id: string) {
-  return db.getFirstAsync<Category>(`SELECT ${COLUMNS} FROM categories WHERE id = ?`, id);
 }
 
 /** Adds the Category at the end of its list. */
@@ -38,4 +34,23 @@ export async function swapCategories(db: SQLiteDatabase, a: Category, b: Categor
     'UPDATE categories SET position = CASE id WHEN ? THEN ? ELSE ? END, updated_at = ? WHERE id IN (?, ?)',
     a.id, b.position, a.position, new Date().toISOString(), a.id, b.id,
   );
+}
+
+export async function archiveCategory(db: SQLiteDatabase, id: string) {
+  await db.runAsync('UPDATE categories SET archived = 1, updated_at = ? WHERE id = ?', new Date().toISOString(), id);
+}
+
+/** Brings an Archived Category back at the end of its list. */
+export async function unarchiveCategory(db: SQLiteDatabase, id: string) {
+  await db.runAsync(
+    `UPDATE categories SET archived = 0, updated_at = ?,
+       position = (SELECT MAX(c.position) + 1 FROM categories c WHERE c.type = categories.type)
+     WHERE id = ?`,
+    new Date().toISOString(), id,
+  );
+}
+
+/** Removes a Category for good. The database refuses if any Entry still uses it. */
+export async function deleteCategory(db: SQLiteDatabase, id: string) {
+  await db.runAsync('DELETE FROM categories WHERE id = ?', id);
 }

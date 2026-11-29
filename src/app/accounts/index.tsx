@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ACCOUNT_KINDS } from '../../components/accountKinds';
-import { listAccounts } from '../../db/accounts';
+import { listAccounts, unarchiveAccount } from '../../db/accounts';
 import { currentBalance } from '../../rules/balance';
 import { formatAmount } from '../../rules/money';
 
@@ -13,15 +13,15 @@ type Row = Awaited<ReturnType<typeof listAccounts>>[number];
 
 export default function AccountsScreen() {
   const db = useSQLiteContext();
-  const [accounts, setAccounts] = useState<Row[]>([]);
+  const [rows, setRows] = useState<Row[]>([]);
+  const [showArchived, setShowArchived] = useState(false);
+  const load = useCallback(() => listAccounts(db).then(setRows), [db]);
 
   // Reload every time the screen comes back into view, e.g. after saving the form.
-  useFocusEffect(
-    useCallback(() => {
-      listAccounts(db).then(setAccounts);
-    }, [db]),
-  );
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
+  const accounts = rows.filter((a) => !a.archived);
+  const archived = rows.filter((a) => a.archived);
   const total = accounts.reduce((sum, a) => sum + currentBalance(a), 0);
 
   return (
@@ -50,6 +50,23 @@ export default function AccountsScreen() {
       <Pressable style={styles.addButton} onPress={() => router.push('/accounts/edit')} accessibilityRole="button">
         <Text style={styles.addText}>+ Add an Account</Text>
       </Pressable>
+
+      {archived.length > 0 && (
+        <Pressable style={styles.archivedToggle} onPress={() => setShowArchived((s) => !s)} accessibilityRole="button" accessibilityState={{ expanded: showArchived }}>
+          <MaterialIcons name={showArchived ? 'expand-less' : 'expand-more'} size={22} />
+          <Text style={styles.archivedTitle}>Archived ({archived.length})</Text>
+        </Pressable>
+      )}
+      {showArchived &&
+        archived.map((a) => (
+          <View key={a.id} style={styles.row}>
+            <MaterialIcons name={ACCOUNT_KINDS[a.kind].icon} size={24} style={styles.faded} />
+            <Text style={[styles.name, styles.rowText, styles.faded]}>{a.name}</Text>
+            <Pressable onPress={() => unarchiveAccount(db, a.id).then(load)} accessibilityRole="button" accessibilityLabel={`Unarchive ${a.name}`} hitSlop={8}>
+              <Text style={styles.addText}>Unarchive</Text>
+            </Pressable>
+          </View>
+        ))}
     </ScrollView>
   );
 }
@@ -67,4 +84,7 @@ const styles = StyleSheet.create({
   negative: { color: '#c62828' },
   addButton: { paddingVertical: 16 },
   addText: { fontSize: 16, color: '#1565c0' },
+  archivedToggle: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 12 },
+  archivedTitle: { fontSize: 14, fontWeight: '600', opacity: 0.6 },
+  faded: { opacity: 0.5 },
 });

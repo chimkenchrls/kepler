@@ -4,13 +4,14 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { type Category, type CategoryType, listCategories, swapCategories } from '../../db/categories';
+import { type Category, type CategoryType, listCategories, swapCategories, unarchiveCategory } from '../../db/categories';
 
 const LISTS: [CategoryType, string][] = [['expense', 'Expense'], ['income', 'Income']];
 
 export default function CategoriesScreen() {
   const db = useSQLiteContext();
   const [lists, setLists] = useState<Record<CategoryType, Category[]>>({ expense: [], income: [] });
+  const [showArchived, setShowArchived] = useState<Record<CategoryType, boolean>>({ expense: false, income: false });
 
   const load = useCallback(async () => {
     const [expense, income] = await Promise.all([listCategories(db, 'expense'), listCategories(db, 'income')]);
@@ -27,14 +28,16 @@ export default function CategoriesScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      {LISTS.map(([type, title]) => (
+      {LISTS.map(([type, title]) => {
+        const archived = lists[type].filter((c) => c.archived);
+        return (
         <View key={type}>
           <Text style={styles.heading}>{title}</Text>
-          {lists[type].map((c, i, list) => (
+          {lists[type].filter((c) => !c.archived).map((c, i, list) => (
             <View key={c.id} style={styles.row}>
               <Pressable
                 style={styles.rowText}
-                onPress={() => router.push({ pathname: '/categories/edit', params: { id: c.id } })}
+                onPress={() => router.push({ pathname: '/categories/edit', params: { id: c.id, type } })}
                 accessibilityRole="button"
               >
                 <Text style={styles.name}>{c.name}</Text>
@@ -67,8 +70,30 @@ export default function CategoriesScreen() {
           >
             <Text style={styles.addText}>+ Add an {title} Category</Text>
           </Pressable>
+
+          {archived.length > 0 && (
+            <Pressable
+              style={styles.archivedToggle}
+              onPress={() => setShowArchived((s) => ({ ...s, [type]: !s[type] }))}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: showArchived[type] }}
+            >
+              <MaterialIcons name={showArchived[type] ? 'expand-less' : 'expand-more'} size={22} />
+              <Text style={styles.archivedTitle}>Archived ({archived.length})</Text>
+            </Pressable>
+          )}
+          {showArchived[type] &&
+            archived.map((c) => (
+              <View key={c.id} style={styles.row}>
+                <Text style={[styles.name, styles.rowText, styles.disabled]}>{c.name}</Text>
+                <Pressable onPress={() => unarchiveCategory(db, c.id).then(load)} accessibilityRole="button" accessibilityLabel={`Unarchive ${c.name}`} hitSlop={8}>
+                  <Text style={styles.addText}>Unarchive</Text>
+                </Pressable>
+              </View>
+            ))}
         </View>
-      ))}
+        );
+      })}
     </ScrollView>
   );
 }
@@ -84,4 +109,6 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.2 },
   addButton: { paddingVertical: 12 },
   addText: { fontSize: 16, color: '#1565c0' },
+  archivedToggle: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 12 },
+  archivedTitle: { fontSize: 14, fontWeight: '600', opacity: 0.6 },
 });
