@@ -16,7 +16,7 @@ export default function TabLayout() {
       {/* firstRoute: Android back from any tab goes to Home, and from Home leaves the app */}
       <Tabs backBehavior="firstRoute" tabBar={(props) => <TabBar {...props} target={target} />}>
         <Tabs.Screen name="index" options={{ title: 'Home', headerShown: false, tabBarIcon: ({ color, size }) => <House color={color} size={size} /> }} />
-        <Tabs.Screen name="entries" options={{ title: 'Entries', tabBarIcon: ({ color, size }) => <List color={color} size={size} /> }} />
+        <Tabs.Screen name="entries" options={{ title: 'Entries', headerShown: false, tabBarIcon: ({ color, size }) => <List color={color} size={size} /> }} />
         <Tabs.Screen
           name="add"
           options={{ title: 'Add entry', tabBarIcon: ({ color, size }) => <Plus color={color} size={size} /> }}

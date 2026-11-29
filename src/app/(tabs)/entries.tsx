@@ -1,17 +1,18 @@
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { SectionList, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { EntryItem } from '../../components/EntryItem';
 import { MonthSwitcher } from '../../components/MonthSwitcher';
-import { useTabBarSpace } from '../../components/TabBar';
+import { Screen } from '../../components/Screen';
+import { Surface } from '../../components/ui';
 import { type EntryRow, listEntries } from '../../db/entries';
-import { dayLabel, monthLabel, monthOf, monthRange, today } from '../../rules/dates';
+import { dayStamp, monthLabel, monthName, monthOf, monthRange, today } from '../../rules/dates';
+import { colors, type } from '../../theme';
 
 export default function EntriesScreen() {
   const db = useSQLiteContext();
-  const tabSpace = useTabBarSpace();
   const [month, setMonth] = useState(() => monthOf(today()));
   const [todayDate, setTodayDate] = useState(today);
   const [entries, setEntries] = useState<EntryRow[]>([]);
@@ -32,24 +33,42 @@ export default function EntriesScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <MonthSwitcher month={month} currentMonth={monthOf(todayDate)} onChange={setMonth} />
-
-      <SectionList
-        sections={sections}
-        keyExtractor={(e) => e.id}
-        renderSectionHeader={({ section }) => <Text style={styles.day}>{dayLabel(section.date, todayDate)}</Text>}
-        renderItem={({ item }) => <EntryItem entry={item} />}
-        ListEmptyComponent={<Text style={styles.empty}>No Entries in {monthLabel(month)}.</Text>}
-        contentContainerStyle={[styles.list, { paddingBottom: tabSpace }]}
-      />
-    </View>
+    <Screen header={{ crumb: 'KEPLER / ENTRIES', title: monthName(month), right: <MonthSwitcher month={month} currentMonth={monthOf(todayDate)} onChange={setMonth} /> }}>
+      {sections.length === 0 && (
+        <Surface>
+          <Text style={type.bodySmall}>No Entries in {monthLabel(month)}.</Text>
+        </Surface>
+      )}
+      {sections.map((s) => {
+        const [day, date] = dayStamp(s.date, todayDate).split(' ');
+        return (
+          <View key={s.date} style={styles.day}>
+            <View style={styles.dayHead} accessibilityRole="header" accessible accessibilityLabel={`${day} ${date}`}>
+              <Text style={[type.label, styles.dayName]}>{day}</Text>
+              <Text style={type.label}>{date}</Text>
+              <View style={styles.rule} />
+              <View style={styles.cross}>
+                <View style={styles.crossH} />
+                <View style={styles.crossV} />
+              </View>
+            </View>
+            <Surface style={styles.card}>
+              {s.data.map((e, i) => <EntryItem key={e.id} entry={e} divider={i > 0} />)}
+            </Surface>
+          </View>
+        );
+      })}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  list: { paddingHorizontal: 16, paddingBottom: 16 },
-  day: { fontSize: 14, fontWeight: '600', opacity: 0.6, paddingTop: 16, paddingBottom: 4, backgroundColor: '#f2f2f2' },
-  empty: { textAlign: 'center', paddingTop: 48, opacity: 0.6 },
+  day: { gap: 8 },
+  dayHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 6, paddingHorizontal: 4 },
+  dayName: { color: colors.text },
+  rule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
+  card: { paddingVertical: 0, paddingHorizontal: 14 },
+  cross: { width: 9, height: 9 },
+  crossH: { position: 'absolute', top: 4, left: 0, width: 9, height: 1, backgroundColor: colors.decor },
+  crossV: { position: 'absolute', left: 4, top: 0, width: 1, height: 9, backgroundColor: colors.decor },
 });

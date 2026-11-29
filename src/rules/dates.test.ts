@@ -1,4 +1,4 @@
-import { addDays, addMonths, dateStamp, dayLabel, dayStamp, isFuture, monthLabel, monthName, monthOf, monthRange, today } from './dates';
+import { addDays, addMonths, dateStamp, dayStamp, isFuture, monthLabel, monthName, monthOf, monthRange, today } from './dates';
 
 describe('today', () => {
   test('is the phone’s local calendar date, ending at midnight', () => {
@@ -40,17 +40,6 @@ describe('monthRange', () => {
     expect(monthRange('2026-12')).toEqual({ start: '2026-12-01', end: '2026-12-31' });
     expect(monthRange('2027-02')).toEqual({ start: '2027-02-01', end: '2027-02-28' });
     expect(monthRange('2028-02')).toEqual({ start: '2028-02-01', end: '2028-02-29' });
-  });
-});
-
-describe('dayLabel', () => {
-  test('is Today, Yesterday, or the short month and day', () => {
-    expect(dayLabel('2026-11-28', '2026-11-28')).toBe('Today');
-    expect(dayLabel('2026-11-27', '2026-11-28')).toBe('Yesterday');
-    expect(dayLabel('2026-11-26', '2026-11-28')).toBe('Nov 26');
-    expect(dayLabel('2026-11-30', '2026-12-01')).toBe('Yesterday'); // across a month end
-    expect(dayLabel('2025-12-31', '2026-01-01')).toBe('Yesterday'); // across a year end
-    expect(dayLabel('2026-01-05', '2026-11-28')).toBe('Jan 5');
   });
 });
 

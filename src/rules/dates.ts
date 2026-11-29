@@ -40,13 +40,6 @@ export function monthRange(month: string): { start: string; end: string } {
 // By hand, not Intl: the phone's JavaScript engine and Node (tests) may format differently.
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** The heading for a day in the Entries list: Today, Yesterday or Nov 26. */
-export function dayLabel(date: string, todayDate: string): string {
-  if (date === todayDate) return 'Today';
-  if (date === addDays(todayDate, -1)) return 'Yesterday';
-  return shortDate(date);
-}
-
 /** A date as Nov 26. */
 export function shortDate(date: string): string {
   const [, m, d] = date.split('-').map(Number);

@@ -1,6 +1,6 @@
 import { BlurView } from 'expo-blur';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { createContext, type RefObject, useContext, useEffect, useState } from 'react';
+import { createContext, type RefObject, useEffect, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,9 +15,6 @@ const DOT = 44;
 
 /** What the tab layout shares with its screens: the room to leave at the bottom, and where the bar's blur reads from. */
 export const TabBarContext = createContext<{ space: number; setBlurTarget: (t: Target) => void }>({ space: 0, setBlurTarget: () => {} });
-
-/** Bottom padding a scrolling tab screen needs so its last item clears the floating bar (0 outside the tabs). */
-export const useTabBarSpace = () => useContext(TabBarContext).space;
 
 /** Room the floating bar takes from the bottom of the screen, plus a little breathing space. */
 export function useTabBarRoom() {
