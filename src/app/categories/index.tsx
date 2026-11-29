@@ -4,18 +4,23 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { categoryLimits } from '../../db/budget';
 import { type Category, type CategoryType, listCategories, swapCategories, unarchiveCategory } from '../../db/categories';
+import { monthOf, today } from '../../rules/dates';
+import { formatAmount } from '../../rules/money';
 
 const LISTS: [CategoryType, string][] = [['expense', 'Expense'], ['income', 'Income']];
 
 export default function CategoriesScreen() {
   const db = useSQLiteContext();
   const [lists, setLists] = useState<Record<CategoryType, Category[]>>({ expense: [], income: [] });
+  const [limits, setLimits] = useState<Map<string, number>>(new Map());
   const [showArchived, setShowArchived] = useState<Record<CategoryType, boolean>>({ expense: false, income: false });
 
   const load = useCallback(async () => {
-    const [expense, income] = await Promise.all([listCategories(db, 'expense'), listCategories(db, 'income')]);
+    const [expense, income, limits] = await Promise.all([listCategories(db, 'expense'), listCategories(db, 'income'), categoryLimits(db, monthOf(today()))]);
     setLists({ expense, income });
+    setLimits(new Map(limits.map((l) => [l.categoryId, l.limit])));
   }, [db]);
 
   // Reload every time the screen comes back into view, e.g. after saving the form.
@@ -42,6 +47,7 @@ export default function CategoriesScreen() {
               >
                 <Text style={styles.name}>{c.name}</Text>
                 {c.builtIn === 1 && <Text style={styles.builtIn}>Built-in</Text>}
+                {limits.has(c.id) && <Text style={styles.limit}>{formatAmount(limits.get(c.id)!)}</Text>}
               </Pressable>
               <Pressable
                 onPress={() => move(list, i, i - 1)}
@@ -105,6 +111,7 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12 },
   name: { fontSize: 16 },
   builtIn: { fontSize: 12, opacity: 0.6, borderWidth: 1, borderColor: '#999', borderRadius: 4, paddingHorizontal: 6 },
+  limit: { marginLeft: 'auto', fontSize: 14, opacity: 0.6 },
   arrow: { padding: 10 },
   disabled: { opacity: 0.2 },
   addButton: { paddingVertical: 12 },
