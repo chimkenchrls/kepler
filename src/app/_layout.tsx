@@ -1,23 +1,52 @@
-import { Stack } from 'expo-router';
+import { Geist_400Regular } from '@expo-google-fonts/geist/400Regular';
+import { Geist_500Medium } from '@expo-google-fonts/geist/500Medium';
+import { Geist_600SemiBold } from '@expo-google-fonts/geist/600SemiBold';
+import { Geist_700Bold } from '@expo-google-fonts/geist/700Bold';
+import { GeistMono_400Regular } from '@expo-google-fonts/geist-mono/400Regular';
+import { GeistMono_500Medium } from '@expo-google-fonts/geist-mono/500Medium';
+import { useFonts } from 'expo-font';
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect } from 'react';
 
 import { migrate } from '../db/migrations';
+import { colors, fonts } from '../theme';
+
+// Module scope, per the docs: later can be too late. The root view goes dark so nothing flashes white between screens.
+SplashScreen.preventAutoHideAsync();
+SystemUI.setBackgroundColorAsync(colors.bg);
+
+// Every navigator header, tab bar and screen background in the app takes these colours.
+const theme = {
+  ...DarkTheme,
+  colors: { ...DarkTheme.colors, primary: colors.text, background: colors.bg, card: colors.surface, text: colors.text, border: colors.line, notification: colors.danger },
+};
 
 export default function RootLayout() {
+  const [loaded, error] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold, GeistMono_400Regular, GeistMono_500Medium });
+  useEffect(() => {
+    if (loaded || error) SplashScreen.hide(); // a font that fails to load falls back to the system font
+  }, [loaded, error]);
+  if (!loaded && !error) return null;
+
   return (
     // Opens the one Kepler database and brings it up to date before any screen renders.
     <SQLiteProvider databaseName="kepler.db" onInit={migrate}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="entry" options={{ title: 'New entry', presentation: 'fullScreenModal' }} />
-        <Stack.Screen name="accounts/index" options={{ title: 'Accounts' }} />
-        <Stack.Screen name="accounts/edit" />
-        <Stack.Screen name="categories/index" options={{ title: 'Categories' }} />
-        <Stack.Screen name="categories/edit" />
-        <Stack.Screen name="backup" options={{ title: 'Backup & restore' }} />
-      </Stack>
-      <StatusBar style="auto" />
+      <ThemeProvider value={theme}>
+        <Stack screenOptions={{ headerTitleStyle: { fontFamily: fonts.semibold }, contentStyle: { backgroundColor: colors.bg } }}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="entry" options={{ title: 'New entry', presentation: 'fullScreenModal' }} />
+          <Stack.Screen name="accounts/index" options={{ title: 'Accounts' }} />
+          <Stack.Screen name="accounts/edit" />
+          <Stack.Screen name="categories/index" options={{ title: 'Categories' }} />
+          <Stack.Screen name="categories/edit" />
+          <Stack.Screen name="backup" options={{ headerShown: false }} />
+        </Stack>
+      </ThemeProvider>
+      <StatusBar style="light" />
     </SQLiteProvider>
   );
 }

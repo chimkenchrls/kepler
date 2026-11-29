@@ -1,24 +1,36 @@
-import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { type Href, router } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { Screen } from '../../components/Screen';
+import { Label, Tile } from '../../components/ui';
+import { colors, type } from '../../theme';
+
+const LINKS: { title: string; hint: string; href: Href }[] = [
+  { title: 'Accounts', hint: 'Cash, GCash, Maya and banks', href: '/accounts' },
+  { title: 'Categories', hint: 'What your money goes to and comes from', href: '/categories' },
+  { title: 'Backup & restore', hint: 'Save a copy of your data, or bring one back', href: '/backup' },
+];
 
 export default function MoreScreen() {
   return (
-    <View style={styles.container}>
-      <Pressable style={styles.row} onPress={() => router.push('/accounts')} accessibilityRole="button">
-        <Text style={styles.text}>Accounts</Text>
-      </Pressable>
-      <Pressable style={styles.row} onPress={() => router.push('/categories')} accessibilityRole="button">
-        <Text style={styles.text}>Categories</Text>
-      </Pressable>
-      <Pressable style={styles.row} onPress={() => router.push('/backup')} accessibilityRole="button">
-        <Text style={styles.text}>Backup & restore</Text>
-      </Pressable>
-    </View>
+    <Screen header={{ crumb: 'KEPLER', title: 'More' }}>
+      {LINKS.map((l, i) => (
+        <Tile key={l.title} onPress={() => router.push(l.href)} accessibilityLabel={l.title}>
+          <View style={styles.row}>
+            <View style={styles.text}>
+              <Label index={i + 1}>{l.title}</Label>
+              <Text style={type.body}>{l.hint}</Text>
+            </View>
+            <MaterialIcons name="chevron-right" size={22} color={colors.muted} />
+          </View>
+        </Tile>
+      ))}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16 },
-  row: { paddingVertical: 16 },
-  text: { fontSize: 16 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  text: { flex: 1, gap: 6 },
 });
