@@ -8,6 +8,12 @@ import { type EntryRow, listEntries } from '../../db/entries';
 import { addMonths, dayLabel, monthLabel, monthOf, monthRange, today } from '../../rules/dates';
 import { formatAmount } from '../../rules/money';
 
+/** − for an Expense, + for an Income, no sign for a Transfer: its money stays in the user's Accounts. */
+function signedAmount({ kind, amount }: EntryRow) {
+  if (kind === 'expense') return formatAmount(-amount);
+  return kind === 'income' ? `+${formatAmount(amount)}` : formatAmount(amount);
+}
+
 export default function EntriesScreen() {
   const db = useSQLiteContext();
   const [month, setMonth] = useState(() => monthOf(today()));
@@ -58,12 +64,12 @@ export default function EntriesScreen() {
         renderItem={({ item: e }) => (
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text style={styles.category}>{e.categoryName}</Text>
+              <Text style={styles.category}>{e.kind === 'transfer' ? `${e.accountName} → ${e.toAccountName}` : e.categoryName}</Text>
               <Text style={styles.detail} numberOfLines={1}>
-                {e.note ? `${e.accountName} · ${e.note}` : e.accountName}
+                {[e.kind === 'transfer' ? e.fee && `Fee ${formatAmount(e.fee)}` : e.accountName, e.note].filter(Boolean).join(' · ')}
               </Text>
             </View>
-            <Text style={styles.amount}>{e.kind === 'expense' ? formatAmount(-e.amount) : `+${formatAmount(e.amount)}`}</Text>
+            <Text style={styles.amount}>{signedAmount(e)}</Text>
           </View>
         )}
         ListEmptyComponent={<Text style={styles.empty}>No Entries in {monthLabel(month)}.</Text>}

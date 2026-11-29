@@ -1,44 +1,47 @@
 import { isFuture } from './dates';
 import { parseAmount } from './money';
 
-// Only the Expense kind for now: #16 adds Income and Transfer as more members of these unions.
-
-/** What the add/edit form holds while the user types. */
+/** What the add/edit form holds while the user types. Fields another kind doesn't use are ignored on Save. */
 export type EntryForm = {
-  kind: 'expense';
+  kind: 'expense' | 'income' | 'transfer';
   amountText: string;
   date: string; // YYYY-MM-DD
-  categoryId: string | null;
-  accountId: string | null;
+  categoryId: string | null; // Expense and Income
+  accountId: string | null; // the Account, or From for a Transfer
+  toAccountId: string | null; // Transfer
+  feeText: string; // Transfer, optional
   note: string;
 };
 
 /** An Entry that passed every rule, ready to save. */
-export type ValidEntry = {
-  kind: 'expense';
-  amount: number; // centavos
-  date: string;
-  categoryId: string;
-  accountId: string;
-  note: string | null;
-};
+export type ValidEntry = { amount: number; date: string; accountId: string; note: string | null } & ( // amounts in centavos
+  | { kind: 'expense' | 'income'; categoryId: string }
+  | { kind: 'transfer'; toAccountId: string; fee: number | null }
+);
+
+type Result = { ok: true; entry: ValidEntry } | { ok: false; error: string };
 
 /** The Save rules, the same for adding and editing (#17 reuses this). */
-export function validateEntry(form: EntryForm, todayDate: string): { ok: true; entry: ValidEntry } | { ok: false; error: string } {
+export function validateEntry(form: EntryForm, todayDate: string): Result {
   const amount = parseAmount(form.amountText);
   if (!amount.ok) return { ok: false, error: amount.error };
   if (isFuture(form.date, todayDate)) return { ok: false, error: 'The date can’t be in the future.' };
-  if (!form.categoryId) return { ok: false, error: 'Pick a Category.' };
-  if (!form.accountId) return { ok: false, error: 'Pick an Account.' };
-  return {
-    ok: true,
-    entry: {
-      kind: 'expense',
-      amount: amount.centavos,
-      date: form.date,
-      categoryId: form.categoryId,
-      accountId: form.accountId,
-      note: form.note.trim() || null,
-    },
-  };
+  const base = { amount: amount.centavos, date: form.date, note: form.note.trim() || null };
+
+  if (form.kind !== 'transfer') {
+    if (!form.categoryId) return { ok: false, error: 'Pick a Category.' };
+    if (!form.accountId) return { ok: false, error: 'Pick an Account.' };
+    return { ok: true, entry: { ...base, kind: form.kind, categoryId: form.categoryId, accountId: form.accountId } };
+  }
+
+  if (!form.accountId) return { ok: false, error: 'Pick a From Account.' };
+  if (!form.toAccountId) return { ok: false, error: 'Pick a To Account.' };
+  if (form.accountId === form.toAccountId) return { ok: false, error: 'From and To must be different Accounts.' };
+  let fee: number | null = null;
+  if (form.feeText.trim() !== '') {
+    const parsed = parseAmount(form.feeText);
+    if (!parsed.ok) return { ok: false, error: `Fee: ${parsed.error}` };
+    fee = parsed.centavos;
+  }
+  return { ok: true, entry: { ...base, kind: 'transfer', accountId: form.accountId, toAccountId: form.toAccountId, fee } };
 }
