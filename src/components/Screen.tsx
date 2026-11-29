@@ -1,17 +1,24 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { BlurTargetView, BlurView } from 'expo-blur';
 import { router, useFocusEffect } from 'expo-router';
+import { ArrowLeft } from 'lucide-react-native';
 import { type RefObject, useCallback, useContext, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, space, type } from '../theme';
+import { colors, fonts, space, type } from '../theme';
 import { TabBarContext } from './TabBar';
 
-type Header = { crumb: string; title: string; back?: boolean; right?: React.ReactNode };
+/**
+ * With a title: breadcrumb over a big title (optional back arrow, right side such as the month switcher).
+ * Without: one compact row: `left` (e.g. a close button) or the Kepler mark, the crumb, then `right`.
+ */
+type Header = { crumb: string; title?: string; back?: boolean; left?: React.ReactNode; right?: React.ReactNode };
 
-/** A themed screen: glow background, scrolling content under a glass header, and the grain on top. */
-export function Screen({ header, children }: { header: Header; children: React.ReactNode }) {
+/**
+ * A themed screen: glow background, scrolling content under a glass header, and the grain on top.
+ * `overlay` floats over the content (e.g. a Save pill); `bottom` is extra room it needs at the end of the scroll.
+ */
+export function Screen({ header, children, overlay, bottom = 0 }: { header: Header; children: React.ReactNode; overlay?: React.ReactNode; bottom?: number }) {
   const insets = useSafeAreaInsets();
   const target = useRef<React.ComponentRef<typeof View>>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -24,18 +31,22 @@ export function Screen({ header, children }: { header: Header; children: React.R
       {/* The BlurView must sit outside the view it blurs, so the header comes after the target. */}
       <BlurTargetView ref={target} style={styles.root}>
         <View style={styles.glow} />
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingTop: headerHeight + space.gutter, paddingBottom: Math.max(tabBar.space, insets.bottom + 32) }]}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[styles.content, { paddingTop: headerHeight + space.gutter, paddingBottom: Math.max(tabBar.space, insets.bottom + 32) + bottom }]}
+        >
           {children}
         </ScrollView>
       </BlurTargetView>
       <GlassHeader {...header} target={target} onHeight={setHeaderHeight} />
+      {overlay}
       <Image source={require('../../assets/grain.png')} resizeMode="repeat" style={styles.grain} accessible={false} />
     </View>
   );
 }
 
-/** The frosted header: mono breadcrumb, title and an optional right side. Below Android 12 the blur falls back to a tint. */
-function GlassHeader({ crumb, title, back, right, target, onHeight }: Header & { target: RefObject<React.ComponentRef<typeof View> | null>; onHeight: (h: number) => void }) {
+/** The frosted header. Below Android 12 the blur falls back to a tint. */
+function GlassHeader({ crumb, title, back, left, right, target, onHeight }: Header & { target: RefObject<React.ComponentRef<typeof View> | null>; onHeight: (h: number) => void }) {
   const insets = useSafeAreaInsets();
   return (
     <BlurView
@@ -46,18 +57,26 @@ function GlassHeader({ crumb, title, back, right, target, onHeight }: Header & {
       style={[styles.header, { paddingTop: insets.top + 8 }]}
       onLayout={(e) => onHeight(e.nativeEvent.layout.height)}
     >
-      <View style={styles.headerRow}>
-        {back && (
-          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back" style={styles.back}>
-            <MaterialIcons name="arrow-back" size={22} color={colors.text} />
-          </Pressable>
-        )}
-        <View style={styles.headerText}>
-          <Text style={type.label}>{crumb}</Text>
-          <Text style={type.title} numberOfLines={1}>{title}</Text>
+      {title === undefined ? (
+        <View style={styles.compactRow}>
+          {left ?? <View style={styles.mark} />}
+          <Text style={left ? styles.centerCrumb : styles.brand} accessibilityRole="header">{crumb}</Text>
+          {right ?? (left ? <View style={styles.spacer} /> : null)}
         </View>
-        {right}
-      </View>
+      ) : (
+        <View style={styles.headerRow}>
+          {back && (
+            <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back" style={styles.back}>
+              <ArrowLeft size={22} color={colors.text} />
+            </Pressable>
+          )}
+          <View style={styles.headerText}>
+            <Text style={type.label}>{crumb}</Text>
+            <Text style={type.title} numberOfLines={1} accessibilityRole="header">{title}</Text>
+          </View>
+          {right}
+        </View>
+      )}
     </BlurView>
   );
 }
@@ -68,8 +87,13 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: space.gutter, gap: space.gap },
   header: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: space.gutter, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, overflow: 'hidden' },
   headerRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
-  headerText: { flex: 1, gap: 2 },
-  back: { paddingBottom: 8 },
+  headerText: { flex: 1, gap: 6 },
+  back: { paddingBottom: 6 },
+  compactRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
+  mark: { width: 8, height: 8, borderRadius: 2, backgroundColor: colors.text },
+  brand: { flex: 1, fontFamily: fonts.monoMedium, fontSize: 12, letterSpacing: 1.7, color: colors.text },
+  centerCrumb: { ...type.label, flex: 1, textAlign: 'center', letterSpacing: 1.5 },
+  spacer: { width: 44 },
   // Tiled noise at low opacity; adjust here if it's too visible on the phone.
   grain: { ...StyleSheet.absoluteFill, pointerEvents: 'none', width: '100%', height: '100%', opacity: 0.06 },
 });

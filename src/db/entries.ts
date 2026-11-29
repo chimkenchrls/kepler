@@ -52,11 +52,12 @@ export type EntryRow = {
   toAccountName: string | null;
   categoryId: string | null; // null for a Transfer
   categoryName: string | null;
+  categoryIcon: string | null;
 };
 
 const SELECT = `SELECT e.id, e.kind, e.amount, e.date, e.note, e.fee,
     e.account_id AS accountId, a.name AS accountName, e.to_account_id AS toAccountId, t.name AS toAccountName,
-    e.category_id AS categoryId, c.name AS categoryName
+    e.category_id AS categoryId, c.name AS categoryName, c.icon AS categoryIcon
   FROM entries e
   JOIN accounts a ON a.id = e.account_id
   LEFT JOIN accounts t ON t.id = e.to_account_id

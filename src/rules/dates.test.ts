@@ -1,4 +1,4 @@
-import { addDays, addMonths, dayLabel, isFuture, monthLabel, monthOf, monthRange, today } from './dates';
+import { addDays, addMonths, dateStamp, dayLabel, dayStamp, isFuture, monthLabel, monthName, monthOf, monthRange, today } from './dates';
 
 describe('today', () => {
   test('is the phone’s local calendar date, ending at midnight', () => {
@@ -66,5 +66,32 @@ describe('addMonths', () => {
     expect(addMonths('2026-11', 1)).toBe('2026-12');
     expect(addMonths('2026-12', 1)).toBe('2027-01');
     expect(addMonths('2026-01', -1)).toBe('2025-12');
+  });
+});
+
+describe('dayStamp', () => {
+  test('a mono day header: TODAY, YESTERDAY, else the weekday, then dd.mm', () => {
+    expect(dayStamp('2026-11-29', '2026-11-29')).toBe('TODAY 29.11');
+    expect(dayStamp('2026-11-28', '2026-11-29')).toBe('YESTERDAY 28.11');
+    expect(dayStamp('2026-11-27', '2026-11-29')).toBe('FRI 27.11');
+    expect(dayStamp('2026-11-02', '2026-11-29')).toBe('MON 02.11');
+  });
+
+  test('yesterday across a month end', () => {
+    expect(dayStamp('2026-11-30', '2026-12-01')).toBe('YESTERDAY 30.11');
+  });
+});
+
+describe('dateStamp', () => {
+  test('the weekday and full date, for the Home header', () => {
+    expect(dateStamp('2026-11-29')).toBe('SUN · 29.11.2026');
+    expect(dateStamp('2027-01-05')).toBe('TUE · 05.01.2027');
+  });
+});
+
+describe('monthName', () => {
+  test('the full month name, for a screen title', () => {
+    expect(monthName('2026-11')).toBe('November');
+    expect(monthName('2027-01')).toBe('January');
   });
 });

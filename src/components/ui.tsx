@@ -33,12 +33,12 @@ function usePress() {
   return press;
 }
 
-/** A pressable Surface. */
-export function Tile({ onPress, style, children, accessibilityLabel }: { onPress: () => void; style?: StyleProp<ViewStyle>; children: React.ReactNode; accessibilityLabel?: string }) {
+/** A pressable Surface. `grow` makes it share a row evenly with its siblings. */
+export function Tile({ onPress, style, children, accessibilityLabel, accessibilityHint, grow = false }: { onPress: () => void; style?: StyleProp<ViewStyle>; children: React.ReactNode; accessibilityLabel?: string; accessibilityHint?: string; grow?: boolean }) {
   const { onPressIn, onPressOut, animated } = usePress();
   return (
-    <Pressable onPress={onPress} onPressIn={onPressIn} onPressOut={onPressOut} accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
-      <Animated.View style={[styles.surface, style, animated]}>
+    <Pressable onPress={onPress} onPressIn={onPressIn} onPressOut={onPressOut} accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityHint={accessibilityHint} style={grow && styles.grow}>
+      <Animated.View style={[styles.surface, grow && styles.grow, style, animated]}>
         <View style={styles.highlight} />
         {children}
       </Animated.View>
@@ -69,6 +69,27 @@ export function Pill({ label, onPress, variant = 'solid', arrow = false, disable
   );
 }
 
+/** A small mono pill: `58% USED`, `₱760 LEFT`, or red `₱500 OVER`. */
+export function Tag({ children, tone = 'plain' }: { children: string; tone?: 'plain' | 'muted' | 'danger' }) {
+  return <Text style={[styles.tag, tone === 'muted' && styles.tagMuted, tone === 'danger' && styles.tagDanger]}>{children}</Text>;
+}
+
+/** The decor `+` marks at a hero tile's corners (top only with `bottom={false}`). Wraps the tile. */
+export function Crosshairs({ bottom = true, children }: { bottom?: boolean; children: React.ReactNode }) {
+  const corners = bottom ? (['tl', 'tr', 'bl', 'br'] as const) : (['tl', 'tr'] as const);
+  return (
+    <View>
+      {children}
+      {corners.map((c) => (
+        <View key={c} style={[styles.cross, c[0] === 't' ? { top: -5 } : { bottom: -5 }, c[1] === 'l' ? { left: -5 } : { right: -5 }]}>
+          <View style={styles.crossH} />
+          <View style={styles.crossV} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
 /** A themed text field. */
 export function Input({ style, ...props }: TextInputProps) {
   return <TextInput placeholderTextColor={colors.faint} selectionColor={colors.muted} cursorColor={colors.text} {...props} style={[styles.input, style]} />;
@@ -86,6 +107,7 @@ export function ProgressTrack({ fraction, over = false, height = 6 }: { fraction
 
 const styles = StyleSheet.create({
   surface: { backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, borderRadius: radii.card, padding: space.pad, overflow: 'hidden' },
+  grow: { flex: 1 },
   highlight: { position: 'absolute', top: 0, left: 0, right: 0, height: 1, backgroundColor: colors.highlight },
   pill: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 48, paddingHorizontal: 20, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.line },
   pillSolid: { backgroundColor: colors.text },
@@ -94,6 +116,12 @@ const styles = StyleSheet.create({
   pillTextSolid: { color: colors.bg },
   arrow: { width: 36, height: 36, borderRadius: radii.pill, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   disabled: { opacity: 0.5 },
+  tag: { fontFamily: fonts.mono, fontSize: 11, color: colors.text, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radii.pill, overflow: 'hidden', backgroundColor: colors.highlight, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  tagMuted: { color: colors.muted },
+  tagDanger: { color: colors.danger, backgroundColor: colors.dangerBg, borderColor: 'transparent' },
+  cross: { position: 'absolute', width: 9, height: 9, pointerEvents: 'none' },
+  crossH: { position: 'absolute', top: 4, left: 0, width: 9, height: 1, backgroundColor: colors.decor },
+  crossV: { position: 'absolute', left: 4, top: 0, width: 1, height: 9, backgroundColor: colors.decor },
   input: { backgroundColor: colors.raised, borderRadius: radii.small, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingHorizontal: 14, paddingVertical: 12, fontFamily: fonts.regular, fontSize: 16, color: colors.text },
   track: { backgroundColor: colors.track, borderRadius: radii.pill, overflow: 'hidden' },
   fill: { height: '100%', backgroundColor: colors.text, borderRadius: radii.pill },

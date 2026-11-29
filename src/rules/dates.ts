@@ -64,3 +64,22 @@ export function addMonths(month: string, months: number): string {
   const [y, m] = month.split('-').map(Number);
   return monthOf(today(new Date(y, m - 1 + months, 1, 12)));
 }
+
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+
+/** A month ('YYYY-MM') as its full name: November. */
+export function monthName(month: string): string {
+  return MONTH_NAMES[Number(month.slice(5, 7)) - 1];
+}
+
+/** The mono day header in a list: TODAY 29.11, YESTERDAY 28.11, FRI 27.11. */
+export function dayStamp(date: string, todayDate: string): string {
+  const day = date === todayDate ? 'TODAY' : date === addDays(todayDate, -1) ? 'YESTERDAY' : WEEKDAYS[toLocalDate(date).getDay()];
+  return `${day} ${date.slice(8, 10)}.${date.slice(5, 7)}`;
+}
+
+/** The weekday and full date: SUN · 29.11.2026. */
+export function dateStamp(date: string): string {
+  return `${WEEKDAYS[toLocalDate(date).getDay()]} · ${date.slice(8, 10)}.${date.slice(5, 7)}.${date.slice(0, 4)}`;
+}

@@ -1,3 +1,4 @@
+import { monthName } from './dates';
 import { formatAmount } from './money';
 
 /** One "from this month on" change to the Monthly budget. A null amount means the budget was removed. */
@@ -77,15 +78,13 @@ export function overLines(s: MonthSpending): { name: string; over: number }[] {
   return lines.filter(isOver).map((l) => ({ name: l.name, over: l.spent - l.limit }));
 }
 
-const MONTH_NAMES =['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
 /**
  * The warning when a save newly takes a month over its budget, a Category limit or Everything else, or null.
  * Lines that were already over stay quiet.
  */
 export function newlyOver(month: string, before: MonthSpending, after: MonthSpending, currentMonth: string): string | null {
-  const [year, m] = month.split('-');
-  const past = month === currentMonth ? null : `${MONTH_NAMES[Number(m) - 1]}${year === currentMonth.slice(0, 4) ? '' : ` ${year}`}`;
+  const year = month.slice(0, 4);
+  const past = month === currentMonth ? null : `${monthName(month)}${year === currentMonth.slice(0, 4) ? '' : ` ${year}`}`;
   const budgetLine = (s: MonthSpending) => (s.budget === null ? null : { limit: s.budget, spent: s.spent });
   type Check = [name: string | null, before: Line | null | undefined, after: Line | null];
   const lines: Check[] = [
