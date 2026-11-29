@@ -36,3 +36,26 @@ export function monthRange(month: string): { start: string; end: string } {
   const [y, m] = month.split('-').map(Number);
   return { start, end: addDays(today(new Date(y, m, 1, 12)), -1) }; // the day before next month's 1st
 }
+
+// By hand, not Intl: the phone's JavaScript engine and Node (tests) may format differently.
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** The heading for a day in the Entries list: Today, Yesterday or Nov 26. */
+export function dayLabel(date: string, todayDate: string): string {
+  if (date === todayDate) return 'Today';
+  if (date === addDays(todayDate, -1)) return 'Yesterday';
+  const [, m, d] = date.split('-').map(Number);
+  return `${MONTHS[m - 1]} ${d}`;
+}
+
+/** A month ('YYYY-MM') as Nov 2026. */
+export function monthLabel(month: string): string {
+  const [y, m] = month.split('-').map(Number);
+  return `${MONTHS[m - 1]} ${y}`;
+}
+
+/** The month `months` months later (negative goes back). */
+export function addMonths(month: string, months: number): string {
+  const [y, m] = month.split('-').map(Number);
+  return monthOf(today(new Date(y, m - 1 + months, 1, 12)));
+}
