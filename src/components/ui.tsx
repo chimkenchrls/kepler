@@ -1,4 +1,4 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { ArrowRight } from 'lucide-react-native';
 import { useState } from 'react';
 import { Animated, Pressable, type StyleProp, StyleSheet, Text, TextInput, type TextInputProps, View, type ViewStyle } from 'react-native';
 
@@ -52,16 +52,18 @@ export function Label({ index, children }: { index?: number; children: string })
 }
 
 /** A pill button: solid (off-white, optional arrow in a dark circle) or outline. */
-export function Pill({ label, onPress, variant = 'solid', arrow = false, disabled = false }: { label: string; onPress: () => void; variant?: 'solid' | 'outline'; arrow?: boolean; disabled?: boolean }) {
+export function Pill({ label, onPress, variant = 'solid', arrow = false, disabled = false, large = false, grow = false }: {
+  label: string; onPress: () => void; variant?: 'solid' | 'outline'; arrow?: boolean; disabled?: boolean; large?: boolean; grow?: boolean;
+}) {
   const { onPressIn, onPressOut, animated } = usePress();
   const solid = variant === 'solid';
   return (
-    <Pressable onPress={onPress} onPressIn={onPressIn} onPressOut={onPressOut} disabled={disabled} accessibilityRole="button" accessibilityState={{ disabled }}>
-      <Animated.View style={[styles.pill, animated, solid && styles.pillSolid, arrow && styles.pillArrow, disabled && styles.disabled]}>
-        <Text style={[styles.pillText, solid && styles.pillTextSolid]}>{label}</Text>
+    <Pressable onPress={onPress} onPressIn={onPressIn} onPressOut={onPressOut} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} style={grow && styles.grow}>
+      <Animated.View style={[styles.pill, animated, solid && styles.pillSolid, arrow && styles.pillArrow, large && styles.pillLarge, disabled && styles.disabled]}>
+        <Text style={[styles.pillText, solid && styles.pillTextSolid, large && styles.pillTextLarge]}>{label}</Text>
         {arrow && (
-          <View style={styles.arrow}>
-            <MaterialIcons name="arrow-forward" size={16} color={colors.text} />
+          <View style={[styles.arrow, large && styles.arrowLarge]}>
+            <ArrowRight size={large ? 18 : 16} color={colors.text} />
           </View>
         )}
       </Animated.View>
@@ -112,6 +114,9 @@ const styles = StyleSheet.create({
   pill: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 48, paddingHorizontal: 20, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.line },
   pillSolid: { backgroundColor: colors.text },
   pillArrow: { paddingRight: 6 },
+  pillLarge: { minHeight: 60, justifyContent: 'space-between', paddingLeft: 24, paddingRight: 8 },
+  pillTextLarge: { fontFamily: fonts.semibold, letterSpacing: -0.2 },
+  arrowLarge: { width: 44, height: 44 },
   pillText: { fontFamily: fonts.medium, fontSize: 16, color: colors.text },
   pillTextSolid: { color: colors.bg },
   arrow: { width: 36, height: 36, borderRadius: radii.pill, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },

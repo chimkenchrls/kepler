@@ -1,33 +1,44 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { router, Stack, useLocalSearchParams, usePreventRemove } from 'expo-router';
+import { router, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, ToastAndroid, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, TextInput, ToastAndroid, View } from 'react-native';
+import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Chip, Chips } from '../components/Chip';
-import { listAccounts } from '../db/accounts';
+import { CategoryIcon } from '../components/CategoryIcon';
+import { Screen } from '../components/Screen';
+import { Input, Label, Pill, Surface } from '../components/ui';
+import { type Account, listAccounts } from '../db/accounts';
 import { monthSpending } from '../db/budget';
 import { type Category, listCategories } from '../db/categories';
 import { addEntry, deleteEntry, type EntryRow, getEntry, updateEntry } from '../db/entries';
 import { getSetting } from '../db/settings';
 import { newlyOver } from '../rules/budget';
+import { currentBalance, type AccountTotals } from '../rules/balance';
 import { addDays, monthOf, shortDate, toLocalDate, today } from '../rules/dates';
 import { type EntryForm, switchKind, validateEntry } from '../rules/entries';
 import { lockHint } from '../rules/lifecycle';
-import { formatAmount } from '../rules/money';
+import { formatAmount, parseAmount } from '../rules/money';
+import { categoryGrid } from '../rules/picker';
+import { colors, fonts, radii, shadow, space, type } from '../theme';
 
 const KINDS = [['expense', 'Expense'], ['income', 'Income'], ['transfer', 'Transfer']] as const;
 
 type Item = { id: string; name: string; archived: number };
-const chipLabel = (item: Item) => (item.archived ? `${item.name} (Archived)` : item.name);
+type AccountRow = Item & Account & AccountTotals;
+const itemLabel = (item: Item) => (item.archived ? `${item.name} (Archived)` : item.name);
+
+// Spring for the grid opening and the sections below it moving: calm, no visible bounce.
+const layout = LinearTransition.springify().damping(26).stiffness(220);
 
 /** Adds an Entry of any kind (an Expense in ?categoryId=… when given, for Home's Quick log), or edits one when opened with ?id=… */
 export default function EntryScreen() {
   const db = useSQLiteContext();
   const { id, categoryId } = useLocalSearchParams<{ id?: string; categoryId?: string }>();
   const [categories, setCategories] = useState<Record<'expense' | 'income', Category[]>>({ expense: [], income: [] });
-  const [accounts, setAccounts] = useState<Item[]>([]);
+  const [accounts, setAccounts] = useState<AccountRow[]>([]);
   const [saved, setSaved] = useState<EntryRow | null>(null); // the Entry being edited, as stored
   // The form's starting values, to tell whether anything changed.
   const [start, setStart] = useState<EntryForm>(() => ({
@@ -37,6 +48,8 @@ export default function EntryScreen() {
   const [pickingDate, setPickingDate] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
+  const [expanded, setExpanded] = useState(false); // the Category grid's More
+  const insets = useSafeAreaInsets();
   const set = (changes: Partial<EntryForm>) => setForm((f) => ({ ...f, ...changes }));
 
   useEffect(() => {
@@ -70,7 +83,7 @@ export default function EntryScreen() {
 
   // Archived items are offered only where they are this Entry's own.
   const own = saved ? [saved.accountId, saved.toAccountId, saved.categoryId] : [];
-  const offered = (items: Item[]) => items.filter((i) => !i.archived || own.includes(i.id));
+  const offered = <T extends Item>(items: T[]) => items.filter((i) => !i.archived || own.includes(i.id));
   const archived = new Set([...accounts, ...categories.expense, ...categories.income].filter((i) => i.archived).map((i) => i.id));
   const hint = lockHint(accounts.filter((a) => a.id === saved?.accountId || a.id === saved?.toAccountId).map((a) => ({ name: a.name, archived: a.archived === 1 })));
   const locked = hint !== null;
@@ -135,134 +148,245 @@ export default function EntryScreen() {
   }
 
   const isToday = form.date === today();
+  const amount = parseAmount(form.amountText);
+  let n = 0;
+  const next = () => ++n; // section numbers follow what the kind shows
+
+  const accountGrid = (selected: string | null, pick: (id: string) => void, label: string) => (
+    <>
+      <Label index={next()}>{label}</Label>
+      <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel={label}>
+        {offered(accounts).map((a) => {
+          const on = selected === a.id;
+          const balance = currentBalance(a);
+          return (
+            <View key={a.id} style={styles.cell}>
+              <Pressable
+                style={[styles.account, on && styles.accountOn, locked && styles.locked]}
+                onPress={() => pick(a.id)}
+                disabled={locked}
+                accessibilityRole="radio"
+                accessibilityLabel={itemLabel(a)}
+                accessibilityState={{ selected: on, disabled: locked }}
+              >
+                <Text style={styles.accountName} numberOfLines={1}>{itemLabel(a)}</Text>
+                <Text style={[styles.accountBalance, balance < 0 && styles.danger]} numberOfLines={1}>{formatAmount(balance)}</Text>
+              </Pressable>
+            </View>
+          );
+        })}
+      </View>
+    </>
+  );
+
+  const save_ = (
+    <View style={[styles.saveBar, { paddingBottom: insets.bottom + 24 }]}>
+      <View style={styles.saveShadow}>
+        <Pill label={amount.ok && amount.centavos > 0 ? `Save ${formatAmount(amount.centavos)}` : 'Save'} onPress={save} arrow large />
+      </View>
+    </View>
+  );
 
   return (
-    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: id ? 'Edit entry' : 'New entry' }} />
-      <Chips>
-        {KINDS.map(([kind, label]) => (
-          <Chip key={kind} label={label} selected={form.kind === kind} onPress={() => setForm((f) => switchKind(f, kind))} disabled={locked} />
-        ))}
-      </Chips>
-      {hint && <Text style={styles.hint}>{hint}</Text>}
-
-      <Text style={styles.label}>Amount (₱)</Text>
-      <TextInput
-        style={[styles.input, styles.amount, locked && styles.locked]}
-        editable={!locked}
-        value={form.amountText}
-        onChangeText={(amountText) => set({ amountText })}
-        keyboardType="decimal-pad"
-        placeholder="0"
-        autoFocus={!id}
-        returnKeyType="done"
-        onSubmitEditing={save} // the keyboard's Done saves: Home's Quick log logs ₱40 in 4 taps even with Save hidden behind the keyboard
-      />
-
-      {form.kind !== 'transfer' && (
-        <>
-          <Text style={styles.label}>Category</Text>
-          <Chips>
-            {offered(categories[form.kind]).map((c) => (
-              <Chip key={c.id} label={chipLabel(c)} selected={form.categoryId === c.id} onPress={() => set({ categoryId: c.id })} />
-            ))}
-          </Chips>
-        </>
-      )}
-
-      <Text style={styles.label}>{form.kind === 'transfer' ? 'From' : 'Account'}</Text>
-      <Chips>
-        {offered(accounts).map((a) => (
-          <Chip key={a.id} label={chipLabel(a)} selected={form.accountId === a.id} onPress={() => set({ accountId: a.id })} disabled={locked} />
-        ))}
-      </Chips>
-
-      {form.kind === 'transfer' && (
-        <>
-          <Text style={styles.label}>To</Text>
-          <Chips>
-            {offered(accounts).map((a) => (
-              <Chip key={a.id} label={chipLabel(a)} selected={form.toAccountId === a.id} onPress={() => set({ toAccountId: a.id })} disabled={locked} />
-            ))}
-          </Chips>
-
-          <Text style={styles.label}>Fee (₱, optional)</Text>
-          <TextInput style={[styles.input, locked && styles.locked]} editable={!locked} value={form.feeText} onChangeText={(feeText) => set({ feeText })} keyboardType="decimal-pad" placeholder="0" />
-        </>
-      )}
-
-      <Text style={styles.label}>Date</Text>
-      <View style={styles.dateRow}>
-        <Pressable onPress={() => set({ date: addDays(form.date, -1) })} accessibilityRole="button" accessibilityLabel="Day before" hitSlop={8}>
-          <MaterialIcons name="chevron-left" size={32} />
-        </Pressable>
-        <Pressable style={styles.dateButton} onPress={() => setPickingDate(true)} accessibilityRole="button" accessibilityHint="Opens a calendar">
-          <Text style={styles.dateText}>
-            {isToday ? 'Today' : toLocalDate(form.date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => set({ date: addDays(form.date, 1) })}
-          disabled={isToday}
-          style={isToday && styles.disabled}
-          accessibilityRole="button"
-          accessibilityLabel="Day after"
-          accessibilityState={{ disabled: isToday }}
-          hitSlop={8}
-        >
-          <MaterialIcons name="chevron-right" size={32} />
-        </Pressable>
+    <Screen
+      header={{
+        crumb: id ? 'EDIT ENTRY' : 'NEW ENTRY',
+        left: (
+          <Pressable onPress={() => router.back()} style={styles.close} accessibilityRole="button" accessibilityLabel="Close" hitSlop={8}>
+            <X size={16} color={colors.text} />
+          </Pressable>
+        ),
+      }}
+      overlay={save_}
+      bottom={96}
+    >
+      <View style={[styles.segment, locked && styles.locked]} accessibilityRole="radiogroup" accessibilityLabel="Kind">
+        {KINDS.map(([kind, label]) => {
+          const on = form.kind === kind;
+          return (
+            <Pressable
+              key={kind}
+              style={[styles.segmentItem, on && styles.segmentOn]}
+              onPress={() => setForm((f) => switchKind(f, kind))}
+              disabled={locked}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: on, disabled: locked }}
+            >
+              <Text style={[styles.segmentText, on && styles.segmentTextOn]}>{label}</Text>
+            </Pressable>
+          );
+        })}
       </View>
-      {pickingDate && (
-        <DateTimePicker
-          value={toLocalDate(form.date)}
-          mode="date"
-          maximumDate={new Date()}
-          onChange={(event, picked) => {
-            setPickingDate(false);
-            if (event.type === 'set' && picked) set({ date: today(picked) });
-          }}
-        />
-      )}
+      {hint && <Text style={type.bodySmall}>{hint}</Text>}
 
-      <Text style={styles.label}>Note (optional)</Text>
-      <TextInput style={styles.input} value={form.note} onChangeText={(note) => set({ note })} placeholder="e.g. Jollibee with officemates" />
+      <View style={styles.amountBlock}>
+        <Label index={next()}>Amount · PHP</Label>
+        <View style={styles.amountRow}>
+          <Text style={styles.peso}>₱</Text>
+          <TextInput
+            style={[type.entryAmount, styles.amountInput, locked && styles.locked]}
+            editable={!locked}
+            value={form.amountText}
+            onChangeText={(amountText) => set({ amountText })}
+            keyboardType="decimal-pad"
+            placeholder="0"
+            placeholderTextColor={colors.faint}
+            cursorColor={colors.text}
+            selectionColor={colors.muted}
+            accessibilityLabel="Amount in pesos"
+            autoFocus={!id}
+            returnKeyType="done"
+            onSubmitEditing={save} // the keyboard's Done saves: Home's Quick log logs ₱40 in 4 taps even with Save hidden behind the keyboard
+          />
+        </View>
+      </View>
 
-      {error && <Text style={styles.error}>{error}</Text>}
+      {form.kind !== 'transfer' && <CategoryPicker
+        index={next()}
+        items={offered(categories[form.kind])}
+        picked={form.categoryId}
+        onPick={(categoryId) => set({ categoryId })}
+        expanded={expanded}
+        onToggle={() => setExpanded((e) => !e)}
+      />}
 
-      <Pressable style={styles.save} onPress={save} accessibilityRole="button">
-        <Text style={styles.saveText}>Save</Text>
-      </Pressable>
+      <Animated.View layout={layout} style={styles.rest}>
+        {accountGrid(form.accountId, (accountId) => set({ accountId }), form.kind === 'transfer' ? 'From' : 'Account')}
 
-      {id && (
-        <Pressable
-          style={[styles.delete, locked && styles.locked]}
-          onPress={confirmDelete}
-          disabled={locked}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: locked }}
-        >
-          <Text style={styles.deleteText}>Delete</Text>
-        </Pressable>
-      )}
-    </ScrollView>
+        {form.kind === 'transfer' && (
+          <>
+            {accountGrid(form.toAccountId, (toAccountId) => set({ toAccountId }), 'To')}
+            <Label index={next()}>Fee · optional</Label>
+            <Input style={locked && styles.locked} editable={!locked} value={form.feeText} onChangeText={(feeText) => set({ feeText })} keyboardType="decimal-pad" placeholder="0" accessibilityLabel="Fee in pesos" />
+          </>
+        )}
+
+        <Surface style={styles.dateNote}>
+          <View style={styles.dateRow}>
+            <Label index={next()}>Date</Label>
+            <View style={styles.dateControls}>
+              <Pressable onPress={() => set({ date: addDays(form.date, -1) })} style={styles.chevron} accessibilityRole="button" accessibilityLabel="Day before">
+                <ChevronLeft size={16} color={colors.text} />
+              </Pressable>
+              <Pressable style={styles.datePill} onPress={() => setPickingDate(true)} accessibilityRole="button" accessibilityHint="Opens a calendar">
+                <Text style={styles.dateText}>
+                  {isToday ? 'Today' : toLocalDate(form.date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => set({ date: addDays(form.date, 1) })}
+                disabled={isToday}
+                style={[styles.chevron, isToday && styles.off]}
+                accessibilityRole="button"
+                accessibilityLabel="Day after"
+                accessibilityState={{ disabled: isToday }}
+              >
+                <ChevronRight size={16} color={colors.text} />
+              </Pressable>
+            </View>
+          </View>
+          <View style={styles.noteRow}>
+            <Label index={next()}>Note</Label>
+            <TextInput
+              style={styles.noteInput}
+              value={form.note}
+              onChangeText={(note) => set({ note })}
+              placeholder="e.g. Jollibee with officemates"
+              placeholderTextColor={colors.faint}
+              cursorColor={colors.text}
+              selectionColor={colors.muted}
+              accessibilityLabel="Note"
+            />
+          </View>
+        </Surface>
+        {pickingDate && (
+          <DateTimePicker
+            value={toLocalDate(form.date)}
+            mode="date"
+            maximumDate={new Date()}
+            onChange={(event, picked) => {
+              setPickingDate(false);
+              if (event.type === 'set' && picked) set({ date: today(picked) });
+            }}
+          />
+        )}
+
+        {error && <Text style={[type.body, styles.danger]}>{error}</Text>}
+
+        {id && <Pill label="Delete" variant="outline" onPress={confirmDelete} disabled={locked} />}
+      </Animated.View>
+    </Screen>
+  );
+}
+
+/** 4-column icon grid: the first 7 plus More · N, expanding in place; see rules/picker. */
+function CategoryPicker({ index, items, picked, onPick, expanded, onToggle }: {
+  index: number; items: (Item & { icon: string | null })[]; picked: string | null; onPick: (id: string) => void; expanded: boolean; onToggle: () => void;
+}) {
+  const { shown, more } = categoryGrid(items, picked, expanded);
+  return (
+    <Animated.View layout={layout} style={styles.rest}>
+      <Label index={index}>Category</Label>
+      <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel="Category">
+        {shown.map((c) => {
+          const on = picked === c.id;
+          return (
+            <Animated.View key={c.id} style={styles.cell} entering={FadeIn.duration(200)} layout={layout}>
+              <Pressable style={[styles.category, on && styles.categoryOn]} onPress={() => onPick(c.id)} accessibilityRole="radio" accessibilityLabel={itemLabel(c)} accessibilityState={{ selected: on }}>
+                <CategoryIcon icon={c.icon} size={20} color={on ? colors.bg : colors.text} />
+                <Text style={[styles.categoryName, on && styles.categoryNameOn]} numberOfLines={2}>{itemLabel(c)}</Text>
+              </Pressable>
+            </Animated.View>
+          );
+        })}
+        {more !== null && (
+          <Animated.View style={styles.cell} layout={layout}>
+            <Pressable style={[styles.category, styles.moreTile]} onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded }} accessibilityLabel={expanded ? 'Show fewer Categories' : `Show ${more} more Categories`}>
+              {expanded ? <ChevronUp size={20} color={colors.muted} /> : <ChevronDown size={20} color={colors.muted} />}
+              <Text style={[styles.categoryName, styles.muted]}>{expanded ? 'Less' : `More · ${more}`}</Text>
+            </Pressable>
+          </Animated.View>
+        )}
+      </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, gap: 8 },
-  label: { fontSize: 14, marginTop: 8 },
-  input: { borderWidth: 1, borderColor: '#999', borderRadius: 8, padding: 12, fontSize: 16 },
-  amount: { fontSize: 28 },
-  dateRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dateButton: { flex: 1, borderWidth: 1, borderColor: '#999', borderRadius: 8, padding: 12, alignItems: 'center' },
-  dateText: { fontSize: 16 },
-  disabled: { opacity: 0.3 },
+  close: { width: 44, height: 44, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  segment: { flexDirection: 'row', padding: 4, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  segmentItem: { flex: 1, height: 40, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center' },
+  segmentOn: { backgroundColor: colors.track },
+  segmentText: { fontFamily: fonts.medium, fontSize: 14, color: colors.muted },
+  segmentTextOn: { color: colors.text },
+  amountBlock: { gap: 4, paddingHorizontal: 4, paddingTop: 10, paddingBottom: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  amountRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
+  peso: { fontFamily: fonts.medium, fontSize: 36, color: colors.faint, marginTop: 16 },
+  amountInput: { flex: 1, padding: 0, lineHeight: 92 },
+  rest: { gap: space.gap },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -3 },
+  cell: { width: '25%', padding: 3 },
+  category: { height: 66, borderRadius: radii.small, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 4, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  categoryOn: { backgroundColor: colors.text, borderColor: colors.text },
+  moreTile: { backgroundColor: 'transparent', borderColor: colors.lineStrong },
+  categoryName: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 13, color: colors.text, textAlign: 'center' },
+  categoryNameOn: { color: colors.bg },
+  muted: { color: colors.muted },
+  account: { gap: 6, padding: 10, borderRadius: radii.small, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  accountOn: { backgroundColor: colors.track, borderColor: colors.muted },
+  accountName: { fontFamily: fonts.medium, fontSize: 13, color: colors.text },
+  accountBalance: { fontFamily: fonts.mono, fontSize: 11, fontVariant: ['tabular-nums'], color: colors.muted },
+  danger: { color: colors.danger },
   locked: { opacity: 0.5 },
-  hint: { fontSize: 13, opacity: 0.7 },
-  error: { color: '#c62828', marginTop: 8 },
-  save: { marginTop: 16, backgroundColor: '#1565c0', borderRadius: 8, padding: 14, alignItems: 'center' },
-  saveText: { color: '#fff', fontSize: 16, fontWeight: '600' },
-  delete: { borderWidth: 1, borderColor: '#c62828', borderRadius: 8, padding: 14, alignItems: 'center' },
-  deleteText: { color: '#c62828', fontSize: 16, fontWeight: '600' },
+  off: { opacity: 0.3 },
+  dateNote: { padding: 0 },
+  dateRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56, paddingLeft: 16, paddingRight: 6 },
+  dateControls: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  chevron: { width: 44, height: 44, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center' },
+  datePill: { minHeight: 32, paddingHorizontal: 14, justifyContent: 'center', borderRadius: radii.pill, backgroundColor: colors.raised, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  dateText: { fontFamily: fonts.medium, fontSize: 13, color: colors.text },
+  noteRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, paddingHorizontal: 16, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  noteInput: { flex: 1, fontFamily: fonts.regular, fontSize: 15, color: colors.text, paddingVertical: 12 },
+  saveBar: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 48, paddingHorizontal: space.gutter, backgroundImage: `linear-gradient(180deg, rgba(9,9,11,0) 0%, rgba(9,9,11,0.92) 55%, ${colors.bg} 100%)` },
+  saveShadow: { borderRadius: radii.pill, boxShadow: shadow },
 });

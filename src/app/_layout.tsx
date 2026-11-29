@@ -38,7 +38,7 @@ export default function RootLayout() {
       <ThemeProvider value={theme}>
         <Stack screenOptions={{ headerTitleStyle: { fontFamily: fonts.semibold }, contentStyle: { backgroundColor: colors.bg } }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="entry" options={{ title: 'New entry', presentation: 'fullScreenModal' }} />
+          <Stack.Screen name="entry" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
           <Stack.Screen name="accounts/index" options={{ title: 'Accounts' }} />
           <Stack.Screen name="accounts/edit" />
           <Stack.Screen name="categories/index" options={{ headerShown: false }} />
