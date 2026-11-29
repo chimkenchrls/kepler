@@ -39,6 +39,9 @@ export const type = {
   mono: { fontFamily: fonts.mono, fontSize: 14, fontVariant: ['tabular-nums' as const], color: colors.text },
 };
 
+// Only floating things (the tab bar, the Save pill) cast a shadow.
+export const shadow = '0 8px 24px rgba(0,0,0,0.45)';
+
 export const radii = { hero: 22, card: 18, small: 14, pill: 999 };
 
 export const space = { gutter: 16, gap: 10, pad: 16, heroPad: 20 };

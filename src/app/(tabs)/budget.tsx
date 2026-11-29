@@ -3,6 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { useTabBarSpace } from '../../components/TabBar';
 import { Chip, Chips } from '../../components/Chip';
 import { MonthSwitcher } from '../../components/MonthSwitcher';
 import { monthSpending, setCategoryLimit, setMonthlyBudget } from '../../db/budget';
@@ -18,6 +19,7 @@ const amountText = (centavos: number) => formatAmount(centavos).slice(1); // dro
 
 export default function BudgetScreen() {
   const db = useSQLiteContext();
+  const tabSpace = useTabBarSpace();
   const [currentMonth, setCurrentMonth] = useState(() => monthOf(today()));
   const [month, setMonth] = useState(currentMonth);
   const [spending, setSpending] = useState<MonthSpending | null>(null);
@@ -97,7 +99,7 @@ export default function BudgetScreen() {
   return (
     <View style={styles.container}>
       <MonthSwitcher month={month} currentMonth={currentMonth} onChange={changeMonth} />
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: tabSpace }]} keyboardShouldPersistTaps="handled">
         {spending && budget === null && !isCurrent && <Text style={styles.empty}>No Monthly budget in {monthLabel(month)}.</Text>}
 
         {spending && budget !== null && !openForm && (

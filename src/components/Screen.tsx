@@ -1,11 +1,12 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { BlurTargetView, BlurView } from 'expo-blur';
-import { router } from 'expo-router';
-import { type RefObject, useRef, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { type RefObject, useCallback, useContext, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, space, type } from '../theme';
+import { TabBarContext } from './TabBar';
 
 type Header = { crumb: string; title: string; back?: boolean; right?: React.ReactNode };
 
@@ -14,12 +15,16 @@ export function Screen({ header, children }: { header: Header; children: React.R
   const insets = useSafeAreaInsets();
   const target = useRef<React.ComponentRef<typeof View>>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
+  // Inside the tabs: leave room for the floating bar, and let it blur this screen while it's focused.
+  const tabBar = useContext(TabBarContext);
+  const { setBlurTarget } = tabBar;
+  useFocusEffect(useCallback(() => setBlurTarget(target), [setBlurTarget]));
   return (
     <View style={styles.root}>
       {/* The BlurView must sit outside the view it blurs, so the header comes after the target. */}
       <BlurTargetView ref={target} style={styles.root}>
         <View style={styles.glow} />
-        <ScrollView contentContainerStyle={[styles.content, { paddingTop: headerHeight + space.gutter, paddingBottom: insets.bottom + 32 }]}>
+        <ScrollView contentContainerStyle={[styles.content, { paddingTop: headerHeight + space.gutter, paddingBottom: Math.max(tabBar.space, insets.bottom + 32) }]}>
           {children}
         </ScrollView>
       </BlurTargetView>

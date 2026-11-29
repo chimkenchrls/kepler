@@ -3,6 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { useTabBarSpace } from '../../components/TabBar';
 import { EntryItem } from '../../components/EntryItem';
 import { type Account, listAccounts } from '../../db/accounts';
 import { getBackupStatus } from '../../db/backup';
@@ -26,6 +27,7 @@ type Home = {
 /** The key number first, then the fastest way to log. */
 export default function HomeScreen() {
   const db = useSQLiteContext();
+  const tabSpace = useTabBarSpace();
   const [home, setHome] = useState<Home | null>(null);
 
   // Reload on coming back into view, so every save, edit or delete shows here at once.
@@ -50,7 +52,7 @@ export default function HomeScreen() {
   const left = spending.budget === null ? 0 : spending.budget - spending.spent;
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView contentContainerStyle={[styles.container, { paddingBottom: tabSpace }]}>
       {home.nudge && (
         <Pressable style={styles.nudge} onPress={() => router.push('/backup')} accessibilityRole="button">
           <Text style={styles.nudgeTitle}>Back up your data</Text>

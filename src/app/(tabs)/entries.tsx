@@ -5,11 +5,13 @@ import { SectionList, StyleSheet, Text, View } from 'react-native';
 
 import { EntryItem } from '../../components/EntryItem';
 import { MonthSwitcher } from '../../components/MonthSwitcher';
+import { useTabBarSpace } from '../../components/TabBar';
 import { type EntryRow, listEntries } from '../../db/entries';
 import { dayLabel, monthLabel, monthOf, monthRange, today } from '../../rules/dates';
 
 export default function EntriesScreen() {
   const db = useSQLiteContext();
+  const tabSpace = useTabBarSpace();
   const [month, setMonth] = useState(() => monthOf(today()));
   const [todayDate, setTodayDate] = useState(today);
   const [entries, setEntries] = useState<EntryRow[]>([]);
@@ -39,7 +41,7 @@ export default function EntriesScreen() {
         renderSectionHeader={({ section }) => <Text style={styles.day}>{dayLabel(section.date, todayDate)}</Text>}
         renderItem={({ item }) => <EntryItem entry={item} />}
         ListEmptyComponent={<Text style={styles.empty}>No Entries in {monthLabel(month)}.</Text>}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingBottom: tabSpace }]}
       />
     </View>
   );
