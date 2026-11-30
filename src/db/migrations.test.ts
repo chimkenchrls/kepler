@@ -43,6 +43,17 @@ async function versionOneDb() {
   return db;
 }
 
+/** A database as the icons step left it: schema version 2. */
+async function versionTwoDb() {
+  const db = openTestDb();
+  await db.withTransactionAsync(async () => {
+    await MIGRATIONS[0](db);
+    await MIGRATIONS[1](db);
+    await db.execAsync('PRAGMA user_version = 2');
+  });
+  return db;
+}
+
 const icons = (db: SQLiteDatabase) =>
   db.getAllAsync<{ name: string; type: string; icon: string | null }>('SELECT name, type, icon FROM categories ORDER BY type, position');
 const version = async (db: SQLiteDatabase) => (await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version'))!.user_version;
@@ -89,7 +100,7 @@ describe('migration 2: Category icons', () => {
     await migrate(db);
 
     const rows = await icons(db);
-    expect(rows).toHaveLength(15);
+    expect(rows).toHaveLength(16); // 11 Expense + 5 Income, Allowance included
     expect(rows.every((r) => r.icon !== null)).toBe(true);
     expect(await version(db)).toBe(SCHEMA_VERSION);
   });
@@ -102,5 +113,57 @@ describe('migration 2: Category icons', () => {
     await migrate(db);
 
     expect((await icons(db)).find((r) => r.name === 'Transport')?.icon).toBe('car');
+  });
+});
+
+describe('migration 3: daily number', () => {
+  const allowances = (db: SQLiteDatabase) =>
+    db.getAllAsync<{ id: string; icon: string | null; position: number }>(
+      "SELECT id, icon, position FROM categories WHERE type = 'income' AND name = 'Allowance'",
+    );
+  const setting = async (db: SQLiteDatabase, key: string) =>
+    (await db.getFirstAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', key))?.value;
+
+  test('every existing Account counts toward today', async () => {
+    const db = await versionTwoDb();
+    await db.runAsync("INSERT INTO accounts (id, name, kind, starting_balance, position, updated_at) VALUES ('g', 'GCash', 'gcash', 0, 1, 'now')");
+
+    await migrate(db);
+
+    expect(await db.getAllAsync('SELECT in_daily FROM accounts')).toEqual([{ in_daily: 1 }, { in_daily: 1 }]);
+  });
+
+  test('adds Allowance at the end of the Income list and makes it the cycle Category', async () => {
+    const db = await versionTwoDb();
+    await db.runAsync("INSERT INTO categories (id, name, type, position, updated_at) VALUES ('b', 'Bonus', 'income', 7, 'now')");
+
+    await migrate(db);
+
+    const rows = await allowances(db);
+    expect(rows).toEqual([{ id: expect.any(String), icon: 'family', position: 8 }]);
+    expect(await setting(db, 'cycle_category')).toBe(rows[0].id);
+    expect(await setting(db, 'cycle_kind')).toBe('allowance');
+  });
+
+  test('uses an Income Category already named Allowance instead of adding another', async () => {
+    const db = await versionTwoDb();
+    await db.runAsync("INSERT INTO categories (id, name, type, position, updated_at) VALUES ('mine', 'Allowance', 'income', 4, 'now')");
+
+    await migrate(db);
+
+    expect(await allowances(db)).toEqual([{ id: 'mine', icon: null, position: 4 }]);
+    expect(await setting(db, 'cycle_category')).toBe('mine');
+  });
+
+  test('an empty database migrates all the way, with Allowance and both settings', async () => {
+    const db = openTestDb();
+
+    await migrate(db);
+
+    const rows = await allowances(db);
+    expect(rows).toHaveLength(1);
+    expect(await setting(db, 'cycle_category')).toBe(rows[0].id);
+    expect(await setting(db, 'cycle_kind')).toBe('allowance');
+    expect(await version(db)).toBe(3);
   });
 });

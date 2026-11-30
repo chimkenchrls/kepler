@@ -105,6 +105,27 @@ export const MIGRATIONS: ((db: SQLiteDatabase) => Promise<void>)[] = [
       }
     }
   },
+
+  // 3: daily number. Accounts count toward today by default; an Allowance Income Category starts each cycle.
+  async (db) => {
+    await db.execAsync('ALTER TABLE accounts ADD COLUMN in_daily INTEGER NOT NULL DEFAULT 1 CHECK (in_daily IN (0, 1))');
+    const now = new Date().toISOString();
+    await db.runAsync(
+      `INSERT INTO categories (id, name, type, position, icon, updated_at)
+       SELECT ?, 'Allowance', 'income', (SELECT COALESCE(MAX(position) + 1, 0) FROM categories WHERE type = 'income'), 'family', ?
+       WHERE NOT EXISTS (SELECT 1 FROM categories WHERE type = 'income' AND name = 'Allowance')`,
+      randomUUID(), now,
+    );
+    const allowance = await db.getFirstAsync<{ id: string }>("SELECT id FROM categories WHERE type = 'income' AND name = 'Allowance'");
+    for (const [key, value] of [['cycle_kind', 'allowance'], ['cycle_category', allowance!.id]]) {
+      // same shape as setSetting, which can't be imported here without tying old steps to today's code
+      await db.runAsync(
+        `INSERT INTO settings (id, key, value, updated_at) VALUES (?, ?, ?, ?)
+         ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+        randomUUID(), key, value, now,
+      );
+    }
+  },
 ];
 
 /** The schema version a fully migrated database has. */

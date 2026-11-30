@@ -10,9 +10,10 @@ export type Account = {
   name: string;
   kind: AccountKind;
   startingBalance: number; // centavos
+  inDaily: number; // 1 when it counts toward today's number
 };
 
-const COLUMNS = 'id, name, kind, starting_balance AS startingBalance';
+const COLUMNS = 'id, name, kind, starting_balance AS startingBalance, in_daily AS inDaily';
 
 /** Every Account, active ones first, in list order, with the totals the balance rule needs and its Entry count. */
 export function listAccounts(db: SQLiteDatabase) {
@@ -31,18 +32,18 @@ export function listAccounts(db: SQLiteDatabase) {
 }
 
 /** Adds the Account at the end of the list. */
-export async function addAccount(db: SQLiteDatabase, { name, kind, startingBalance }: Omit<Account, 'id'>) {
+export async function addAccount(db: SQLiteDatabase, { name, kind, startingBalance, inDaily }: Omit<Account, 'id'>) {
   await db.runAsync(
-    `INSERT INTO accounts (id, name, kind, starting_balance, position, updated_at)
-     SELECT ?, ?, ?, ?, COALESCE(MAX(position) + 1, 0), ? FROM accounts`,
-    randomUUID(), name, kind, startingBalance, new Date().toISOString(),
+    `INSERT INTO accounts (id, name, kind, starting_balance, in_daily, position, updated_at)
+     SELECT ?, ?, ?, ?, ?, COALESCE(MAX(position) + 1, 0), ? FROM accounts`,
+    randomUUID(), name, kind, startingBalance, inDaily, new Date().toISOString(),
   );
 }
 
-export async function updateAccount(db: SQLiteDatabase, { id, name, kind, startingBalance }: Account) {
+export async function updateAccount(db: SQLiteDatabase, { id, name, kind, startingBalance, inDaily }: Account) {
   await db.runAsync(
-    'UPDATE accounts SET name = ?, kind = ?, starting_balance = ?, updated_at = ? WHERE id = ?',
-    name, kind, startingBalance, new Date().toISOString(), id,
+    'UPDATE accounts SET name = ?, kind = ?, starting_balance = ?, in_daily = ?, updated_at = ? WHERE id = ?',
+    name, kind, startingBalance, inDaily, new Date().toISOString(), id,
   );
 }
 

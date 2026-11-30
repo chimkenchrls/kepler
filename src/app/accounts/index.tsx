@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ACCOUNT_KINDS } from '../../components/accountKinds';
 import { Screen } from '../../components/Screen';
-import { Label, Pill, Surface, Tile } from '../../components/ui';
+import { Label, Pill, Surface, Tag, Tile } from '../../components/ui';
 import { listAccounts, unarchiveAccount } from '../../db/accounts';
 import { currentBalance } from '../../rules/balance';
 import { formatAmount } from '../../rules/money';
@@ -43,12 +43,13 @@ export default function AccountsScreen() {
             key={a.id}
             style={styles.tile}
             onPress={() => router.push({ pathname: '/accounts/edit', params: { id: a.id } })}
-            accessibilityLabel={`${a.name}, ${ACCOUNT_KINDS[a.kind].label}, ${formatAmount(balance)}`}
+            accessibilityLabel={`${a.name}, ${ACCOUNT_KINDS[a.kind].label}, ${formatAmount(balance)}${a.inDaily === 0 ? ', not in today’s number' : ''}`}
             accessibilityHint="Edits this Account"
           >
             <View style={styles.tileText}>
               <Label index={i + 2}>{ACCOUNT_KINDS[a.kind].label}</Label>
               <Text style={styles.name} numberOfLines={1}>{a.name}</Text>
+              {a.inDaily === 0 && <View style={styles.tag}><Tag tone="muted">NOT IN TODAY&apos;S NUMBER</Tag></View>}
             </View>
             <Text style={[styles.amount, balance < 0 && styles.danger]}>{formatAmount(balance)}</Text>
           </Tile>
@@ -89,6 +90,7 @@ const styles = StyleSheet.create({
   danger: { color: colors.danger },
   tile: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   tileText: { flex: 1, gap: 6 },
+  tag: { alignSelf: 'flex-start' },
   name: { fontFamily: fonts.semibold, fontSize: 18, letterSpacing: -0.5, color: colors.text },
   amount: { ...text.mono, fontSize: 16 },
   archivedToggle: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 },

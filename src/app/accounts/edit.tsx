@@ -20,6 +20,7 @@ export default function AccountForm() {
   const [name, setName] = useState('');
   const [kind, setKind] = useState<AccountKind>('cash');
   const [balanceText, setBalanceText] = useState('0');
+  const [inDaily, setInDaily] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [removable, setRemovable] = useState<ReturnType<typeof removal> | null>(null);
 
@@ -31,6 +32,7 @@ export default function AccountForm() {
       setName(a.name);
       setKind(a.kind);
       setBalanceText(formatAmount(a.startingBalance).slice(1)); // drop the ₱; the rest parses back
+      setInDaily(a.inDaily);
       setRemovable(removal({ name: a.name, entries: a.entries, balance: currentBalance(a) }));
     });
   }, [db, id]);
@@ -65,7 +67,7 @@ export default function AccountForm() {
     if (name.trim() === '') return setError('Enter a name.');
     const balance = parseAmount(balanceText, { allowZero: true });
     if (!balance.ok) return setError(balance.error);
-    const account = { name: name.trim(), kind, startingBalance: balance.centavos };
+    const account = { name: name.trim(), kind, startingBalance: balance.centavos, inDaily };
     try {
       await (id ? updateAccount(db, { id, ...account }) : addAccount(db, account));
       router.back();
@@ -95,6 +97,15 @@ export default function AccountForm() {
           <Label index={3}>Starting balance (₱)</Label>
           <Input value={balanceText} onChangeText={setBalanceText} keyboardType="decimal-pad" selectTextOnFocus accessibilityLabel="Starting balance in pesos" />
           <Text style={text.bodySmall}>What the Account holds today. It doesn&apos;t count as Income.</Text>
+        </View>
+
+        <View style={styles.field}>
+          <Label index={4}>Counts toward today&apos;s number</Label>
+          <Chips>
+            <Chip label="Yes" selected={inDaily === 1} onPress={() => setInDaily(1)} />
+            <Chip label="No" selected={inDaily === 0} onPress={() => setInDaily(0)} />
+          </Chips>
+          <Text style={text.bodySmall}>Say No for money you don&apos;t spend day to day, like savings.</Text>
         </View>
 
         {error && <Text style={[text.body, styles.error]}>{error}</Text>}
