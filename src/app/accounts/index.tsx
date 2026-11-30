@@ -30,7 +30,7 @@ export default function AccountsScreen() {
   return (
     <Screen header={{ crumb: 'KEPLER / MORE', title: 'Accounts', back: true }}>
         <Surface style={styles.hero}>
-          <Label index={1}>Total</Label>
+          <Label index={1}>Net worth</Label>
           <Text style={[text.heroAmount, styles.heroAmount, total < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>
             {formatAmount(total)}
           </Text>
