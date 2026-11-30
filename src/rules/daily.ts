@@ -1,0 +1,73 @@
+// Today's number: money in counted Accounts ÷ days until the next allowance (spec: docs/superpowers/specs/2026-11-30-daily-number-design.md).
+import { today as dateOf, toLocalDate } from './dates';
+
+/** The next allowance is guessed as one calendar month after the last, the day clamped to the month's length. */
+export function nextAllowance(last: string): string {
+  const [y, m, d] = last.split('-').map(Number);
+  const lastDay = new Date(y, m + 1, 0).getDate(); // m is 1-based, so this is next month's last day
+  return dateOf(new Date(y, m, Math.min(d, lastDay), 12));
+}
+
+export type DailyEntry = { kind: 'expense' | 'income' | 'transfer'; amount: number; fee: number | null; accountId: string; toAccountId: string | null; categoryId: string | null };
+
+export type DailyInput = {
+  today: string; // YYYY-MM-DD
+  pool: ReadonlySet<string>; // ids of active Accounts with in_daily = 1
+  poolBalance: number; // sum of their Current balances now, centavos
+  todays: readonly DailyEntry[]; // every Entry dated today
+  cycleCategoryId: string | null; // null when the setting is missing or points at no Category
+  lastCycleIncome: string | null; // date of the latest cycle-Category Income dated <= today, any Account
+  allowanceSince: string | null; // fallback setting
+};
+
+export type Daily =
+  | { state: 'ok'; today: number; spent: number; left: number; daysLeft: number; next: string }
+  | { state: 'late'; money: number; next: string }
+  | { state: 'empty'; money: number; daysLeft: number; next: string }
+  | { state: 'setup' }
+  | { state: 'noPool' };
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** How an Entry moves the pool: money out, money in, how much is spending, and how much arrived from outside the pool. */
+function flows(e: DailyEntry, pool: ReadonlySet<string>): { out: number; into: number; spent: number; arrived: number } {
+  const fromPool = pool.has(e.accountId);
+  if (e.kind === 'expense') {
+    const out = fromPool ? e.amount : 0;
+    return { out, into: 0, spent: out, arrived: 0 };
+  }
+  if (e.kind === 'income') {
+    const into = fromPool ? e.amount : 0;
+    return { out: 0, into, spent: 0, arrived: into };
+  }
+  const toPool = e.toAccountId !== null && pool.has(e.toAccountId);
+  const fee = e.fee ?? 0;
+  const out = fromPool ? e.amount + fee : 0;
+  const into = toPool ? e.amount : 0;
+  // a move inside the pool only spends its fee, and brings nothing new in
+  return { out, into, spent: fromPool && toPool ? fee : out, arrived: fromPool ? 0 : into };
+}
+
+export function dailyNumber(input: DailyInput): Daily {
+  const { pool, todays } = input;
+  if (pool.size === 0) return { state: 'noPool' };
+  const last = input.lastCycleIncome ?? input.allowanceSince;
+  if (input.cycleCategoryId === null || last === null) return { state: 'setup' };
+  const next = nextAllowance(last);
+  if (input.today >= next) return { state: 'late', money: input.poolBalance, next };
+  // round: a daylight-saving shift makes some days 23 or 25 hours
+  const daysLeft = Math.round((toLocalDate(next).getTime() - toLocalDate(input.today).getTime()) / DAY_MS);
+
+  let start = input.poolBalance;
+  let spent = 0;
+  for (const e of todays) {
+    const f = flows(e, pool);
+    start += f.out - f.into; // undo today, back to the end of yesterday
+    if (last === input.today) start += f.arrived; // on allowance day, today's money in counts today
+    spent += f.spent;
+  }
+
+  if (start <= 0) return { state: 'empty', money: input.poolBalance, daysLeft, next };
+  const today = Math.floor(start / daysLeft / 100) * 100;
+  return { state: 'ok', today, spent, left: today - spent, daysLeft, next };
+}
