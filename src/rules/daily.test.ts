@@ -97,8 +97,12 @@ describe('dailyNumber', () => {
     });
   });
 
-  describe('late: on or after the guessed date, it stops dividing', () => {
-    test.each(['2026-12-05', '2026-12-09'])('today %s', (today) => {
+  test('due: on the guessed date itself, it stops dividing but is not late yet', () => {
+    expect(dailyNumber(input({ today: '2026-12-05' }))).toEqual({ state: 'due', money: 320000, next: '2026-12-05' });
+  });
+
+  describe('late: after the guessed date, it stops dividing', () => {
+    test.each(['2026-12-06', '2026-12-09'])('today %s', (today) => {
       expect(dailyNumber(input({ today }))).toEqual({ state: 'late', money: 320000, next: '2026-12-05' });
     });
   });

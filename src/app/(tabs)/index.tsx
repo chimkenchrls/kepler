@@ -35,6 +35,12 @@ type Home = {
 
 const ACCOUNTS_SHOWN = 4;
 
+const HERO_TEXT = {
+  due: (kind: CycleKind) => `Your ${kind} is due today. Log it when it comes.`,
+  late: (kind: CycleKind) => `Your ${kind} is late. Go easy.`,
+  empty: (kind: CycleKind) => `Nothing to spread until your ${kind}.`,
+};
+
 /** The bento: the key number first, then what's over, the Accounts, the fastest way to log, and this month. */
 export default function HomeScreen() {
   const db = useSQLiteContext();
@@ -132,6 +138,7 @@ function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind
       <View style={styles.between}>
         <Label index={1}>Today</Label>
         {daily.state === 'ok' && <Tag>{`${daily.daysLeft} DAY${daily.daysLeft === 1 ? '' : 'S'} TO ${WORD}`}</Tag>}
+        {daily.state === 'due' && <Tag>{`${WORD} DUE TODAY`}</Tag>}
         {daily.state === 'late' && <Tag tone="danger">{`${WORD} LATE`}</Tag>}
       </View>
 
@@ -144,12 +151,12 @@ function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind
           <ProgressTrack fraction={daily.today === 0 ? 1 : daily.spent / daily.today} over={daily.left < 0} />
         </View>
       )}
-      {(daily.state === 'late' || daily.state === 'empty') && (
+      {(daily.state === 'due' || daily.state === 'late' || daily.state === 'empty') && (
         <View style={styles.trackBlock}>
           <Text style={[type.heroAmount, styles.heroAmount]} numberOfLines={1} adjustsFontSizeToFit>
-            {formatAmount(daily.state === 'late' ? daily.money : 0)}
+            {formatAmount(daily.state === 'empty' ? 0 : daily.money)}
           </Text>
-          <Text style={type.bodySmall}>{daily.state === 'late' ? `Your ${kind} is late. Go easy.` : `Nothing to spread until your ${kind}.`}</Text>
+          <Text style={type.bodySmall}>{HERO_TEXT[daily.state](kind)}</Text>
         </View>
       )}
       {daily.state === 'setup' && <Text style={type.title}>{`When did your last ${kind} come? ›`}</Text>}

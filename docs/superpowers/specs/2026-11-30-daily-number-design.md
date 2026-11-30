@@ -36,7 +36,7 @@ The user also asked for an option for whether the user has a job, so the same fe
 - **Money in:** a cycle starts when an Income in the **cycle Category** is logged. For the user that's a new **Allowance** Category. A setting, "Money comes in as: Allowance / Salary", says which kind it is. Both mean monthly for now.
 - **The allowance arrives all at once** (the user confirmed it's never sent in parts). So the latest cycle Income always starts the cycle; there's no merging of nearby payments.
 - **Next date:** the next allowance is guessed as the last one's date **plus one calendar month**. The day is clamped to the month's length: 31 Jan → 28 Feb (29 Feb in a leap year).
-- **Late:** on or after the guessed date with no new allowance logged, Kepler stops dividing. It shows the money the user has and says the allowance is late.
+- **Due, then late:** on the guessed date with no new allowance logged, Kepler stops dividing, shows the money the user has and says the allowance is due today. From the day after, it says the allowance is late. *(Changed with the user on 2026-12-01: "late" on the due day itself read as wrong.)*
 - **The formula:** money in counted Accounts ÷ days left until the next allowance, counting today.
 - **Today's number is fixed for the day.** It's worked out from the money at the start of today. Today's spending counts down against it ("₱220 left of ₱320 today"). Going over shows "₱80 over today" in red, and tomorrow's number shrinks on its own.
 - **Income that isn't the allowance** (a gift, a refund) raises tomorrow's number, not today's, and doesn't start a cycle.
@@ -62,7 +62,7 @@ Definitions:
 - **Pool:** the Accounts whose "Counts toward today" flag is on.
 - **Last allowance:** the date of the latest Income Entry in the cycle Category dated on or before today, **into any Account**, counted or not: the arrival is what starts a cycle. If none exists, use the `allowance_since` setting. If that's missing too, or `cycle_category` points at a Category that no longer exists, the result is `setup`.
 - **Next allowance:** last + 1 calendar month, clamped.
-- **Days left:** next − today, in whole days. When today ≥ next, the result is `late`.
+- **Days left:** next − today, in whole days. When today = next, the result is `due`; when today > next, `late`.
 - **Start of today:** the pool's balance at the end of yesterday. **On the day a cycle starts** (last allowance = today), add every inflow into the pool dated today: the allowance itself if it went into a counted Account, and Transfers into the pool. So "allowance to the bank, then moved to GCash" counts on the day. *(Builder's call, confirmed in review.)*
   - The end-of-yesterday balance is the pool's Current balance minus the net effect of today's Entries on the pool.
 - **Today's number:** start of today ÷ days left, **rounded down to whole pesos**.
@@ -75,7 +75,8 @@ Results:
 | State | When | Shows |
 |---|---|---|
 | `ok` | normal | `{ today, spent, left, daysLeft, next }` |
-| `late` | today ≥ next allowance | `{ money: pool balance now, next }` (no division) |
+| `due` | today = next allowance | `{ money: pool balance now, next }` (no division) |
+| `late` | today > next allowance | `{ money: pool balance now, next }` (no division) |
 | `empty` | start of today ≤ 0 | `{ money, daysLeft }` ("Nothing to spread until your allowance") |
 | `setup` | no allowance logged and no `allowance_since` | a prompt |
 | `noPool` | no Account counts | a prompt to pick Accounts |
@@ -120,6 +121,7 @@ Tests cover:
   - The month line shows the Monthly budget's spent / budget and % used, or `No monthly budget ›` when none is set.
   - Tapping the hero opens Budget, as before.
   - **States:**
+    - `due`: Tag `ALLOWANCE DUE TODAY` (not red), big amount = the money you have, and the text "Your allowance is due today. Log it when it comes."
     - `late`: Tag `ALLOWANCE LATE`, big amount = the money you have, and the text "Your allowance is late. Go easy."
     - `empty`: big ₱0, and the text "Nothing to spread until your allowance."
     - `setup`: the text "When did your last allowance come? ›". It opens the setup.

@@ -22,6 +22,7 @@ export type DailyInput = {
 
 export type Daily =
   | { state: 'ok'; today: number; spent: number; left: number; daysLeft: number; next: string }
+  | { state: 'due'; money: number; next: string } // today is the guessed date
   | { state: 'late'; money: number; next: string }
   | { state: 'empty'; money: number; daysLeft: number; next: string }
   | { state: 'setup' }
@@ -54,7 +55,8 @@ export function dailyNumber(input: DailyInput): Daily {
   const last = input.lastCycleIncome ?? input.allowanceSince;
   if (input.cycleCategoryId === null || last === null) return { state: 'setup' };
   const next = nextAllowance(last);
-  if (input.today >= next) return { state: 'late', money: input.poolBalance, next };
+  if (input.today === next) return { state: 'due', money: input.poolBalance, next };
+  if (input.today > next) return { state: 'late', money: input.poolBalance, next };
   // round: a daylight-saving shift makes some days 23 or 25 hours
   const daysLeft = Math.round((toLocalDate(next).getTime() - toLocalDate(input.today).getTime()) / DAY_MS);
 
