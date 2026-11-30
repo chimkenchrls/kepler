@@ -12,10 +12,12 @@ import { type Account, listAccounts } from '../../db/accounts';
 import { getBackupStatus } from '../../db/backup';
 import { monthSpending } from '../../db/budget';
 import { type Category, listCategories } from '../../db/categories';
+import { type CycleKind, loadDaily } from '../../db/daily';
 import { type EntryRow, listEntries } from '../../db/entries';
 import { type AccountTotals, currentBalance } from '../../rules/balance';
 import { needsBackupNudge } from '../../rules/backup';
 import { everythingElse, type MonthSpending, overLines } from '../../rules/budget';
+import type { Daily } from '../../rules/daily';
 import { dateStamp, monthOf, monthRange, today } from '../../rules/dates';
 import { formatAmount } from '../../rules/money';
 import { colors, fonts, heroBackground, radii, space, type } from '../../theme';
@@ -24,6 +26,8 @@ type Home = {
   date: string;
   nudge: boolean;
   spending: MonthSpending;
+  daily: Daily;
+  kind: CycleKind;
   quickLog: Category[];
   accounts: (Account & AccountTotals)[];
   entries: EntryRow[];
@@ -41,12 +45,14 @@ export default function HomeScreen() {
     useCallback(() => {
       const date = today();
       const month = monthOf(date);
-      Promise.all([getBackupStatus(db), monthSpending(db, month), listCategories(db, 'expense'), listAccounts(db), listEntries(db, monthRange(month))]).then(
-        ([backup, spending, categories, accounts, entries]) =>
+      Promise.all([getBackupStatus(db), monthSpending(db, month), listCategories(db, 'expense'), listAccounts(db), listEntries(db, monthRange(month)), loadDaily(db, date)]).then(
+        ([backup, spending, categories, accounts, entries, { daily, kind }]) =>
           setHome({
             date,
             nudge: !!backup && needsBackupNudge(backup, new Date()),
             spending,
+            daily,
+            kind,
             quickLog: categories.filter((c) => !c.archived).slice(0, 5),
             accounts: accounts.filter((a) => !a.archived),
             entries: entries.slice(0, 5),
@@ -67,7 +73,7 @@ export default function HomeScreen() {
         </Tile>
       )}
 
-      <Hero spending={spending} />
+      <Hero daily={home.daily} kind={home.kind} spending={spending} />
 
       <View style={styles.halves}>
         <OverTile spending={spending} />
@@ -114,35 +120,52 @@ export default function HomeScreen() {
   );
 }
 
-/** 01: what's left this month (or over), % used, a track, then spent and budget. Opens Budget. */
-function Hero({ spending: { budget, spent } }: { spending: MonthSpending }) {
-  const left = budget === null ? 0 : budget - spent;
+/** 01: today's number (or why there isn't one), then this month's budget line. Opens Budget, or the fix for setup / noPool. */
+function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind: CycleKind; spending: MonthSpending }) {
+  const WORD = kind.toUpperCase();
+  const open =
+    daily.state === 'setup' ? { go: () => router.push('/daily'), hint: "Opens Today's number" }
+    : daily.state === 'noPool' ? { go: () => router.push('/accounts'), hint: 'Opens Accounts' }
+    : { go: () => router.navigate('/budget'), hint: 'Opens Budget' };
   return (
-      <Tile onPress={() => router.navigate('/budget')} style={styles.hero} accessibilityHint="Opens Budget">
+    <Tile onPress={open.go} style={styles.hero} accessibilityHint={open.hint}>
+      <View style={styles.between}>
+        <Label index={1}>Today</Label>
+        {daily.state === 'ok' && <Tag>{`${daily.daysLeft} DAY${daily.daysLeft === 1 ? '' : 'S'} TO ${WORD}`}</Tag>}
+        {daily.state === 'late' && <Tag tone="danger">{`${WORD} LATE`}</Tag>}
+      </View>
+
+      {daily.state === 'ok' && (
+        <View style={styles.trackBlock}>
+          <Text style={[type.heroAmount, styles.heroAmount, daily.left < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>
+            {daily.left < 0 ? `${formatAmount(-daily.left)} over today` : formatAmount(daily.left)}
+          </Text>
+          <Text style={type.bodySmall}>{`left of ${formatAmount(daily.today)} today`}</Text>
+          <ProgressTrack fraction={daily.today === 0 ? 1 : daily.spent / daily.today} over={daily.left < 0} />
+        </View>
+      )}
+      {(daily.state === 'late' || daily.state === 'empty') && (
+        <View style={styles.trackBlock}>
+          <Text style={[type.heroAmount, styles.heroAmount]} numberOfLines={1} adjustsFontSizeToFit>
+            {formatAmount(daily.state === 'late' ? daily.money : 0)}
+          </Text>
+          <Text style={type.bodySmall}>{daily.state === 'late' ? `Your ${kind} is late. Go easy.` : `Nothing to spread until your ${kind}.`}</Text>
+        </View>
+      )}
+      {daily.state === 'setup' && <Text style={type.title}>{`When did your last ${kind} come? ›`}</Text>}
+      {daily.state === 'noPool' && <Text style={type.title}>Pick which Accounts count ›</Text>}
+
+      <View style={[styles.between, styles.monthLine]}>
         {budget === null ? (
-          <>
-            <Label index={1}>Left this month</Label>
-            <Text style={type.title}>Set a monthly budget ›</Text>
-          </>
+          <Text style={styles.small}>No monthly budget ›</Text>
         ) : (
           <>
-            <View style={styles.between}>
-              <Label index={1}>{left < 0 ? 'Over budget' : 'Left this month'}</Label>
-              <Tag>{`${Math.round((spent / budget) * 100)}% USED`}</Tag>
-            </View>
-            <Text style={[type.heroAmount, styles.heroAmount, left < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>
-              {formatAmount(Math.abs(left))}
-            </Text>
-            <View style={styles.trackBlock}>
-              <ProgressTrack fraction={spent / budget} over={left < 0} />
-              <View style={styles.between}>
-                <Text style={styles.small}>{formatAmount(spent)} SPENT</Text>
-                <Text style={styles.small}>{formatAmount(budget)} BUDGET</Text>
-              </View>
-            </View>
+            <Text style={styles.small}>{`MONTH  ${formatAmount(spent)} / ${formatAmount(budget)}`}</Text>
+            <Text style={[styles.small, spent > budget && styles.danger]}>{`${Math.round((spent / budget) * 100)}%`}</Text>
           </>
         )}
-      </Tile>
+      </View>
+    </Tile>
   );
 }
 
@@ -209,6 +232,7 @@ const styles = StyleSheet.create({
   hero: { gap: 18, padding: space.heroPad, borderRadius: radii.hero, backgroundImage: heroBackground },
   heroAmount: { lineHeight: 64 },
   trackBlock: { gap: 10 },
+  monthLine: { paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   small: { fontFamily: fonts.mono, fontSize: 10, letterSpacing: 0.8, color: colors.muted },
   monoSmall: { fontFamily: fonts.mono, fontSize: 12, fontVariant: ['tabular-nums'], color: colors.text },
   muted: { color: colors.muted },
