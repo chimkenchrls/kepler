@@ -44,6 +44,7 @@ export default function RootLayout() {
           <Stack.Screen name="categories/index" options={{ headerShown: false }} />
           <Stack.Screen name="categories/edit" options={{ headerShown: false }} />
           <Stack.Screen name="backup" options={{ headerShown: false }} />
+          <Stack.Screen name="daily" options={{ headerShown: false }} />
         </Stack>
       </ThemeProvider>
       <StatusBar style="light" />

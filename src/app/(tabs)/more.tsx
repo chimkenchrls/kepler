@@ -9,6 +9,7 @@ import { colors, type } from '../../theme';
 const LINKS: { title: string; hint: string; href: Href }[] = [
   { title: 'Accounts', hint: 'Cash, GCash, Maya and banks', href: '/accounts' },
   { title: 'Categories', hint: 'What your money goes to and comes from', href: '/categories' },
+  { title: "Today's number", hint: 'Allowance or salary, and when it last came', href: '/daily' },
   { title: 'Backup & restore', hint: 'Save a copy of your data, or bring one back', href: '/backup' },
 ];
 
