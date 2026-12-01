@@ -205,7 +205,7 @@ function OverTile({ spending }: { spending: MonthSpending }) {
   );
 }
 
-/** 03: the total and up to 4 active Accounts, then +N more. Opens Accounts. */
+/** 03: the total and up to 4 active Accounts, then +N more. Opens Accounts; its COUNT opens the Count screen. */
 function AccountsTile({ accounts }: { accounts: (Account & AccountTotals)[] }) {
   const total = accounts.reduce((sum, a) => sum + currentBalance(a), 0);
   const more = accounts.length - ACCOUNTS_SHOWN;
@@ -228,6 +228,12 @@ function AccountsTile({ accounts }: { accounts: (Account & AccountTotals)[] }) {
         })}
         {more > 0 && <Text style={styles.small}>{`+${more} MORE`}</Text>}
       </View>
+      {/* Its own Pressable takes the touch, so the Tile's "open Accounts" doesn't also fire. */}
+      {accounts.length > 0 && (
+        <Pressable onPress={() => router.push('/count')} hitSlop={12} accessibilityRole="button" accessibilityLabel="Count cash" style={styles.count}>
+          <Text style={styles.seeAllText}>COUNT</Text>
+        </Pressable>
+      )}
     </Tile>
   );
 }
@@ -259,6 +265,7 @@ const styles = StyleSheet.create({
   month: { paddingBottom: 4 },
   monthHead: { paddingBottom: 8 },
   seeAll: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  count: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: radii.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.lineStrong },
   seeAllText: { fontFamily: fonts.mono, fontSize: 11, letterSpacing: 0.88, color: colors.text },
   empty: { paddingVertical: 12 },
 });
