@@ -34,6 +34,7 @@ See `CLAUDE.md` for the phase list and the current phase.
 ## Decided
 
 - **Daily number** (2026-11-30): money in counted Accounts ÷ days until the next allowance or salary, guessed as one month after the last; it stops dividing when that's late, is fixed for the day, and rolls over at midnight. Overspending shrinks the following days on its own. Payday mode's bills and savings come later. Full design: `docs/superpowers/specs/2026-11-30-daily-number-design.md`.
+- **Wallet count** (2026-12-01): count an Account's real money; a gap is logged with one tap as an Expense or Income in an "Untracked" Category (switchable to a real one), dated today, so balances and today's number stay right. Full design: `docs/superpowers/specs/2026-12-01-wallet-count-design.md`.
 
 ## Open questions
 
@@ -52,6 +53,6 @@ These decisions have not been made yet. Each has some context and the options se
 
 ### Kepler features
 
-- **What happens to untracked cash?** Is it just shown, or logged as an "untracked" expense so balances stay correct?
+- **Quick log from outside the app?** Small cash buys like pamasahe get forgotten because opening the app is a step too many. Options: a notification with a text box (Android), or a home-screen widget. Both need a development build instead of Expo Go: in SDK 58, Expo Go can't run the background code that saves an Entry without opening the app, and `expo-widgets` isn't in Expo Go. The wallet count catches what still slips through. (Raised 2026-12-01.)
 - **How does voice input work?** On-device speech-to-text with the text sent to Gemini, or audio sent to Gemini directly?
 - **How does the AI test suite run in CI?** It needs a key from CI secrets, has a per-run cost, and needs a decision on whether it runs on every push or on a schedule.
