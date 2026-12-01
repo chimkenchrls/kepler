@@ -54,6 +54,18 @@ async function versionTwoDb() {
   return db;
 }
 
+/** A database as the daily number step left it: schema version 3. */
+async function versionThreeDb() {
+  const db = openTestDb();
+  await db.withTransactionAsync(async () => {
+    await MIGRATIONS[0](db);
+    await MIGRATIONS[1](db);
+    await MIGRATIONS[2](db);
+    await db.execAsync('PRAGMA user_version = 3');
+  });
+  return db;
+}
+
 const icons = (db: SQLiteDatabase) =>
   db.getAllAsync<{ name: string; type: string; icon: string | null }>('SELECT name, type, icon FROM categories ORDER BY type, position');
 const version = async (db: SQLiteDatabase) => (await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version'))!.user_version;
@@ -100,7 +112,7 @@ describe('migration 2: Category icons', () => {
     await migrate(db);
 
     const rows = await icons(db);
-    expect(rows).toHaveLength(16); // 11 Expense + 5 Income, Allowance included
+    expect(rows).toHaveLength(18); // 12 Expense + 6 Income, Allowance and Untracked included
     expect(rows.every((r) => r.icon !== null)).toBe(true);
     expect(await version(db)).toBe(SCHEMA_VERSION);
   });
@@ -164,6 +176,58 @@ describe('migration 3: daily number', () => {
     expect(rows).toHaveLength(1);
     expect(await setting(db, 'cycle_category')).toBe(rows[0].id);
     expect(await setting(db, 'cycle_kind')).toBe('allowance');
-    expect(await version(db)).toBe(3);
+    expect(await version(db)).toBe(SCHEMA_VERSION);
+  });
+});
+
+describe('migration 4: wallet count', () => {
+  const untracked = (db: SQLiteDatabase, type: string) =>
+    db.getAllAsync<{ id: string; icon: string | null; position: number }>(
+      "SELECT id, icon, position FROM categories WHERE type = ? AND name = 'Untracked'",
+      type,
+    );
+  const setting = async (db: SQLiteDatabase, key: string) =>
+    (await db.getFirstAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', key))?.value;
+
+  test('adds Untracked at the end of the Expense and Income lists, with both settings', async () => {
+    const db = await versionThreeDb();
+    await db.runAsync("INSERT INTO categories (id, name, type, position, updated_at) VALUES ('x', 'Ulam', 'expense', 12, 'now')");
+    await db.runAsync("INSERT INTO categories (id, name, type, position, updated_at) VALUES ('b', 'Bonus', 'income', 7, 'now')");
+
+    await migrate(db);
+
+    const expense = await untracked(db, 'expense');
+    const income = await untracked(db, 'income');
+    expect(expense).toEqual([{ id: expect.any(String), icon: 'wallet', position: 13 }]);
+    expect(income).toEqual([{ id: expect.any(String), icon: 'wallet', position: 8 }]);
+    expect(await setting(db, 'untracked_expense')).toBe(expense[0].id);
+    expect(await setting(db, 'untracked_income')).toBe(income[0].id);
+  });
+
+  test('uses Categories already named Untracked instead of adding others', async () => {
+    const db = await versionThreeDb();
+    await db.runAsync("INSERT INTO categories (id, name, type, position, updated_at) VALUES ('mine-e', 'Untracked', 'expense', 3, 'now')");
+    await db.runAsync("INSERT INTO categories (id, name, type, position, updated_at) VALUES ('mine-i', 'Untracked', 'income', 2, 'now')");
+
+    await migrate(db);
+
+    expect(await untracked(db, 'expense')).toEqual([{ id: 'mine-e', icon: null, position: 3 }]);
+    expect(await untracked(db, 'income')).toEqual([{ id: 'mine-i', icon: null, position: 2 }]);
+    expect(await setting(db, 'untracked_expense')).toBe('mine-e');
+    expect(await setting(db, 'untracked_income')).toBe('mine-i');
+  });
+
+  test('an empty database migrates all the way, with both Untracked Categories and settings', async () => {
+    const db = openTestDb();
+
+    await migrate(db);
+
+    const expense = await untracked(db, 'expense');
+    const income = await untracked(db, 'income');
+    expect(expense).toHaveLength(1);
+    expect(income).toHaveLength(1);
+    expect(await setting(db, 'untracked_expense')).toBe(expense[0].id);
+    expect(await setting(db, 'untracked_income')).toBe(income[0].id);
+    expect(await version(db)).toBe(4);
   });
 });

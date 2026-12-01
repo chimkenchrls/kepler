@@ -126,6 +126,26 @@ export const MIGRATIONS: ((db: SQLiteDatabase) => Promise<void>)[] = [
       );
     }
   },
+
+  // 4: wallet count. An Untracked Category of each type takes the gap a count finds.
+  async (db) => {
+    const now = new Date().toISOString();
+    for (const type of ['expense', 'income'] as const) {
+      await db.runAsync(
+        `INSERT INTO categories (id, name, type, position, icon, updated_at)
+         SELECT ?, 'Untracked', ?, (SELECT COALESCE(MAX(position) + 1, 0) FROM categories WHERE type = ?), 'wallet', ?
+         WHERE NOT EXISTS (SELECT 1 FROM categories WHERE type = ? AND name = 'Untracked')`,
+        randomUUID(), type, type, now, type,
+      );
+      const untracked = await db.getFirstAsync<{ id: string }>("SELECT id FROM categories WHERE type = ? AND name = 'Untracked'", type);
+      // same shape as setSetting, which can't be imported here without tying old steps to today's code
+      await db.runAsync(
+        `INSERT INTO settings (id, key, value, updated_at) VALUES (?, ?, ?, ?)
+         ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+        randomUUID(), `untracked_${type}`, untracked!.id, now,
+      );
+    }
+  },
 ];
 
 /** The schema version a fully migrated database has. */
