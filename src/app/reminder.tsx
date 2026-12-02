@@ -10,16 +10,18 @@ import { isReminderOn, turnReminderOff, turnReminderOn } from '../notifications/
 import { type } from '../theme';
 
 const BLOCKED = 'Notifications are off for Kepler. Turn them on in Android Settings → Apps → Kepler → Notifications.';
+// Expo Go 58 on Android can't create notification channels (expo/expo#53907); a development build can.
+const FAILED = "Couldn't change this. Notifications don't work in Expo Go right now because of an Expo bug. They will in Kepler's own app build.";
 
 /** More → Reminders: the 9 PM nudge (On schedules it on the phone, Off cancels it) and the pinned quick log notification. */
 export default function ReminderSettings() {
   const db = useSQLiteContext();
   const [on, setOn] = useState<boolean | null>(null); // null until the phone answers
   const [busy, setBusy] = useState(false);
-  const [blocked, setBlocked] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
   const [quickOn, setQuickOn] = useState<boolean | null>(null); // null until the setting is read
   const [quickBusy, setQuickBusy] = useState(false);
-  const [quickBlocked, setQuickBlocked] = useState(false);
+  const [quickNote, setQuickNote] = useState<string | null>(null);
 
   useEffect(() => {
     isReminderOn().then(setOn);
@@ -32,12 +34,15 @@ export default function ReminderSettings() {
     try {
       if (next) {
         const result = await turnReminderOn();
-        setBlocked(result === 'blocked');
+        setNote(result === 'blocked' ? BLOCKED : null);
         setOn(result === 'on');
       } else {
         await turnReminderOff();
         setOn(false);
+        setNote(null);
       }
+    } catch {
+      setNote(FAILED);
     } finally {
       setBusy(false);
     }
@@ -49,12 +54,15 @@ export default function ReminderSettings() {
     try {
       if (next) {
         const result = await turnQuickLogOn(db);
-        setQuickBlocked(result === 'blocked');
+        setQuickNote(result === 'blocked' ? BLOCKED : null);
         setQuickOn(result === 'on');
       } else {
         await turnQuickLogOff(db);
         setQuickOn(false);
+        setQuickNote(null);
       }
+    } catch {
+      setQuickNote(FAILED);
     } finally {
       setQuickBusy(false);
     }
@@ -71,7 +79,7 @@ export default function ReminderSettings() {
             <Chip label="Off" selected={!on} onPress={() => choose(false)} disabled={busy} />
           </Chips>
         )}
-        {blocked && <Text style={type.body}>{BLOCKED}</Text>}
+        {note && <Text style={type.body}>{note}</Text>}
         <Text style={type.bodySmall}>It can come a few minutes late: Android sometimes delays it to save battery.</Text>
       </Surface>
       <Surface style={styles.section}>
@@ -83,7 +91,7 @@ export default function ReminderSettings() {
             <Chip label="Off" selected={!quickOn} onPress={() => chooseQuick(false)} disabled={quickBusy} />
           </Chips>
         )}
-        {quickBlocked && <Text style={type.body}>{BLOCKED}</Text>}
+        {quickNote && <Text style={type.body}>{quickNote}</Text>}
       </Surface>
     </Screen>
   );

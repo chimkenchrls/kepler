@@ -35,7 +35,7 @@ See `CLAUDE.md` for the phase list and the current phase.
 
 - **Daily number** (2026-11-30): money in counted Accounts ÷ days until the next allowance or salary, guessed as one month after the last; it stops dividing when that's late, is fixed for the day, and rolls over at midnight. Overspending shrinks the following days on its own. Payday mode's bills and savings come later. Full design: `docs/superpowers/specs/2026-11-30-daily-number-design.md`.
 - **Wallet count** (2026-12-01, changed 2026-12-02): no Count screen. When an Account's balance doesn't match the real money, the user logs the difference with Add as an Expense or Income in the "Untracked" Category, so balances and today's number stay right. Full design: `docs/superpowers/specs/2026-12-01-wallet-count-design.md`.
-- **Quick log from outside the app** (2026-12-02): a pinned, silent "Tap to log" notification that opens the Add form, turned on in More. It works in Expo Go. A text box in the notification or a home-screen widget would need a development build, so they wait until this proves too slow. Full design: `docs/superpowers/specs/2026-12-02-quick-log-notification-design.md`.
+- **Quick log from outside the app** (2026-12-02): a pinned, silent "Tap to log" notification that opens the Add form, turned on in More. It works in Expo Go. A text box in the notification or a home-screen widget would need a development build, so they wait until this proves too slow. Full design: `docs/superpowers/specs/2026-12-02-quick-log-notification-design.md`. Expo Go 58 can't create Android notification channels (expo/expo#53907), so this notification and the 9 PM reminder only work on the phone once the first development build exists. Test both then.
 
 ## Open questions
 

@@ -10,7 +10,7 @@ export function useNotifications(): void {
   const db = useSQLiteContext();
 
   useEffect(() => {
-    restoreQuickLog(db);
+    restoreQuickLog(db).catch(() => {}); // a failed re-post (e.g. Expo Go's channel bug) shouldn't stop the app; next open tries again
   }, [db]);
 
   useEffect(() => {
