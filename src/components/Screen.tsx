@@ -1,11 +1,13 @@
 import { BlurTargetView, BlurView } from 'expo-blur';
 import { router, useFocusEffect } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
 import { ArrowLeft, Bell, Settings } from 'lucide-react-native';
 import { type RefObject, useCallback, useContext, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fonts, space, type } from '../theme';
+import { loadAlerts } from '../db/alerts';
+import { colors, fonts, radii, space, type } from '../theme';
 import { Logo } from './Logo';
 import { TabBarContext } from './TabBar';
 
@@ -71,9 +73,7 @@ function GlassHeader({ header, target, onHeight }: { header: Header; target: Ref
           <Pressable onPress={() => router.navigate('/more')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Settings" style={styles.icon}>
             <Settings size={20} color={colors.text} />
           </Pressable>
-          <Pressable onPress={() => router.navigate('/alerts')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Alerts" style={styles.icon}>
-            <Bell size={20} color={colors.text} />
-          </Pressable>
+          <BellButton />
         </View>
       ) : (
         <View style={styles.compactRow}>
@@ -86,6 +86,19 @@ function GlassHeader({ header, target, onHeight }: { header: Header; target: Ref
         </View>
       )}
     </BlurView>
+  );
+}
+
+/** The bell, with a dot while anything needs you. Re-checks each time its screen comes into view, so a fixed alert's dot goes. */
+function BellButton() {
+  const db = useSQLiteContext();
+  const [count, setCount] = useState(0);
+  useFocusEffect(useCallback(() => void loadAlerts(db).then((a) => setCount(a.length)), [db]));
+  return (
+    <Pressable onPress={() => router.navigate('/alerts')} hitSlop={8} accessibilityRole="button" accessibilityLabel={count > 0 ? `Alerts, ${count} new` : 'Alerts'} style={styles.icon}>
+      <Bell size={20} color={colors.text} />
+      {count > 0 && <View style={styles.dot} />}
+    </Pressable>
   );
 }
 
@@ -114,6 +127,8 @@ const styles = StyleSheet.create({
   header: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: space.gutter, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, overflow: 'hidden' },
   compactRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  // On the bell's top-right shoulder: the 20 px bell sits centred in the 44 px box.
+  dot: { position: 'absolute', top: 11, right: 11, width: 8, height: 8, borderRadius: radii.pill, backgroundColor: colors.danger, borderWidth: 1.5, borderColor: colors.bg },
   screenHeader: { gap: 12, paddingBottom: 6 },
   backLink: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
   titleRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },

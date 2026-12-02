@@ -40,6 +40,8 @@ export default function TabLayout() {
             tabBarIcon: ({ color, size }) => <Ellipsis color={color} size={size} />,
           }}
         />
+        {/* Not href: null. In SDK 58 that hides the route and redirects away when it's focused. TabBar skips it instead. */}
+        <Tabs.Screen name="alerts" options={{ title: 'Alerts', headerShown: false }} />
       </Tabs>
     </TabBarContext.Provider>
   );

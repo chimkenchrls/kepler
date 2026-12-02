@@ -20,7 +20,7 @@ type NudgeInput = {
   installedAt: string; // stands in for "since" when there is no Backup yet
 };
 
-/** Home asks for a Backup when the last one is over 7 days old (or missing) and data changed since. */
+/** The Backup alert shows when the last Backup is over 7 days old (or missing) and data changed since. */
 export function needsBackupNudge({ lastBackup, lastChange, installedAt }: NudgeInput, now: Date): boolean {
   if (lastBackup && now.getTime() - Date.parse(lastBackup) <= 7 * DAY) return false;
   return lastChange > (lastBackup ?? installedAt);

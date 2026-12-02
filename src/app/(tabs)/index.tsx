@@ -9,13 +9,11 @@ import { EntryItem } from '../../components/EntryItem';
 import { Screen } from '../../components/Screen';
 import { Label, ProgressTrack, Surface, Tag, Tile } from '../../components/ui';
 import { type Account, listAccounts } from '../../db/accounts';
-import { getBackupStatus } from '../../db/backup';
 import { monthSpending } from '../../db/budget';
 import { type Category, listCategories } from '../../db/categories';
 import { type CycleKind, loadDaily } from '../../db/daily';
 import { type EntryRow, listEntries } from '../../db/entries';
 import { type AccountTotals, currentBalance } from '../../rules/balance';
-import { needsBackupNudge } from '../../rules/backup';
 import { everythingElse, type MonthSpending, overLines } from '../../rules/budget';
 import type { Daily } from '../../rules/daily';
 import { dateStamp, monthOf, monthRange, today } from '../../rules/dates';
@@ -24,7 +22,6 @@ import { colors, fonts, heroBackground, radii, space, type } from '../../theme';
 
 type Home = {
   date: string;
-  nudge: boolean;
   spending: MonthSpending;
   daily: Daily;
   kind: CycleKind;
@@ -51,11 +48,10 @@ export default function HomeScreen() {
     useCallback(() => {
       const date = today();
       const month = monthOf(date);
-      Promise.all([getBackupStatus(db), monthSpending(db, month), listCategories(db, 'expense'), listAccounts(db), listEntries(db, monthRange(month)), loadDaily(db, date)]).then(
-        ([backup, spending, categories, accounts, entries, { daily, kind }]) =>
+      Promise.all([monthSpending(db, month), listCategories(db, 'expense'), listAccounts(db), listEntries(db, monthRange(month)), loadDaily(db, date)]).then(
+        ([spending, categories, accounts, entries, { daily, kind }]) =>
           setHome({
             date,
-            nudge: !!backup && needsBackupNudge(backup, new Date()),
             spending,
             daily,
             kind,
@@ -72,13 +68,6 @@ export default function HomeScreen() {
 
   return (
     <Screen header={{ title: 'Today', right: <Text style={styles.date}>{dateStamp(home.date)}</Text> }}>
-      {home.nudge && (
-        <Tile onPress={() => router.navigate('/more/backup', { withAnchor: true })} style={styles.stack} accessibilityHint="Opens Backup">
-          <Label>Backup</Label>
-          <Text style={type.body}>You have changes that aren’t in a Backup yet. Tap to back up now.</Text>
-        </Tile>
-      )}
-
       <Hero daily={home.daily} kind={home.kind} spending={spending} />
 
       <View style={styles.halves}>
