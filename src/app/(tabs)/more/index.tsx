@@ -16,7 +16,7 @@ const LINKS: { title: string; hint: string; href: Href }[] = [
 
 export default function MoreScreen() {
   return (
-    <Screen header={{ crumb: 'KEPLER / MORE' }}>
+    <Screen header={{ title: 'More' }}>
       {LINKS.map((l, i) => (
         <Tile key={l.title} onPress={() => router.push(l.href)} accessibilityLabel={l.title}>
           <View style={styles.row}>

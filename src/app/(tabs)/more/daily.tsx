@@ -65,7 +65,7 @@ export default function DailySettings() {
   const cycleName = categories.find((c) => c.id === cycle)?.name;
 
   return (
-    <Screen header={{ crumb: "KEPLER / TODAY'S NUMBER", back: true }}>
+    <Screen header={{ title: "Today's number", back: 'MORE' }}>
       <Surface style={styles.section}>
         <Label index={1}>Money comes in as</Label>
         <Chips>

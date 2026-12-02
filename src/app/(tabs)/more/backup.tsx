@@ -80,7 +80,7 @@ export default function BackupScreen() {
     });
 
   return (
-    <Screen header={{ crumb: 'KEPLER / BACKUP', back: true }}>
+    <Screen header={{ title: 'Backup', back: 'MORE' }}>
       <Surface style={styles.card}>
         <Label index={1}>Last backup</Label>
         <Text style={styles.value}>{lastBackupLabel(lastBackup, new Date())}</Text>

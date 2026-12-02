@@ -36,7 +36,7 @@ export default function CategoriesScreen() {
   }
 
   return (
-    <Screen header={{ crumb: 'KEPLER / CATEGORIES', back: true }}>
+    <Screen header={{ title: 'Categories', back: 'MORE' }}>
       {LISTS.map(([type, title], n) => {
         const active = lists[type].filter((c) => !c.archived);
         const archived = lists[type].filter((c) => c.archived);

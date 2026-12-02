@@ -28,7 +28,7 @@ export default function AccountsScreen() {
   const total = accounts.reduce((sum, a) => sum + currentBalance(a), 0);
 
   return (
-    <Screen header={{ crumb: 'KEPLER / ACCOUNTS', back: true }}>
+    <Screen header={{ title: 'Accounts', back: 'MORE' }}>
         <Surface style={styles.hero}>
           <Label index={1}>Net worth</Label>
           <Text style={[text.heroAmount, styles.heroAmount, total < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>

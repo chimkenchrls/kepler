@@ -1,16 +1,21 @@
 import { BlurTargetView, BlurView } from 'expo-blur';
 import { router, useFocusEffect } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
+import { ArrowLeft, Bell, Settings } from 'lucide-react-native';
 import { type RefObject, useCallback, useContext, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fonts, space } from '../theme';
+import { colors, fonts, space, type } from '../theme';
 import { Logo } from './Logo';
 import { TabBarContext } from './TabBar';
 
-/** One compact row: a back arrow (`back`), `left` (e.g. a close button) or the Kepler logo; the crumb; then `right`. */
-type Header = { crumb: string; back?: boolean; left?: React.ReactNode; right?: React.ReactNode };
+/**
+ * A main screen (`title`): the fixed bar (logo, KEPLER, gear, bell), then a screen header that scrolls with the
+ * content: an optional `← {back}` link, the title and `right`.
+ * A form (`crumb`): one compact row: a back arrow (`back`), `left` (e.g. a close button) or the logo, then the crumb.
+ * No gear or bell there, so a stray tap can't throw away what you typed.
+ */
+type Header = { title: string; back?: string; right?: React.ReactNode } | { crumb: string; back?: boolean; left?: React.ReactNode };
 
 /**
  * A themed screen: glow background, scrolling content under a glass header, and the grain on top.
@@ -33,10 +38,11 @@ export function Screen({ header, children, overlay, bottom = 0 }: { header: Head
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[styles.content, { paddingTop: headerHeight + space.gutter, paddingBottom: Math.max(tabBar.space, insets.bottom + 32) + bottom }]}
         >
+          {'title' in header && <ScreenHeader {...header} />}
           {children}
         </ScrollView>
       </BlurTargetView>
-      <GlassHeader {...header} target={target} onHeight={setHeaderHeight} />
+      <GlassHeader header={header} target={target} onHeight={setHeaderHeight} />
       {overlay}
       {/* The wrapper lets taps through: Android's Image ignores pointerEvents, a View honours it. */}
       <View style={styles.grain}>
@@ -47,7 +53,7 @@ export function Screen({ header, children, overlay, bottom = 0 }: { header: Head
 }
 
 /** The frosted header. Below Android 12 the blur falls back to a tint. */
-function GlassHeader({ crumb, back, left, right, target, onHeight }: Header & { target: RefObject<React.ComponentRef<typeof View> | null>; onHeight: (h: number) => void }) {
+function GlassHeader({ header, target, onHeight }: { header: Header; target: RefObject<React.ComponentRef<typeof View> | null>; onHeight: (h: number) => void }) {
   const insets = useSafeAreaInsets();
   return (
     <BlurView
@@ -58,16 +64,46 @@ function GlassHeader({ crumb, back, left, right, target, onHeight }: Header & { 
       style={[styles.header, { paddingTop: insets.top + 8 }]}
       onLayout={(e) => onHeight(e.nativeEvent.layout.height)}
     >
-      <View style={styles.compactRow}>
-        {back ? (
-          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back">
-            <ArrowLeft size={22} color={colors.text} />
+      {'title' in header ? (
+        <View style={styles.compactRow}>
+          <Logo height={18} />
+          <Text style={styles.brand} numberOfLines={1}>KEPLER</Text>
+          <Pressable onPress={() => router.navigate('/more')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Settings" style={styles.icon}>
+            <Settings size={20} color={colors.text} />
           </Pressable>
-        ) : (left ?? <Logo height={18} />)}
-        <Text style={styles.brand} numberOfLines={1} accessibilityRole="header">{crumb}</Text>
+          <Pressable onPress={() => router.navigate('/alerts')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Alerts" style={styles.icon}>
+            <Bell size={20} color={colors.text} />
+          </Pressable>
+        </View>
+      ) : (
+        <View style={styles.compactRow}>
+          {header.back ? (
+            <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back">
+              <ArrowLeft size={22} color={colors.text} />
+            </Pressable>
+          ) : (header.left ?? <Logo height={18} />)}
+          <Text style={styles.brand} numberOfLines={1} accessibilityRole="header">{header.crumb}</Text>
+        </View>
+      )}
+    </BlurView>
+  );
+}
+
+/** A main screen's own header, the first thing in its scroll: `← {back}`, then the title and `right`. */
+function ScreenHeader({ title, back, right }: { title: string; back?: string; right?: React.ReactNode }) {
+  return (
+    <View style={styles.screenHeader}>
+      {back !== undefined && (
+        <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back" style={styles.backLink}>
+          <ArrowLeft size={14} color={colors.muted} />
+          <Text style={type.label}>{back}</Text>
+        </Pressable>
+      )}
+      <View style={styles.titleRow}>
+        <Text style={[type.title, styles.title]} numberOfLines={1} accessibilityRole="header">{title}</Text>
         {right}
       </View>
-    </BlurView>
+    </View>
   );
 }
 
@@ -77,6 +113,11 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: space.gutter, gap: space.gap },
   header: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: space.gutter, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, overflow: 'hidden' },
   compactRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
+  icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  screenHeader: { gap: 12, paddingBottom: 6 },
+  backLink: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
+  title: { flex: 1 },
   brand: { flex: 1, fontFamily: fonts.monoMedium, fontSize: 12, letterSpacing: 1.7, color: colors.text },
   // Tiled noise at low opacity; adjust here if it's too visible on the phone.
   grain: { ...StyleSheet.absoluteFill, pointerEvents: 'none', opacity: 0.06 },

@@ -71,7 +71,7 @@ export default function HomeScreen() {
   const { spending } = home;
 
   return (
-    <Screen header={{ crumb: 'KEPLER', right: <Text style={styles.date}>{dateStamp(home.date)}</Text> }}>
+    <Screen header={{ title: 'Today', right: <Text style={styles.date}>{dateStamp(home.date)}</Text> }}>
       {home.nudge && (
         <Tile onPress={() => router.navigate('/more/backup', { withAnchor: true })} style={styles.stack} accessibilityHint="Opens Backup">
           <Label>Backup</Label>

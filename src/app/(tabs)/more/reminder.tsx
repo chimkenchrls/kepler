@@ -69,7 +69,7 @@ export default function ReminderSettings() {
   }
 
   return (
-    <Screen header={{ crumb: 'KEPLER / REMINDERS', back: true }}>
+    <Screen header={{ title: 'Reminders', back: 'MORE' }}>
       <Surface style={styles.section}>
         <Label>9 PM every night</Label>
         <Text style={type.body}>“Did you log all your cash today?” Tap it to open Kepler.</Text>

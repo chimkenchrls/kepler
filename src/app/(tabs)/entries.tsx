@@ -8,7 +8,7 @@ import { MonthSwitcher } from '../../components/MonthSwitcher';
 import { Screen } from '../../components/Screen';
 import { Surface } from '../../components/ui';
 import { type EntryRow, listEntries } from '../../db/entries';
-import { dayStamp, monthLabel, monthOf, monthRange, today } from '../../rules/dates';
+import { dayStamp, monthLabel, monthName, monthOf, monthRange, today } from '../../rules/dates';
 import { colors, type } from '../../theme';
 
 export default function EntriesScreen() {
@@ -33,7 +33,7 @@ export default function EntriesScreen() {
   }
 
   return (
-    <Screen header={{ crumb: 'KEPLER / ENTRIES', right: <MonthSwitcher month={month} currentMonth={monthOf(todayDate)} onChange={setMonth} /> }}>
+    <Screen header={{ title: monthName(month), right: <MonthSwitcher month={month} currentMonth={monthOf(todayDate)} onChange={setMonth} /> }}>
       {sections.length === 0 && (
         <Surface>
           <Text style={type.bodySmall}>No Entries in {monthLabel(month)}.</Text>
