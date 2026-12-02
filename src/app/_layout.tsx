@@ -5,6 +5,7 @@ import { Geist_700Bold } from '@expo-google-fonts/geist/700Bold';
 import { GeistMono_400Regular } from '@expo-google-fonts/geist-mono/400Regular';
 import { GeistMono_500Medium } from '@expo-google-fonts/geist-mono/500Medium';
 import { useFonts } from 'expo-font';
+import * as Notifications from 'expo-notifications';
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider } from 'expo-sqlite';
@@ -18,6 +19,10 @@ import { colors, fonts } from '../theme';
 // Module scope, per the docs: later can be too late. The root view goes dark so nothing flashes white between screens.
 SplashScreen.preventAutoHideAsync();
 SystemUI.setBackgroundColorAsync(colors.bg);
+// Show the 9 PM reminder even while Kepler is open. On Android, no sound also means no pop-down alert.
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+});
 
 // Every navigator header, tab bar and screen background in the app takes these colours.
 const theme = {
@@ -45,6 +50,7 @@ export default function RootLayout() {
           <Stack.Screen name="categories/edit" options={{ headerShown: false }} />
           <Stack.Screen name="backup" options={{ headerShown: false }} />
           <Stack.Screen name="daily" options={{ headerShown: false }} />
+          <Stack.Screen name="reminder" options={{ headerShown: false }} />
         </Stack>
       </ThemeProvider>
       <StatusBar style="light" />
