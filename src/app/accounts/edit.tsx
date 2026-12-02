@@ -77,7 +77,7 @@ export default function AccountForm() {
   }
 
   return (
-    <Screen header={{ crumb: 'KEPLER / ACCOUNTS', title: id ? 'Edit Account' : 'New Account', back: true }}>
+    <Screen header={{ crumb: id ? 'KEPLER / EDIT ACCOUNT' : 'KEPLER / NEW ACCOUNT', back: true }}>
       <Surface style={styles.form}>
         <View style={styles.field}>
           <Label index={1}>Name</Label>

@@ -4,14 +4,14 @@ import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { CategoryIcon } from '../../components/CategoryIcon';
-import { Screen } from '../../components/Screen';
-import { Label, Pill, Surface } from '../../components/ui';
-import { categoryLimits } from '../../db/budget';
-import { type Category, type CategoryType, listCategories, swapCategories, unarchiveCategory } from '../../db/categories';
-import { monthOf, today } from '../../rules/dates';
-import { formatAmount } from '../../rules/money';
-import { colors, fonts, radii, type as text } from '../../theme';
+import { CategoryIcon } from '../../../components/CategoryIcon';
+import { Screen } from '../../../components/Screen';
+import { Label, Pill, Surface } from '../../../components/ui';
+import { categoryLimits } from '../../../db/budget';
+import { type Category, type CategoryType, listCategories, swapCategories, unarchiveCategory } from '../../../db/categories';
+import { monthOf, today } from '../../../rules/dates';
+import { formatAmount } from '../../../rules/money';
+import { colors, fonts, radii, type as text } from '../../../theme';
 
 const LISTS: [CategoryType, string][] = [['expense', 'Expense'], ['income', 'Income']];
 
@@ -36,7 +36,7 @@ export default function CategoriesScreen() {
   }
 
   return (
-    <Screen header={{ crumb: 'KEPLER / MORE', title: 'Categories', back: true }}>
+    <Screen header={{ crumb: 'KEPLER / CATEGORIES', back: true }}>
       {LISTS.map(([type, title], n) => {
         const active = lists[type].filter((c) => !c.archived);
         const archived = lists[type].filter((c) => c.archived);

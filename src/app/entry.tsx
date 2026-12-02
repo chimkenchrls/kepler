@@ -190,7 +190,7 @@ export default function EntryScreen() {
   return (
     <Screen
       header={{
-        crumb: id ? 'EDIT ENTRY' : 'NEW ENTRY',
+        crumb: id ? 'KEPLER / EDIT ENTRY' : 'KEPLER / NEW ENTRY',
         left: (
           <Pressable onPress={() => router.back()} style={styles.close} accessibilityRole="button" accessibilityLabel="Close" hitSlop={8}>
             <X size={16} color={colors.text} />

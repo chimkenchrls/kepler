@@ -2,12 +2,12 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
-import { Chip, Chips } from '../components/Chip';
-import { Screen } from '../components/Screen';
-import { Label, Surface } from '../components/ui';
-import { isQuickLogOn, turnQuickLogOff, turnQuickLogOn } from '../notifications/quickLog';
-import { isReminderOn, turnReminderOff, turnReminderOn } from '../notifications/reminder';
-import { type } from '../theme';
+import { Chip, Chips } from '../../../components/Chip';
+import { Screen } from '../../../components/Screen';
+import { Label, Surface } from '../../../components/ui';
+import { isQuickLogOn, turnQuickLogOff, turnQuickLogOn } from '../../../notifications/quickLog';
+import { isReminderOn, turnReminderOff, turnReminderOn } from '../../../notifications/reminder';
+import { type } from '../../../theme';
 
 const BLOCKED = 'Notifications are off for Kepler. Turn them on in Android Settings → Apps → Kepler → Notifications.';
 // Expo Go 58 on Android can't create notification channels (expo/expo#53907); a development build can.
@@ -69,7 +69,7 @@ export default function ReminderSettings() {
   }
 
   return (
-    <Screen header={{ crumb: 'KEPLER / MORE', title: 'Reminders', back: true }}>
+    <Screen header={{ crumb: 'KEPLER / REMINDERS', back: true }}>
       <Surface style={styles.section}>
         <Label>9 PM every night</Label>
         <Text style={type.body}>“Did you log all your cash today?” Tap it to open Kepler.</Text>

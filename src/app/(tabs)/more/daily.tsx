@@ -3,14 +3,14 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Chip, Chips } from '../components/Chip';
-import { Screen } from '../components/Screen';
-import { Label, Surface } from '../components/ui';
-import { type Category, listCategories } from '../db/categories';
-import { type CycleKind, lastCycleIncome } from '../db/daily';
-import { getSetting, type SettingKey, setSetting } from '../db/settings';
-import { shortDate, toLocalDate, today } from '../rules/dates';
-import { colors, fonts, radii, space, type } from '../theme';
+import { Chip, Chips } from '../../../components/Chip';
+import { Screen } from '../../../components/Screen';
+import { Label, Surface } from '../../../components/ui';
+import { type Category, listCategories } from '../../../db/categories';
+import { type CycleKind, lastCycleIncome } from '../../../db/daily';
+import { getSetting, type SettingKey, setSetting } from '../../../db/settings';
+import { shortDate, toLocalDate, today } from '../../../rules/dates';
+import { colors, fonts, radii, space, type } from '../../../theme';
 
 const KINDS: [CycleKind, string][] = [['allowance', 'Allowance'], ['salary', 'Salary']];
 
@@ -65,7 +65,7 @@ export default function DailySettings() {
   const cycleName = categories.find((c) => c.id === cycle)?.name;
 
   return (
-    <Screen header={{ crumb: 'KEPLER / MORE', title: "Today's number", back: true }}>
+    <Screen header={{ crumb: "KEPLER / TODAY'S NUMBER", back: true }}>
       <Surface style={styles.section}>
         <Label index={1}>Money comes in as</Label>
         <Chips>

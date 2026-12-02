@@ -10,7 +10,7 @@ import { Input, Label, Pill, ProgressTrack, Surface, Tag, Tile } from '../../com
 import { monthSpending, setCategoryLimit, setMonthlyBudget } from '../../db/budget';
 import { type Category, listCategories } from '../../db/categories';
 import { budgetRefusal, everythingElse, lineFill, limitRefusal, type MonthSpending, splitBar } from '../../rules/budget';
-import { monthLabel, monthName, monthOf, today } from '../../rules/dates';
+import { monthLabel, monthOf, today } from '../../rules/dates';
 import { formatAmount, parseAmount } from '../../rules/money';
 import { colors, fonts, heroBackground, radii, space, type } from '../../theme';
 
@@ -98,7 +98,7 @@ export default function BudgetScreen() {
   const editingLimit = openForm?.kind === 'limit' && !openForm.adding ? limits.find((l) => l.categoryId === openForm.categoryId) : undefined;
 
   return (
-    <Screen header={{ crumb: 'KEPLER / BUDGET', title: monthName(month), right: <MonthSwitcher month={month} currentMonth={currentMonth} onChange={changeMonth} /> }}>
+    <Screen header={{ crumb: 'KEPLER / BUDGET', right: <MonthSwitcher month={month} currentMonth={currentMonth} onChange={changeMonth} /> }}>
       {spending && budget === null && !isCurrent && (
         <Surface>
           <Text style={type.bodySmall}>No Monthly budget in {monthLabel(month)}.</Text>

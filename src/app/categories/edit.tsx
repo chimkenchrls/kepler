@@ -68,10 +68,10 @@ export default function CategoryForm() {
     }
   }
 
-  const title = id ? 'Edit Category' : type === 'income' ? 'New Income Category' : 'New Expense Category';
+  const crumb = `KEPLER / ${id ? 'EDIT CATEGORY' : type === 'income' ? 'NEW INCOME CATEGORY' : 'NEW EXPENSE CATEGORY'}`;
 
   return (
-    <Screen header={{ crumb: 'KEPLER / CATEGORIES', title, back: true }}>
+    <Screen header={{ crumb, back: true }}>
       <Surface style={styles.preview}>
         <View style={styles.previewIcon}>
           <CategoryIcon icon={icon} size={26} color={colors.bg} />

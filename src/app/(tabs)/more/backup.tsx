@@ -6,12 +6,12 @@ import { type SQLiteDatabase, useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
-import { Screen } from '../components/Screen';
-import { Label, Pill, Surface } from '../components/ui';
-import { getBackupStatus, openBackup, restoreBackup, summarize, writeBackup } from '../db/backup';
-import { SCHEMA_VERSION } from '../db/migrations';
-import { checkRestore, lastBackupLabel } from '../rules/backup';
-import { colors, type } from '../theme';
+import { Screen } from '../../../components/Screen';
+import { Label, Pill, Surface } from '../../../components/ui';
+import { getBackupStatus, openBackup, restoreBackup, summarize, writeBackup } from '../../../db/backup';
+import { SCHEMA_VERSION } from '../../../db/migrations';
+import { checkRestore, lastBackupLabel } from '../../../rules/backup';
+import { colors, type } from '../../../theme';
 
 export default function BackupScreen() {
   const db = useSQLiteContext();
@@ -80,7 +80,7 @@ export default function BackupScreen() {
     });
 
   return (
-    <Screen header={{ crumb: 'KEPLER / MORE', title: 'Backup', back: true }}>
+    <Screen header={{ crumb: 'KEPLER / BACKUP', back: true }}>
       <Surface style={styles.card}>
         <Label index={1}>Last backup</Label>
         <Text style={styles.value}>{lastBackupLabel(lastBackup, new Date())}</Text>

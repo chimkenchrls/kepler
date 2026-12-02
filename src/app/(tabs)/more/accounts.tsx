@@ -4,13 +4,13 @@ import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ACCOUNT_KINDS } from '../../components/accountKinds';
-import { Screen } from '../../components/Screen';
-import { Label, Pill, Surface, Tag, Tile } from '../../components/ui';
-import { listAccounts, unarchiveAccount } from '../../db/accounts';
-import { currentBalance } from '../../rules/balance';
-import { formatAmount } from '../../rules/money';
-import { colors, fonts, heroBackground, radii, space, type as text } from '../../theme';
+import { ACCOUNT_KINDS } from '../../../components/accountKinds';
+import { Screen } from '../../../components/Screen';
+import { Label, Pill, Surface, Tag, Tile } from '../../../components/ui';
+import { listAccounts, unarchiveAccount } from '../../../db/accounts';
+import { currentBalance } from '../../../rules/balance';
+import { formatAmount } from '../../../rules/money';
+import { colors, fonts, heroBackground, radii, space, type as text } from '../../../theme';
 
 type Row = Awaited<ReturnType<typeof listAccounts>>[number];
 
@@ -28,7 +28,7 @@ export default function AccountsScreen() {
   const total = accounts.reduce((sum, a) => sum + currentBalance(a), 0);
 
   return (
-    <Screen header={{ crumb: 'KEPLER / MORE', title: 'Accounts', back: true }}>
+    <Screen header={{ crumb: 'KEPLER / ACCOUNTS', back: true }}>
         <Surface style={styles.hero}>
           <Label index={1}>Net worth</Label>
           <Text style={[text.heroAmount, styles.heroAmount, total < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>

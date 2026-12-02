@@ -73,7 +73,7 @@ export default function HomeScreen() {
   return (
     <Screen header={{ crumb: 'KEPLER', right: <Text style={styles.date}>{dateStamp(home.date)}</Text> }}>
       {home.nudge && (
-        <Tile onPress={() => router.push('/backup')} style={styles.stack} accessibilityHint="Opens Backup">
+        <Tile onPress={() => router.navigate('/more/backup', { withAnchor: true })} style={styles.stack} accessibilityHint="Opens Backup">
           <Label>Backup</Label>
           <Text style={type.body}>You have changes that aren’t in a Backup yet. Tap to back up now.</Text>
         </Tile>
@@ -130,8 +130,8 @@ export default function HomeScreen() {
 function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind: CycleKind; spending: MonthSpending }) {
   const WORD = kind.toUpperCase();
   const open =
-    daily.state === 'setup' ? { go: () => router.push('/daily'), hint: "Opens Today's number" }
-    : daily.state === 'noPool' ? { go: () => router.push('/accounts'), hint: 'Opens Accounts' }
+    daily.state === 'setup' ? { go: () => router.navigate('/more/daily', { withAnchor: true }), hint: "Opens Today's number" }
+    : daily.state === 'noPool' ? { go: () => router.navigate('/more/accounts', { withAnchor: true }), hint: 'Opens Accounts' }
     : { go: () => router.navigate('/budget'), hint: 'Opens Budget' };
   return (
     <Tile onPress={open.go} style={styles.hero} accessibilityHint={open.hint}>
@@ -210,7 +210,7 @@ function AccountsTile({ accounts }: { accounts: (Account & AccountTotals)[] }) {
   const total = accounts.reduce((sum, a) => sum + currentBalance(a), 0);
   const more = accounts.length - ACCOUNTS_SHOWN;
   return (
-    <Tile grow onPress={() => router.push('/accounts')} style={styles.half} accessibilityHint="Opens Accounts">
+    <Tile grow onPress={() => router.navigate('/more/accounts', { withAnchor: true })} style={styles.half} accessibilityHint="Opens Accounts">
       <View style={styles.between}>
         <Label index={3}>Accounts</Label>
         <ArrowUpRight size={14} color={colors.muted} />
