@@ -10,7 +10,7 @@ const LINKS: { title: string; hint: string; href: Href }[] = [
   { title: 'Accounts', hint: 'Cash, GCash, Maya and banks', href: '/accounts' },
   { title: 'Categories', hint: 'What your money goes to and comes from', href: '/categories' },
   { title: "Today's number", hint: 'Allowance or salary, and when it last came', href: '/daily' },
-  { title: 'Evening reminder', hint: 'A nudge at 9 PM to log your cash', href: '/reminder' },
+  { title: 'Reminders', hint: '9 PM nudge and a tap-to-log notification', href: '/reminder' },
   { title: 'Backup & restore', hint: 'Save a copy of your data, or bring one back', href: '/backup' },
 ];
 

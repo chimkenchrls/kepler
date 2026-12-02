@@ -29,7 +29,7 @@ describe('turnReminderOn', () => {
     expect(N.cancelScheduledNotificationAsync.mock.invocationCallOrder[0]).toBeLessThan(N.scheduleNotificationAsync.mock.invocationCallOrder[0]);
     expect(N.scheduleNotificationAsync).toHaveBeenCalledWith({
       identifier: REMINDER_ID,
-      content: { title: 'Did you log all your cash today?', body: 'Tap to check your Entries.' },
+      content: { title: 'Did you log all your cash today?', body: 'Tap to check your Entries.', data: { url: '/entries' } },
       trigger: { type: 'daily', hour: 21, minute: 0, channelId: 'reminders' },
     });
   });

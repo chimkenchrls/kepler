@@ -4,9 +4,12 @@ import { ChartPie, Ellipsis, House, List, Plus } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 
 import { TabBar, TabBarContext, type Target, useTabBarRoom } from '../../components/TabBar';
+import { useNotifications } from '../../notifications/useNotifications';
 
 export default function TabLayout() {
   const space = useTabBarRoom();
+  // Here, not the root layout: the root renders null until fonts load, and a tap must push onto a navigator with Home under it.
+  useNotifications();
   // The focused tab's Screen hands over its BlurTargetView, so the bar blurs whatever is behind it.
   const [target, setBlurTarget] = useState<Target | null>(null);
   const shared = useMemo(() => ({ space, setBlurTarget }), [space]);

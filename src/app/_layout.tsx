@@ -14,14 +14,18 @@ import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 
 import { migrate } from '../db/migrations';
+import { quietFor } from '../notifications/quickLog';
 import { colors, fonts } from '../theme';
 
 // Module scope, per the docs: later can be too late. The root view goes dark so nothing flashes white between screens.
 SplashScreen.preventAutoHideAsync();
 SystemUI.setBackgroundColorAsync(colors.bg);
 // Show the 9 PM reminder even while Kepler is open. On Android, no sound also means no pop-down alert.
+// The quick log notification gets re-posted on every open, so it stays silent and only goes in the bar.
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+  handleNotification: async (n) => quietFor(n.request.identifier)
+    ? { shouldShowBanner: false, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }
+    : { shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false },
 });
 
 // Every navigator header, tab bar and screen background in the app takes these colours.
