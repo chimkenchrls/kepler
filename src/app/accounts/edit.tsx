@@ -23,7 +23,6 @@ export default function AccountForm() {
   const [inDaily, setInDaily] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [removable, setRemovable] = useState<ReturnType<typeof removal> | null>(null);
-  const [active, setActive] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -34,7 +33,6 @@ export default function AccountForm() {
       setKind(a.kind);
       setBalanceText(formatAmount(a.startingBalance).slice(1)); // drop the ₱; the rest parses back
       setInDaily(a.inDaily);
-      setActive(!a.archived);
       setRemovable(removal({ name: a.name, entries: a.entries, balance: currentBalance(a) }));
     });
   }, [db, id]);
@@ -114,7 +112,6 @@ export default function AccountForm() {
       </Surface>
 
       <Pill label="Save" onPress={save} arrow />
-      {id && active && <Pill label="Count this Account" onPress={() => router.push({ pathname: '/count', params: { accountId: id } })} variant="outline" />}
       {removable && <Pill label={removable.action === 'archive' ? 'Archive' : 'Delete'} onPress={confirmRemove} variant="outline" />}
     </Screen>
   );

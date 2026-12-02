@@ -1,5 +1,7 @@
 # Wallet count
 
+> **Changed 2026-12-02: the Count screen was removed.** The user found it confusing and chose to fix gaps by hand: look at the Account's balance, count, and log the difference with Add → **Untracked**. Only the data part below shipped (migration 4: the two Untracked Categories and their settings). The rule, the Count screen and its entry points were built, then removed. The rest of this doc is kept as the record of what was designed.
+
 Decided with the user on 2026-12-01. Second feature of Phase 3 ("Kepler features"), after the daily number.
 
 ## Why
