@@ -11,7 +11,7 @@ The user wants the top bar to stay the same on every screen, so it feels like on
 - **Fixed top bar**, identical on every main screen: Kepler logo + `KEPLER` on the left; gear and bell on the right. It stays put while the content scrolls.
 - **Screen header** at the top of each screen's content, scrolling with it: an optional back link, the title, and the screen's own controls on the right.
 - **Gear** opens the More list for now (`/more`). What it opens for good gets planned later.
-- **Bell** opens the Alerts screen. A small dot shows on the bell while there's at least one alert.
+- **Bell** opens the alerts in a panel that slides up from the bottom over the current screen (changed 2026-12-03, #62; it was a page). A small dot shows on the bell while there's at least one alert.
 - **Alerts are live:** each one shows while its condition is true and goes away by itself once it's handled. No inbox, no "mark as read", nothing new stored.
 
 | Alert | Text | Opens | Goes away when |
@@ -34,7 +34,6 @@ The user wants the top bar to stay the same on every screen, so it feels like on
 | Entries / Budget | — | month name (`December`) | month switcher, back to `‹ 2026 ›` |
 | More | — | `More` | — |
 | Accounts, Categories, Today's number, Reminders, Backup | `← MORE` | `Accounts`, `Categories`, `Today's number`, `Reminders`, `Backup` | — |
-| Alerts | `← BACK` | `Alerts` | — |
 
 ## Non-goals
 
@@ -46,7 +45,6 @@ The user wants the top bar to stay the same on every screen, so it feels like on
 
 - A gear or bell on the Add form or the Account/Category forms. They keep #59's compact bar (× or ←, `KEPLER / NEW ENTRY`), so a stray tap can't throw away what you typed.
 - A dot that's wrong after you fix something. The dot re-checks each time a screen comes into view.
-- The bottom bar vanishing on Alerts.
 
 ## Approaches
 
@@ -57,10 +55,9 @@ The user wants the top bar to stay the same on every screen, so it feels like on
 ## Design
 
 - **`Screen`'s header** becomes either the main variant `{ title; back?: string; right? }` (fixed bar + screen header) or the form variant (#59's compact `{ crumb; back?: boolean; left? }`). The fixed bar is drawn by `Screen`, the same on every main screen, so no layout changes are needed.
-- **Alerts screen:** `src/app/(tabs)/alerts.tsx`, a route inside the tabs that the tab bar doesn't show as a tab, so the bottom bar stays. It lists each alert as a tappable `Tile`. With none: `Nothing needs you right now.`
+- **Alerts panel** (#62): React Native's `Modal`, opened by the bell, with a dimmed layer behind it. It closes with ✕, a tap on the dimmed area, or Android back, and you stay where you were. Each alert is a tappable `Tile` that closes the panel and opens its screen. With none: `Nothing needs you right now.` No route, so there's no tab-bar special case.
 - **The dot:** the fixed bar loads the alerts whenever its screen comes into view.
 
 ## Left to the builder
 
 - Exact sizes and spacing of the gear, bell and dot, using theme tokens (the dot uses `colors.danger`).
-- How `href: null` (or the SDK 58 equivalent) hides the Alerts route, and making the custom `TabBar` skip it.

@@ -14,6 +14,7 @@ export const colors = {
   highlight: 'rgba(255,255,255,0.06)',
   danger: '#F87171',
   dangerBg: 'rgba(248,113,113,0.12)',
+  scrim: 'rgba(0,0,0,0.6)', // dims the screen behind a panel
 };
 
 export const fonts = {

@@ -24,24 +24,21 @@ export function useTabBarRoom() {
 /**
  * The floating, frosted tab bar: 5 equal fixed slots, and one highlight circle that slides to the active tab.
  * The + route never takes the highlight; its tabPress listener opens the add form.
- * Alerts is a route in the tabs (so the bar stays on it) but gets no slot; while it's open no slot is highlighted.
  */
 export function TabBar({ state, descriptors, emitter, navigateToTab, target }: BottomTabBarProps & { target: Target | null }) {
   const insets = useSafeAreaInsets();
   const [slot, setSlot] = useState(0);
   const x = useSharedValue(0);
-  const tabs = state.routes.filter((r) => r.name !== 'alerts');
-  const active = tabs.findIndex((r) => r.key === state.routes[state.index].key);
 
   useEffect(() => {
     // Critically damped: glides in about 250 ms with no bounce.
-    if (slot && active >= 0) x.set(withSpring(active * slot, { duration: 250, dampingRatio: 1 }));
-  }, [active, slot, x]);
+    if (slot) x.set(withSpring(state.index * slot, { duration: 250, dampingRatio: 1 }));
+  }, [state.index, slot, x]);
   const highlight = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
 
   const onLayout = (e: LayoutChangeEvent) => {
-    const w = e.nativeEvent.layout.width / tabs.length;
-    x.set(Math.max(active, 0) * w); // first layout: jump, don't glide
+    const w = e.nativeEvent.layout.width / state.routes.length;
+    x.set(state.index * w); // first layout: jump, don't glide
     setSlot(w);
   };
 
@@ -55,10 +52,10 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, target }: B
         style={StyleSheet.absoluteFill}
       />
       <View style={styles.row} onLayout={onLayout} accessibilityRole="tablist">
-        {slot > 0 && active >= 0 && <Animated.View style={[styles.highlight, { left: (slot - DOT) / 2 }, highlight]} />}
-        {tabs.map((route, i) => {
+        {slot > 0 && <Animated.View style={[styles.highlight, { left: (slot - DOT) / 2 }, highlight]} />}
+        {state.routes.map((route, i) => {
           const { options } = descriptors[route.key];
-          const focused = active === i;
+          const focused = state.index === i;
           const isAdd = route.name === 'add';
           const onPress = () => {
             const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
