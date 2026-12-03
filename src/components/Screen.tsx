@@ -91,7 +91,7 @@ function GlassHeader({ header, target, onHeight }: { header: Header; target: Ref
   );
 }
 
-/** The bell, with a dot while anything needs you; it opens the alerts in a panel from the bottom. Re-checks each time its screen comes into view, so a fixed alert's dot goes. */
+/** The bell, with a dot while anything needs you; it opens the alerts in a card in the middle of the screen. Re-checks each time its screen comes into view, so a fixed alert's dot goes. */
 function BellButton() {
   const db = useSQLiteContext();
   const [alerts, setAlerts] = useState<Alert[]>([]);

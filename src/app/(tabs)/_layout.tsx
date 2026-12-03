@@ -1,15 +1,22 @@
 import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { ChartPie, Ellipsis, House, List, Plus } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useEffect, useMemo, useState } from 'react';
 
 import { TabBar, TabBarContext, type Target, useTabBarRoom } from '../../components/TabBar';
+import { needsSetup } from '../../db/setup';
 import { useNotifications } from '../../notifications/useNotifications';
 
 export default function TabLayout() {
   const space = useTabBarRoom();
   // Here, not the root layout: the root renders null until fonts load, and a tap must push onto a navigator with Home under it.
   useNotifications();
+  // First open on a fresh install: the setup goes over Home, so finishing it lands there.
+  const db = useSQLiteContext();
+  useEffect(() => {
+    needsSetup(db).then((yes) => yes && router.push('/setup')).catch(() => {}); // a failed check just skips the setup
+  }, [db]);
   // The focused tab's Screen hands over its BlurTargetView, so the bar blurs whatever is behind it.
   const [target, setBlurTarget] = useState<Target | null>(null);
   const shared = useMemo(() => ({ space, setBlurTarget }), [space]);

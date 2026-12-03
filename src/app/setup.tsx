@@ -1,0 +1,134 @@
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { router } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { Screen } from '../components/Screen';
+import { Input, Label, Pill, Tile } from '../components/ui';
+import { addAccount, listAccounts, updateAccount } from '../db/accounts';
+import { listCategories } from '../db/categories';
+import type { CycleKind } from '../db/daily';
+import { setSetting } from '../db/settings';
+import { parseAmount } from '../rules/money';
+import { toLocalDate, today } from '../rules/dates';
+import { colors, space, type } from '../theme';
+
+/** First open on a fresh install: three skippable questions that set up today's number, then Home. */
+export default function Setup() {
+  const db = useSQLiteContext();
+  const [step, setStep] = useState(0);
+  const [kind, setKind] = useState<CycleKind>('allowance');
+  const [picking, setPicking] = useState(false);
+  const [cash, setCash] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  // Runs one step's saving; on success moves on, on failure stays and says why.
+  async function save(work: () => Promise<void>, next = () => setStep((s) => s + 1)) {
+    try {
+      await work();
+      setError(null);
+      next();
+    } catch (e) {
+      setError(`Couldn't save: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+
+  const done = () => setSetting(db, 'setup_done', 'yes');
+  const finish = () => save(done, () => router.back()); // Home is underneath
+
+  // The same choice as More → Today's number: the kind, plus the Income Category of that name.
+  const choose = (k: CycleKind, name: string) =>
+    save(async () => {
+      const named = (await listCategories(db, 'income')).find((c) => c.name === name && !c.archived);
+      await setSetting(db, 'cycle_kind', k);
+      if (named) await setSetting(db, 'cycle_category', named.id);
+      setKind(k);
+    });
+
+  const restore = () =>
+    save(done, () => {
+      router.back();
+      router.navigate('/more/backup', { withAnchor: true });
+    });
+
+  function saveCash() {
+    const amount = parseAmount(cash, { allowZero: true });
+    if (!amount.ok) return setError(amount.error);
+    save(async () => {
+      const account = (await listAccounts(db)).find((a) => a.kind === 'cash' && a.archived === 0);
+      if (account) await updateAccount(db, { ...account, startingBalance: amount.centavos });
+      else await addAccount(db, { name: 'Cash', kind: 'cash', startingBalance: amount.centavos, inDaily: 1 });
+      await done();
+    }, () => router.back());
+  }
+
+  const skip = step < 2 ? () => setStep(step + 1) : finish;
+
+  return (
+    <Screen header={{ crumb: 'KEPLER / SETUP' }}>
+      <Label index={step + 1}>{`Step ${step + 1} of 3`}</Label>
+
+      {step === 0 && (
+        <>
+          <Text style={type.title}>Student or working?</Text>
+          <Tile onPress={() => choose('allowance', 'Allowance')} accessibilityLabel="Student, I get an allowance">
+            <Text style={type.body}>Student</Text>
+            <Text style={type.bodySmall}>I get an allowance</Text>
+          </Tile>
+          <Tile onPress={() => choose('salary', 'Salary')} accessibilityLabel="Working, I get a salary">
+            <Text style={type.body}>Working</Text>
+            <Text style={type.bodySmall}>I get a salary</Text>
+          </Tile>
+          <Text style={type.bodySmall}>You can change this later in More → Today&apos;s number.</Text>
+        </>
+      )}
+
+      {step === 1 && (
+        <>
+          <Text style={type.title}>{`When did your last ${kind} come?`}</Text>
+          <Pill label="Pick a date" onPress={() => setPicking(true)} arrow />
+          {picking && (
+            <DateTimePicker
+              value={toLocalDate(today())}
+              mode="date"
+              maximumDate={new Date()}
+              onChange={(event, picked) => {
+                setPicking(false);
+                if (event.type === 'set' && picked) save(() => setSetting(db, 'allowance_since', today(picked)));
+              }}
+            />
+          )}
+          <Text style={type.bodySmall}>Today&apos;s number divides your money by the days until the next one.</Text>
+        </>
+      )}
+
+      {step === 2 && (
+        <>
+          <Text style={type.title}>How much cash do you have right now?</Text>
+          <Input value={cash} onChangeText={setCash} placeholder="₱0" keyboardType="decimal-pad" autoFocus accessibilityLabel="Cash in pesos" />
+          <Pill label="Done" onPress={saveCash} arrow />
+          <Text style={type.bodySmall}>Add GCash, Maya or bank Accounts later in More → Accounts.</Text>
+        </>
+      )}
+
+      {error && <Text style={[type.body, styles.error]}>{error}</Text>}
+
+      <View style={styles.links}>
+        <Pressable onPress={skip} hitSlop={12} accessibilityRole="button">
+          <Text style={type.label}>Skip</Text>
+        </Pressable>
+        {step === 0 && (
+          <Pressable onPress={restore} hitSlop={12} accessibilityRole="button">
+            <Text style={type.label}>Already use Kepler? Restore a Backup</Text>
+          </Pressable>
+        )}
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  links: { gap: space.gap, alignItems: 'flex-start', marginTop: space.gap },
+  error: { color: colors.danger },
+});
