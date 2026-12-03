@@ -94,7 +94,6 @@ function GlassHeader({ header, target, onHeight }: { header: Header; target: Ref
 /** The bell, with a dot while anything needs you; it opens the alerts in a panel from the bottom. Re-checks each time its screen comes into view, so a fixed alert's dot goes. */
 function BellButton() {
   const db = useSQLiteContext();
-  const insets = useSafeAreaInsets();
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [open, setOpen] = useState(false);
   useFocusEffect(useCallback(() => void loadAlerts(db).then(setAlerts), [db]));
@@ -113,24 +112,28 @@ function BellButton() {
         <Bell size={20} color={colors.text} />
         {count > 0 && <View style={styles.dot} />}
       </Pressable>
-      <Modal visible={open} transparent animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.scrim} onPress={() => setOpen(false)} accessibilityLabel="Close alerts" />
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + space.gutter }]} accessibilityViewIsModal>
-          <View style={styles.sheetHeader}>
-            <Label>ALERTS</Label>
-            <Pressable onPress={() => setOpen(false)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
-              <X size={20} color={colors.text} />
-            </Pressable>
+      <Modal visible={open} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setOpen(false)}>
+        <View style={styles.centre}>
+          <Pressable style={styles.scrim} onPress={() => setOpen(false)} accessibilityLabel="Close alerts" />
+          <View style={styles.card} accessibilityViewIsModal>
+            <View style={styles.cardHeader}>
+              <Label>ALERTS</Label>
+              <Pressable onPress={() => setOpen(false)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
+                <X size={20} color={colors.text} />
+              </Pressable>
+            </View>
+            <ScrollView contentContainerStyle={styles.cardList}>
+              {count === 0 && <Text style={type.body}>Nothing needs you right now.</Text>}
+              {alerts.map((a) => (
+                <Tile key={a.key} onPress={() => go(a.href)} accessibilityLabel={a.text}>
+                  <View style={styles.alertRow}>
+                    <Text style={[type.body, styles.alertText]}>{a.text}</Text>
+                    <ChevronRight size={20} color={colors.muted} />
+                  </View>
+                </Tile>
+              ))}
+            </ScrollView>
           </View>
-          {count === 0 && <Text style={type.body}>Nothing needs you right now.</Text>}
-          {alerts.map((a) => (
-            <Tile key={a.key} onPress={() => go(a.href)} accessibilityLabel={a.text}>
-              <View style={styles.alertRow}>
-                <Text style={[type.body, styles.alertText]}>{a.text}</Text>
-                <ChevronRight size={20} color={colors.muted} />
-              </View>
-            </Tile>
-          ))}
         </View>
       </Modal>
     </>
@@ -165,8 +168,11 @@ const styles = StyleSheet.create({
   // On the bell's top-right shoulder: the 20 px bell sits centred in the 44 px box.
   dot: { position: 'absolute', top: 11, right: 11, width: 8, height: 8, borderRadius: radii.pill, backgroundColor: colors.danger, borderWidth: 1.5, borderColor: colors.bg },
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrim },
-  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, gap: space.gap, padding: space.gutter, backgroundColor: colors.surface, borderTopLeftRadius: radii.card, borderTopRightRadius: radii.card, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 32 },
+  centre: { flex: 1, justifyContent: 'center', padding: space.gutter },
+  // A fixed-size card: the same size however many alerts there are; a long list scrolls inside it.
+  card: { height: '60%', gap: space.gap, padding: space.gutter, backgroundColor: colors.surface, borderRadius: radii.hero, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  cardList: { gap: space.gap },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 32 },
   alertRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   alertText: { flex: 1 },
   screenHeader: { gap: 12, paddingBottom: 6 },

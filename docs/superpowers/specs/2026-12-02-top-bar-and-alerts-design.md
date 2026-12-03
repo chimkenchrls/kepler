@@ -11,7 +11,7 @@ The user wants the top bar to stay the same on every screen, so it feels like on
 - **Fixed top bar**, identical on every main screen: Kepler logo + `KEPLER` on the left; gear and bell on the right. It stays put while the content scrolls.
 - **Screen header** at the top of each screen's content, scrolling with it: an optional back link, the title, and the screen's own controls on the right.
 - **Gear** opens the More list for now (`/more`). What it opens for good gets planned later.
-- **Bell** opens the alerts in a panel that slides up from the bottom over the current screen (changed 2026-12-03, #62; it was a page). A small dot shows on the bell while there's at least one alert.
+- **Bell** opens the alerts in a fixed-size card in the middle of the screen, over a dimmed background (changed 2026-12-03, #62; it was a page, then briefly a bottom panel). A small dot shows on the bell while there's at least one alert.
 - **Alerts are live:** each one shows while its condition is true and goes away by itself once it's handled. No inbox, no "mark as read", nothing new stored.
 
 | Alert | Text | Opens | Goes away when |
@@ -55,7 +55,7 @@ The user wants the top bar to stay the same on every screen, so it feels like on
 ## Design
 
 - **`Screen`'s header** becomes either the main variant `{ title; back?: string; right? }` (fixed bar + screen header) or the form variant (#59's compact `{ crumb; back?: boolean; left? }`). The fixed bar is drawn by `Screen`, the same on every main screen, so no layout changes are needed.
-- **Alerts panel** (#62): React Native's `Modal`, opened by the bell, with a dimmed layer behind it. It closes with ✕, a tap on the dimmed area, or Android back, and you stay where you were. Each alert is a tappable `Tile` that closes the panel and opens its screen. With none: `Nothing needs you right now.` No route, so there's no tab-bar special case.
+- **Alerts card** (#62): React Native's `Modal` (fades in), opened by the bell. It's a centred card, 60% of the screen tall whatever the number of alerts, with the list scrolling inside it and a dimmed layer behind it. It closes with ✕, a tap on the dimmed area, or Android back, and you stay where you were. Each alert is a tappable `Tile` that closes the panel and opens its screen. With none: `Nothing needs you right now.` No route, so there's no tab-bar special case.
 - **The dot:** the fixed bar loads the alerts whenever its screen comes into view.
 
 ## Left to the builder
