@@ -1,5 +1,5 @@
 import { authenticateAsync } from 'expo-local-authentication';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { Chip, Chips } from '../../../components/Chip';
@@ -24,6 +24,17 @@ export default function Preferences() {
   const [name, setName] = useState(prefs.name ?? '');
   const [canLock, setCanLock] = useState<boolean | null>(null);
 
+  // Back doesn't blur the field, so save what's typed when the screen goes away too.
+  const typed = useRef(name);
+  const latest = useRef(prefs);
+  useEffect(() => {
+    latest.current = prefs;
+  });
+  function saveName() {
+    if (typed.current !== (latest.current.name ?? '')) latest.current.setName(typed.current);
+  }
+  useEffect(() => saveName, []);
+
   useEffect(() => {
     hasScreenLock().then(setCanLock);
   }, []);
@@ -41,9 +52,12 @@ export default function Preferences() {
         <Label index={1}>Name</Label>
         <Input
           value={name}
-          onChangeText={setName}
-          onBlur={() => prefs.setName(name)}
-          onSubmitEditing={() => prefs.setName(name)}
+          onChangeText={(text) => {
+            typed.current = text;
+            setName(text);
+          }}
+          onBlur={saveName}
+          onSubmitEditing={saveName}
           placeholder="What should we call you?"
           maxLength={30}
           accessibilityLabel="Your name"

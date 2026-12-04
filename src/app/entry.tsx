@@ -394,6 +394,6 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   noteRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, paddingHorizontal: 16, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.colors.line },
   noteInput: { flex: 1, fontFamily: fonts.regular, fontSize: 15, color: t.colors.text, paddingVertical: 12 },
   // box-none: the fade lets taps through to what scrolls behind it; only the pill catches them.
-  saveBar: { pointerEvents: 'box-none', position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 48, paddingHorizontal: space.gutter, backgroundImage: `linear-gradient(180deg, rgba(9,9,11,0) 0%, rgba(9,9,11,0.92) 55%, ${t.colors.bg} 100%)` },
+  saveBar: { pointerEvents: 'box-none', position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 48, paddingHorizontal: space.gutter, backgroundImage: `linear-gradient(180deg, ${t.colors.bg}00 0%, ${t.colors.bg}EB 55%, ${t.colors.bg} 100%)` },
   saveShadow: { borderRadius: radii.pill, boxShadow: t.shadow },
 });

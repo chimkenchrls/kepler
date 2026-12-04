@@ -250,7 +250,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   halfText: { fontFamily: fonts.semibold, fontSize: 18, letterSpacing: -0.5, color: t.colors.text, flexShrink: 1 },
   overList: { gap: 8 },
   overName: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dot: { width: 8, height: 8, borderRadius: radii.pill, backgroundColor: t.colors.danger, boxShadow: '0 0 12px rgba(248,113,113,0.6)' },
+  dot: { width: 8, height: 8, borderRadius: radii.pill, backgroundColor: t.colors.danger, boxShadow: `0 0 12px ${t.colors.danger}99` },
   total: { fontFamily: fonts.semibold, fontSize: 24, letterSpacing: -1, color: t.colors.text },
   accountList: { gap: 3 },
   accountName: { flexShrink: 1 },
