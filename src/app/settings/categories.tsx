@@ -4,14 +4,14 @@ import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { CategoryIcon } from '../../../components/CategoryIcon';
-import { Screen } from '../../../components/Screen';
-import { Label, Pill, Surface } from '../../../components/ui';
-import { categoryLimits } from '../../../db/budget';
-import { type Category, type CategoryType, listCategories, swapCategories, unarchiveCategory } from '../../../db/categories';
-import { monthOf, today } from '../../../rules/dates';
-import { fonts, radii, type Theme } from '../../../theme';
-import { useAmounts, useStyles, useTheme } from '../../../prefs';
+import { CategoryIcon } from '../../components/CategoryIcon';
+import { Screen } from '../../components/Screen';
+import { Label, Pill, Surface } from '../../components/ui';
+import { categoryLimits } from '../../db/budget';
+import { type Category, type CategoryType, listCategories, swapCategories, unarchiveCategory } from '../../db/categories';
+import { monthOf, today } from '../../rules/dates';
+import { fonts, radii, type Theme } from '../../theme';
+import { useAmounts, useStyles, useTheme } from '../../prefs';
 
 const LISTS: [CategoryType, string][] = [['expense', 'Expense'], ['income', 'Income']];
 
@@ -39,7 +39,7 @@ export default function CategoriesScreen() {
   }
 
   return (
-    <Screen header={{ title: 'Categories', back: 'MORE' }}>
+    <Screen header={{ title: 'Categories', back: 'SETTINGS' }}>
       {LISTS.map(([type, title], n) => {
         const active = lists[type].filter((c) => !c.archived);
         const archived = lists[type].filter((c) => c.archived);

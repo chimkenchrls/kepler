@@ -42,7 +42,7 @@ export default function Setup() {
   const done = () => setSetting(db, 'setup_done', 'yes');
   const finish = () => save(done, () => router.back()); // Home is underneath
 
-  // The same choice as More → Today's number: the kind, plus the Income Category of that name.
+  // The same choice as Settings → Today's number: the kind, plus the Income Category of that name.
   const choose = (k: CycleKind, name: string) =>
     save(async () => {
       const named = (await listCategories(db, 'income')).find((c) => c.name === name && !c.archived);
@@ -54,7 +54,7 @@ export default function Setup() {
   const restore = () =>
     save(done, () => {
       router.back();
-      router.navigate('/more/backup', { withAnchor: true });
+      router.navigate('/settings/backup', { withAnchor: true });
     });
 
   function saveCash() {
@@ -93,7 +93,7 @@ export default function Setup() {
             <Text style={t.type.body}>Working</Text>
             <Text style={t.type.bodySmall}>I get a salary</Text>
           </Tile>
-          <Text style={t.type.bodySmall}>You can change this later in More → Today&apos;s number.</Text>
+          <Text style={t.type.bodySmall}>You can change this later in Settings → Today&apos;s number.</Text>
         </>
       )}
 
@@ -121,7 +121,7 @@ export default function Setup() {
           <Text style={t.type.title}>How much cash do you have right now?</Text>
           <Input value={cash} onChangeText={setCash} placeholder="₱0" keyboardType="decimal-pad" autoFocus accessibilityLabel="Cash in pesos" />
           <Pill label="Done" onPress={saveCash} arrow />
-          <Text style={t.type.bodySmall}>Add GCash, Maya or bank Accounts later in More → Accounts.</Text>
+          <Text style={t.type.bodySmall}>Add GCash, Maya or bank Accounts later in the Accounts tab.</Text>
         </>
       )}
 

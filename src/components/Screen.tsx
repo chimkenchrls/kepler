@@ -76,7 +76,7 @@ function GlassHeader({ header, target, onHeight }: { header: Header; target: Ref
         <View style={styles.compactRow}>
           <Logo height={18} />
           <Text style={styles.brand} numberOfLines={1}>KEPLER</Text>
-          <Pressable onPress={() => router.navigate('/more')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Settings" style={styles.icon}>
+          <Pressable onPress={() => router.navigate('/settings')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Settings" style={styles.icon}>
             <Settings size={20} color={t.colors.text} />
           </Pressable>
           <BellButton />
@@ -108,8 +108,8 @@ function BellButton() {
 
   function go(href: Alert['href']) {
     setOpen(false);
-    // More's screens need the More list under them, so Back lands there.
-    if (typeof href === 'string' && href.startsWith('/more/')) router.navigate(href, { withAnchor: true });
+    // Settings screens need the Settings list under them, so Back lands there.
+    if (typeof href === 'string' && href.startsWith('/settings/')) router.navigate(href, { withAnchor: true });
     else router.navigate(href);
   }
 

@@ -126,8 +126,8 @@ function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind
   const { amount, label } = useAmounts();
   const WORD = kind.toUpperCase();
   const open =
-    daily.state === 'setup' ? { go: () => router.navigate('/more/daily', { withAnchor: true }), hint: "Opens Today's number" }
-    : daily.state === 'noPool' ? { go: () => router.navigate('/more/accounts', { withAnchor: true }), hint: 'Opens Accounts' }
+    daily.state === 'setup' ? { go: () => router.navigate('/settings/daily', { withAnchor: true }), hint: "Opens Today's number" }
+    : daily.state === 'noPool' ? { go: () => router.navigate('/accounts'), hint: 'Opens Accounts' }
     : { go: () => router.navigate('/budget'), hint: 'Opens Budget' };
   return (
     <Tile onPress={open.go} style={styles.hero} accessibilityHint={open.hint}>
@@ -211,7 +211,7 @@ function AccountsTile({ accounts }: { accounts: (Account & AccountTotals)[] }) {
   const total = accounts.reduce((sum, a) => sum + currentBalance(a), 0);
   const more = accounts.length - ACCOUNTS_SHOWN;
   return (
-    <Tile grow onPress={() => router.navigate('/more/accounts', { withAnchor: true })} style={styles.half} accessibilityHint="Opens Accounts">
+    <Tile grow onPress={() => router.navigate('/accounts')} style={styles.half} accessibilityHint="Opens Accounts">
       <View style={styles.between}>
         <Label index={3}>Accounts</Label>
         <ArrowUpRight size={14} color={t.colors.muted} />

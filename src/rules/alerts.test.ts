@@ -13,11 +13,11 @@ describe('listAlerts', () => {
   });
 
   test('setup opens Today’s number, naming the cycle kind', () => {
-    expect(input({ daily: { state: 'setup' }, kind: 'salary' })).toMatchObject([{ text: 'Set when your last salary came.', href: '/more/daily' }]);
+    expect(input({ daily: { state: 'setup' }, kind: 'salary' })).toMatchObject([{ text: 'Set when your last salary came.', href: '/settings/daily' }]);
   });
 
   test('no counted Accounts opens Accounts', () => {
-    expect(input({ daily: { state: 'noPool' } })).toMatchObject([{ text: "Pick which Accounts count for today's number.", href: '/more/accounts' }]);
+    expect(input({ daily: { state: 'noPool' } })).toMatchObject([{ text: "Pick which Accounts count for today's number.", href: '/accounts' }]);
   });
 
   test.each<Daily>([
@@ -37,7 +37,7 @@ describe('listAlerts', () => {
 
   test('a Backup nudge opens Backup', () => {
     expect(input({ backup: { nudge: true, label: '9 days ago' } })).toMatchObject([
-      { text: 'Back up your changes. Last Backup: 9 days ago.', href: '/more/backup' },
+      { text: 'Back up your changes. Last Backup: 9 days ago.', href: '/settings/backup' },
     ]);
     expect(input({ backup: { nudge: false, label: '9 days ago' } })).toEqual([]);
   });
@@ -48,7 +48,7 @@ describe('listAlerts', () => {
       over: [{ name: 'Food', over: 32000 }, { name: 'Everything else', over: 5000 }],
       backup: { nudge: true, label: '9 days ago' },
     });
-    expect(alerts.map((a) => a.href)).toEqual(['/entry', '/budget', '/budget', '/more/backup']);
+    expect(alerts.map((a) => a.href)).toEqual(['/entry', '/budget', '/budget', '/settings/backup']);
     expect(new Set(alerts.map((a) => a.key)).size).toBe(alerts.length);
   });
 });

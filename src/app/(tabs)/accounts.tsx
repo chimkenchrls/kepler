@@ -4,13 +4,13 @@ import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ACCOUNT_KINDS } from '../../../components/accountKinds';
-import { Screen } from '../../../components/Screen';
-import { Label, Pill, Surface, Tag, Tile } from '../../../components/ui';
-import { listAccounts, unarchiveAccount } from '../../../db/accounts';
-import { currentBalance } from '../../../rules/balance';
-import { fonts, radii, space, type Theme } from '../../../theme';
-import { useAmounts, useStyles, useTheme } from '../../../prefs';
+import { ACCOUNT_KINDS } from '../../components/accountKinds';
+import { Screen } from '../../components/Screen';
+import { Label, Pill, Surface, Tag, Tile } from '../../components/ui';
+import { listAccounts, unarchiveAccount } from '../../db/accounts';
+import { currentBalance } from '../../rules/balance';
+import { fonts, radii, space, type Theme } from '../../theme';
+import { useAmounts, useStyles, useTheme } from '../../prefs';
 
 type Row = Awaited<ReturnType<typeof listAccounts>>[number];
 
@@ -31,7 +31,7 @@ export default function AccountsScreen() {
   const total = accounts.reduce((sum, a) => sum + currentBalance(a), 0);
 
   return (
-    <Screen header={{ title: 'Accounts', back: 'MORE' }}>
+    <Screen header={{ title: 'Accounts' }}>
         <Surface style={styles.hero}>
           <Label index={1}>Net worth</Label>
           <Text style={[t.type.heroAmount, styles.heroAmount, total < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={label(total)}>

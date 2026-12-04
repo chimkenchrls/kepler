@@ -2,13 +2,13 @@ import { authenticateAsync } from 'expo-local-authentication';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
-import { Chip, Chips } from '../../../components/Chip';
-import { hasScreenLock } from '../../../components/LockGate';
-import { Screen } from '../../../components/Screen';
-import { Input, Label, Surface } from '../../../components/ui';
-import { usePrefs, useStyles, useTheme } from '../../../prefs';
-import { type ThemeSetting } from '../../../rules/prefs';
-import { type Theme } from '../../../theme';
+import { Chip, Chips } from '../../components/Chip';
+import { hasScreenLock } from '../../components/LockGate';
+import { Screen } from '../../components/Screen';
+import { Input, Label, Surface } from '../../components/ui';
+import { usePrefs, useStyles, useTheme } from '../../prefs';
+import { type ThemeSetting } from '../../rules/prefs';
+import { type Theme } from '../../theme';
 
 const LOOKS: { label: string; value: ThemeSetting }[] = [
   { label: 'Dark', value: 'dark' },
@@ -16,7 +16,7 @@ const LOOKS: { label: string; value: ThemeSetting }[] = [
   { label: 'Match phone', value: 'system' },
 ];
 
-/** More → Preferences: your name (shown on Home), the look, app lock and hide balances. */
+/** Settings → Preferences: your name (shown on Home), the look, app lock and hide balances. */
 export default function Preferences() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
@@ -47,7 +47,7 @@ export default function Preferences() {
   }
 
   return (
-    <Screen header={{ title: 'Preferences', back: 'MORE' }}>
+    <Screen header={{ title: 'Preferences', back: 'SETTINGS' }}>
       <Surface style={styles.section}>
         <Label index={1}>Name</Label>
         <Input

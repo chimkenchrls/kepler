@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
-import { ChartPie, Ellipsis, House, List, Plus } from 'lucide-react-native';
+import { ChartPie, House, List, Plus, Wallet } from 'lucide-react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -39,14 +39,7 @@ export default function TabLayout() {
           }}
         />
         <Tabs.Screen name="budget" options={{ title: 'Budget', headerShown: false, tabBarIcon: ({ color, size }) => <ChartPie color={color} size={size} /> }} />
-        <Tabs.Screen
-          name="more"
-          options={{
-            title: 'More',
-            headerShown: false, // Screen draws its own glass header
-            tabBarIcon: ({ color, size }) => <Ellipsis color={color} size={size} />,
-          }}
-        />
+        <Tabs.Screen name="accounts" options={{ title: 'Accounts', headerShown: false, tabBarIcon: ({ color, size }) => <Wallet color={color} size={size} /> }} />
       </Tabs>
     </TabBarContext.Provider>
   );

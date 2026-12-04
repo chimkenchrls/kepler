@@ -6,13 +6,13 @@ import { type SQLiteDatabase, useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
-import { Screen } from '../../../components/Screen';
-import { Label, Pill, Surface } from '../../../components/ui';
-import { getBackupStatus, openBackup, restoreBackup, summarize, writeBackup } from '../../../db/backup';
-import { SCHEMA_VERSION } from '../../../db/migrations';
-import { usePrefs , useStyles, useTheme } from '../../../prefs';
-import { checkRestore, lastBackupLabel } from '../../../rules/backup';
-import { type Theme } from '../../../theme';
+import { Screen } from '../../components/Screen';
+import { Label, Pill, Surface } from '../../components/ui';
+import { getBackupStatus, openBackup, restoreBackup, summarize, writeBackup } from '../../db/backup';
+import { SCHEMA_VERSION } from '../../db/migrations';
+import { usePrefs , useStyles, useTheme } from '../../prefs';
+import { checkRestore, lastBackupLabel } from '../../rules/backup';
+import { type Theme } from '../../theme';
 
 export default function BackupScreen() {
   const t = useTheme();
@@ -85,7 +85,7 @@ export default function BackupScreen() {
     });
 
   return (
-    <Screen header={{ title: 'Backup', back: 'MORE' }}>
+    <Screen header={{ title: 'Backup', back: 'SETTINGS' }}>
       <Surface style={styles.card}>
         <Label index={1}>Last backup</Label>
         <Text style={styles.value}>{lastBackupLabel(lastBackup, new Date())}</Text>

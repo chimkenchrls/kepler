@@ -3,19 +3,19 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Chip, Chips } from '../../../components/Chip';
-import { Screen } from '../../../components/Screen';
-import { Label, Surface } from '../../../components/ui';
-import { type Category, listCategories } from '../../../db/categories';
-import { type CycleKind, lastCycleIncome } from '../../../db/daily';
-import { getSetting, type SettingKey, setSetting } from '../../../db/settings';
-import { shortDate, toLocalDate, today } from '../../../rules/dates';
-import { fonts, radii, space, type Theme } from '../../../theme';
-import { useStyles, useTheme } from '../../../prefs';
+import { Chip, Chips } from '../../components/Chip';
+import { Screen } from '../../components/Screen';
+import { Label, Surface } from '../../components/ui';
+import { type Category, listCategories } from '../../db/categories';
+import { type CycleKind, lastCycleIncome } from '../../db/daily';
+import { getSetting, type SettingKey, setSetting } from '../../db/settings';
+import { shortDate, toLocalDate, today } from '../../rules/dates';
+import { fonts, radii, space, type Theme } from '../../theme';
+import { useStyles, useTheme } from '../../prefs';
 
 const KINDS: [CycleKind, string][] = [['allowance', 'Allowance'], ['salary', 'Salary']];
 
-/** More → Today's number: what kind of money starts a cycle, which Income Category it is, and when it last came. */
+/** Settings → Today's number: what kind of money starts a cycle, which Income Category it is, and when it last came. */
 export default function DailySettings() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
@@ -68,7 +68,7 @@ export default function DailySettings() {
   const cycleName = categories.find((c) => c.id === cycle)?.name;
 
   return (
-    <Screen header={{ title: "Today's number", back: 'MORE' }}>
+    <Screen header={{ title: "Today's number", back: 'SETTINGS' }}>
       <Surface style={styles.section}>
         <Label index={1}>Money comes in as</Label>
         <Chips>

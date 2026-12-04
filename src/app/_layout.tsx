@@ -66,6 +66,7 @@ function ThemedStack() {
           <Stack screenOptions={{ headerTitleStyle: { fontFamily: fonts.semibold }, contentStyle: { backgroundColor: colors.bg } }}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="entry" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
+            <Stack.Screen name="settings" options={{ headerShown: false }} />
             <Stack.Screen name="setup" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
             <Stack.Screen name="accounts/edit" options={{ headerShown: false }} />
             <Stack.Screen name="categories/edit" options={{ headerShown: false }} />

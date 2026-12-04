@@ -2,19 +2,19 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
-import { Chip, Chips } from '../../../components/Chip';
-import { Screen } from '../../../components/Screen';
-import { Label, Surface } from '../../../components/ui';
-import { isQuickLogOn, turnQuickLogOff, turnQuickLogOn } from '../../../notifications/quickLog';
-import { isReminderOn, turnReminderOff, turnReminderOn } from '../../../notifications/reminder';
-import { type Theme } from '../../../theme';
-import { useStyles, useTheme } from '../../../prefs';
+import { Chip, Chips } from '../../components/Chip';
+import { Screen } from '../../components/Screen';
+import { Label, Surface } from '../../components/ui';
+import { isQuickLogOn, turnQuickLogOff, turnQuickLogOn } from '../../notifications/quickLog';
+import { isReminderOn, turnReminderOff, turnReminderOn } from '../../notifications/reminder';
+import { type Theme } from '../../theme';
+import { useStyles, useTheme } from '../../prefs';
 
 const BLOCKED = 'Notifications are off for Kepler. Turn them on in Android Settings → Apps → Kepler → Notifications.';
 // Expo Go 58 on Android can't create notification channels (expo/expo#53907); a development build can.
 const FAILED = "Couldn't change this. Notifications don't work in Expo Go right now because of an Expo bug. They will in Kepler's own app build.";
 
-/** More → Reminders: the 9 PM nudge (On schedules it on the phone, Off cancels it) and the pinned quick log notification. */
+/** Settings → Reminders: the 9 PM nudge (On schedules it on the phone, Off cancels it) and the pinned quick log notification. */
 export default function ReminderSettings() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
@@ -72,7 +72,7 @@ export default function ReminderSettings() {
   }
 
   return (
-    <Screen header={{ title: 'Reminders', back: 'MORE' }}>
+    <Screen header={{ title: 'Reminders', back: 'SETTINGS' }}>
       <Surface style={styles.section}>
         <Label>9 PM every night</Label>
         <Text style={t.type.body}>“Did you log all your cash today?” Tap it to open Kepler.</Text>
