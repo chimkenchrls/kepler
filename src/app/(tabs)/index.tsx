@@ -18,7 +18,8 @@ import { everythingElse, type MonthSpending, overLines } from '../../rules/budge
 import type { Daily } from '../../rules/daily';
 import { dateStamp, monthOf, monthRange, today } from '../../rules/dates';
 import { formatAmount } from '../../rules/money';
-import { colors, fonts, heroBackground, radii, space, type } from '../../theme';
+import { fonts, radii, space, type Theme } from '../../theme';
+import { useStyles, useTheme } from '../../prefs';
 
 type Home = {
   date: string;
@@ -40,6 +41,8 @@ const HERO_TEXT = {
 
 /** The bento: the key number first, then what's over, the Accounts, the fastest way to log, and this month. */
 export default function HomeScreen() {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const db = useSQLiteContext();
   const [home, setHome] = useState<Home | null>(null);
 
@@ -102,11 +105,11 @@ export default function HomeScreen() {
           <Label index={5}>This month</Label>
           <Pressable onPress={() => router.navigate('/entries')} accessibilityRole="button" accessibilityLabel="See all Entries" hitSlop={12} style={styles.seeAll}>
             <Text style={styles.seeAllText}>SEE ALL</Text>
-            <ArrowUpRight size={12} color={colors.text} />
+            <ArrowUpRight size={12} color={t.colors.text} />
           </Pressable>
         </View>
         {home.entries.length === 0 ? (
-          <Text style={[type.bodySmall, styles.empty]}>No Entries yet this month.</Text>
+          <Text style={[t.type.bodySmall, styles.empty]}>No Entries yet this month.</Text>
         ) : (
           home.entries.map((e) => <EntryItem key={e.id} entry={e} divider />)
         )}
@@ -117,6 +120,8 @@ export default function HomeScreen() {
 
 /** 01: today's number (or why there isn't one), then this month's budget line. Opens Budget, or the fix for setup / noPool. */
 function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind: CycleKind; spending: MonthSpending }) {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const WORD = kind.toUpperCase();
   const open =
     daily.state === 'setup' ? { go: () => router.navigate('/more/daily', { withAnchor: true }), hint: "Opens Today's number" }
@@ -133,23 +138,23 @@ function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind
 
       {daily.state === 'ok' && (
         <View style={styles.trackBlock}>
-          <Text style={[type.heroAmount, styles.heroAmount, daily.left < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>
+          <Text style={[t.type.heroAmount, styles.heroAmount, daily.left < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>
             {daily.left < 0 ? `${formatAmount(-daily.left)} over today` : formatAmount(daily.left)}
           </Text>
-          <Text style={type.bodySmall}>{`left of ${formatAmount(daily.today)} today`}</Text>
+          <Text style={t.type.bodySmall}>{`left of ${formatAmount(daily.today)} today`}</Text>
           <ProgressTrack fraction={daily.today === 0 ? 1 : daily.spent / daily.today} over={daily.left < 0} />
         </View>
       )}
       {(daily.state === 'due' || daily.state === 'late' || daily.state === 'empty') && (
         <View style={styles.trackBlock}>
-          <Text style={[type.heroAmount, styles.heroAmount]} numberOfLines={1} adjustsFontSizeToFit>
+          <Text style={[t.type.heroAmount, styles.heroAmount]} numberOfLines={1} adjustsFontSizeToFit>
             {formatAmount(daily.state === 'empty' ? 0 : daily.money)}
           </Text>
-          <Text style={type.bodySmall}>{HERO_TEXT[daily.state](kind)}</Text>
+          <Text style={t.type.bodySmall}>{HERO_TEXT[daily.state](kind)}</Text>
         </View>
       )}
-      {daily.state === 'setup' && <Text style={type.title}>{`When did your last ${kind} come? ›`}</Text>}
-      {daily.state === 'noPool' && <Text style={type.title}>Pick which Accounts count ›</Text>}
+      {daily.state === 'setup' && <Text style={t.type.title}>{`When did your last ${kind} come? ›`}</Text>}
+      {daily.state === 'noPool' && <Text style={t.type.title}>Pick which Accounts count ›</Text>}
 
       <View style={[styles.between, styles.monthLine]}>
         {budget === null ? (
@@ -167,6 +172,7 @@ function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind
 
 /** 02: each line over its limit with a red dot, or the no-limits / all-on-track states. Opens Budget. */
 function OverTile({ spending }: { spending: MonthSpending }) {
+  const styles = useStyles(makeStyles);
   const over = overLines(spending);
   const lines = spending.limits.length + (everythingElse(spending) ? 1 : 0);
   return (
@@ -196,13 +202,15 @@ function OverTile({ spending }: { spending: MonthSpending }) {
 
 /** 03: the total and up to 4 active Accounts, then +N more. Opens Accounts. */
 function AccountsTile({ accounts }: { accounts: (Account & AccountTotals)[] }) {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const total = accounts.reduce((sum, a) => sum + currentBalance(a), 0);
   const more = accounts.length - ACCOUNTS_SHOWN;
   return (
     <Tile grow onPress={() => router.navigate('/more/accounts', { withAnchor: true })} style={styles.half} accessibilityHint="Opens Accounts">
       <View style={styles.between}>
         <Label index={3}>Accounts</Label>
-        <ArrowUpRight size={14} color={colors.muted} />
+        <ArrowUpRight size={14} color={t.colors.muted} />
       </View>
       <Text style={[styles.total, total < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>{formatAmount(total)}</Text>
       <View style={styles.accountList}>
@@ -221,33 +229,33 @@ function AccountsTile({ accounts }: { accounts: (Account & AccountTotals)[] }) {
   );
 }
 
-const styles = StyleSheet.create({
-  date: { ...type.label, letterSpacing: 0.88 },
+const makeStyles = (t: Theme) => StyleSheet.create({
+  date: { ...t.type.label, letterSpacing: 0.88 },
   stack: { gap: 12 },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  hero: { gap: 18, padding: space.heroPad, borderRadius: radii.hero, backgroundImage: heroBackground },
+  hero: { gap: 18, padding: space.heroPad, borderRadius: radii.hero, backgroundImage: t.heroBackground },
   heroAmount: { lineHeight: 64 },
   trackBlock: { gap: 10 },
-  monthLine: { paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  small: { fontFamily: fonts.mono, fontSize: 10, letterSpacing: 0.8, color: colors.muted },
-  monoSmall: { fontFamily: fonts.mono, fontSize: 12, fontVariant: ['tabular-nums'], color: colors.text },
-  muted: { color: colors.muted },
-  danger: { color: colors.danger },
+  monthLine: { paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.colors.line },
+  small: { fontFamily: fonts.mono, fontSize: 10, letterSpacing: 0.8, color: t.colors.muted },
+  monoSmall: { fontFamily: fonts.mono, fontSize: 12, fontVariant: ['tabular-nums'], color: t.colors.text },
+  muted: { color: t.colors.muted },
+  danger: { color: t.colors.danger },
   halves: { flexDirection: 'row', gap: space.gap },
   half: { gap: 12, minHeight: 150, justifyContent: 'space-between' },
-  halfText: { fontFamily: fonts.semibold, fontSize: 18, letterSpacing: -0.5, color: colors.text, flexShrink: 1 },
+  halfText: { fontFamily: fonts.semibold, fontSize: 18, letterSpacing: -0.5, color: t.colors.text, flexShrink: 1 },
   overList: { gap: 8 },
   overName: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dot: { width: 8, height: 8, borderRadius: radii.pill, backgroundColor: colors.danger, boxShadow: '0 0 12px rgba(248,113,113,0.6)' },
-  total: { fontFamily: fonts.semibold, fontSize: 24, letterSpacing: -1, color: colors.text },
+  dot: { width: 8, height: 8, borderRadius: radii.pill, backgroundColor: t.colors.danger, boxShadow: '0 0 12px rgba(248,113,113,0.6)' },
+  total: { fontFamily: fonts.semibold, fontSize: 24, letterSpacing: -1, color: t.colors.text },
   accountList: { gap: 3 },
   accountName: { flexShrink: 1 },
   quickRow: { flexDirection: 'row', gap: 6 },
-  quick: { height: 84, padding: 4, borderRadius: radii.small, backgroundColor: colors.raised, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  quickName: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 14, color: colors.muted, textAlign: 'center' },
+  quick: { height: 84, padding: 4, borderRadius: radii.small, backgroundColor: t.colors.raised, alignItems: 'center', justifyContent: 'center', gap: 8 },
+  quickName: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 14, color: t.colors.muted, textAlign: 'center' },
   month: { paddingBottom: 4 },
   monthHead: { paddingBottom: 8 },
   seeAll: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  seeAllText: { fontFamily: fonts.mono, fontSize: 11, letterSpacing: 0.88, color: colors.text },
+  seeAllText: { fontFamily: fonts.mono, fontSize: 11, letterSpacing: 0.88, color: t.colors.text },
   empty: { paddingVertical: 12 },
 });

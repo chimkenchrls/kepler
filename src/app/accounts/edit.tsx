@@ -11,10 +11,13 @@ import { type AccountKind, addAccount, archiveAccount, deleteAccount, listAccoun
 import { currentBalance } from '../../rules/balance';
 import { removal } from '../../rules/lifecycle';
 import { formatAmount, parseAmount } from '../../rules/money';
-import { colors, type as text } from '../../theme';
+import { type Theme } from '../../theme';
+import { useStyles, useTheme } from '../../prefs';
 
 /** Adds an Account, or edits one when opened with ?id=… */
 export default function AccountForm() {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const db = useSQLiteContext();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const [name, setName] = useState('');
@@ -96,7 +99,7 @@ export default function AccountForm() {
         <View style={styles.field}>
           <Label index={3}>Starting balance (₱)</Label>
           <Input value={balanceText} onChangeText={setBalanceText} keyboardType="decimal-pad" selectTextOnFocus accessibilityLabel="Starting balance in pesos" />
-          <Text style={text.bodySmall}>What the Account holds today. It doesn&apos;t count as Income.</Text>
+          <Text style={t.type.bodySmall}>What the Account holds today. It doesn&apos;t count as Income.</Text>
         </View>
 
         <View style={styles.field}>
@@ -105,10 +108,10 @@ export default function AccountForm() {
             <Chip label="Yes" selected={inDaily === 1} onPress={() => setInDaily(1)} />
             <Chip label="No" selected={inDaily === 0} onPress={() => setInDaily(0)} />
           </Chips>
-          <Text style={text.bodySmall}>Say No for money you don&apos;t spend day to day, like savings.</Text>
+          <Text style={t.type.bodySmall}>Say No for money you don&apos;t spend day to day, like savings.</Text>
         </View>
 
-        {error && <Text style={[text.body, styles.error]}>{error}</Text>}
+        {error && <Text style={[t.type.body, styles.error]}>{error}</Text>}
       </Surface>
 
       <Pill label="Save" onPress={save} arrow />
@@ -117,8 +120,8 @@ export default function AccountForm() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (t: Theme) => StyleSheet.create({
   form: { gap: 14 },
   field: { gap: 8 },
-  error: { color: colors.danger },
+  error: { color: t.colors.danger },
 });

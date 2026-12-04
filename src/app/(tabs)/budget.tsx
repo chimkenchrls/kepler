@@ -12,7 +12,8 @@ import { type Category, listCategories } from '../../db/categories';
 import { budgetRefusal, everythingElse, lineFill, limitRefusal, type MonthSpending, splitBar } from '../../rules/budget';
 import { monthLabel, monthName, monthOf, today } from '../../rules/dates';
 import { formatAmount, parseAmount } from '../../rules/money';
-import { colors, fonts, heroBackground, radii, space, type } from '../../theme';
+import { fonts, radii, space, type Theme } from '../../theme';
+import { useStyles, useTheme } from '../../prefs';
 
 /** Which form is open: the Monthly budget's, or a Category limit's (adding one, or changing an existing one). */
 type Form = { kind: 'budget' } | { kind: 'limit'; categoryId: string | null; adding: boolean } | null;
@@ -20,6 +21,8 @@ type Form = { kind: 'budget' } | { kind: 'limit'; categoryId: string | null; add
 const amountText = (centavos: number) => formatAmount(centavos).slice(1); // drop the ₱; the rest parses back
 
 export default function BudgetScreen() {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const db = useSQLiteContext();
   const [currentMonth, setCurrentMonth] = useState(() => monthOf(today()));
   const [month, setMonth] = useState(currentMonth);
@@ -101,7 +104,7 @@ export default function BudgetScreen() {
     <Screen header={{ title: monthName(month), right: <MonthSwitcher month={month} currentMonth={currentMonth} onChange={changeMonth} /> }}>
       {spending && budget === null && !isCurrent && (
         <Surface>
-          <Text style={type.bodySmall}>No Monthly budget in {monthLabel(month)}.</Text>
+          <Text style={t.type.bodySmall}>No Monthly budget in {monthLabel(month)}.</Text>
         </Surface>
       )}
 
@@ -135,7 +138,7 @@ export default function BudgetScreen() {
                 ? budget === null ? 'Set a monthly budget' : 'Change the Monthly budget'
                 : editingLimit ? `Change the ${editingLimit.name} limit` : 'Add a Category limit'}
             </Text>
-            <Text style={type.bodySmall}>From {monthLabel(month)} on. Earlier months keep theirs.</Text>
+            <Text style={t.type.bodySmall}>From {monthLabel(month)} on. Earlier months keep theirs.</Text>
             {openForm.kind === 'limit' && openForm.adding && (
               <View style={styles.field}>
                 <Label index={1}>Category</Label>
@@ -150,7 +153,7 @@ export default function BudgetScreen() {
               <Label index={openForm.kind === 'limit' && openForm.adding ? 2 : 1}>Amount (₱)</Label>
               <Input value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="e.g. 10,000" accessibilityLabel="Amount in pesos" />
             </View>
-            {error && <Text style={[type.body, styles.danger]}>{error}</Text>}
+            {error && <Text style={[t.type.body, styles.danger]}>{error}</Text>}
           </Surface>
           <View style={styles.row}>
             {budget !== null && <Pill label="Cancel" variant="outline" grow onPress={() => open(null, null)} />}
@@ -168,6 +171,8 @@ export default function BudgetScreen() {
 
 /** 01: what's left (or red over), the split bar of every limit plus Everything else, then budget, spent and % used. */
 function Hero({ spending, budget }: { spending: MonthSpending; budget: number }) {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const left = budget - spending.spent;
   const over = left < 0;
   const bar = splitBar(spending);
@@ -175,10 +180,10 @@ function Hero({ spending, budget }: { spending: MonthSpending; budget: number })
       <Surface style={styles.hero}>
         <Label index={1}>Monthly budget</Label>
         <View style={styles.amountRow}>
-          <Text style={[type.budgetAmount, styles.heroAmount, over && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>
+          <Text style={[t.type.budgetAmount, styles.heroAmount, over && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>
             {formatAmount(Math.abs(left))}
           </Text>
-          <Text style={[type.bodySmall, over && styles.danger]}>{over ? 'over' : 'left'}</Text>
+          <Text style={[t.type.bodySmall, over && styles.danger]}>{over ? 'over' : 'left'}</Text>
         </View>
         <View
           style={styles.bar}
@@ -202,16 +207,19 @@ function Hero({ spending, budget }: { spending: MonthSpending; budget: number })
 }
 
 function Stat({ label, value, divider = false }: { label: string; value: string; divider?: boolean }) {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   return (
     <View style={[styles.stat, divider && styles.statDivider]}>
       <Text style={styles.statLabel}>{label}</Text>
-      <Text style={type.mono} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+      <Text style={t.type.mono} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
     </View>
   );
 }
 
 /** A limit (or Everything else): index, name, `₱X LEFT` or red `₱X OVER`, a track and spent / limit. Tappable when it can be changed. */
 function LimitTile({ index, name, line, onPress }: { index: number; name: string; line: { limit: number; spent: number }; onPress?: () => void }) {
+  const styles = useStyles(makeStyles);
   const over = line.spent > line.limit;
   const content = (
     <>
@@ -237,27 +245,27 @@ function LimitTile({ index, name, line, onPress }: { index: number; name: string
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (t: Theme) => StyleSheet.create({
   row: { flexDirection: 'row', gap: space.gap },
   grow: { flex: 1 },
-  danger: { color: colors.danger },
-  hero: { gap: 16, padding: space.heroPad, borderRadius: radii.hero, backgroundImage: heroBackground },
+  danger: { color: t.colors.danger },
+  hero: { gap: 16, padding: space.heroPad, borderRadius: radii.hero, backgroundImage: t.heroBackground },
   amountRow: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
   heroAmount: { lineHeight: 56, flexShrink: 1 },
   bar: { flexDirection: 'row', gap: 3, height: 10 },
-  segment: { backgroundColor: colors.track, borderRadius: radii.pill, overflow: 'hidden' },
-  segmentFill: { height: '100%', backgroundColor: colors.text, borderRadius: radii.pill },
-  fillOver: { backgroundColor: colors.danger },
-  stats: { flexDirection: 'row', paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  segment: { backgroundColor: t.colors.track, borderRadius: radii.pill, overflow: 'hidden' },
+  segmentFill: { height: '100%', backgroundColor: t.colors.text, borderRadius: radii.pill },
+  fillOver: { backgroundColor: t.colors.danger },
+  stats: { flexDirection: 'row', paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.colors.line },
   stat: { flex: 1, gap: 4 },
-  statDivider: { paddingLeft: 12, borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.line },
-  statLabel: { fontFamily: fonts.mono, fontSize: 10, letterSpacing: 0.8, color: colors.muted },
+  statDivider: { paddingLeft: 12, borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: t.colors.line },
+  statLabel: { fontFamily: fonts.mono, fontSize: 10, letterSpacing: 0.8, color: t.colors.muted },
   tile: { gap: 10, paddingVertical: 14 },
   tileTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   tileBottom: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  monoSmall: { fontFamily: fonts.mono, fontSize: 11, fontVariant: ['tabular-nums'], color: colors.muted },
-  name: { flex: 1, fontFamily: fonts.semibold, fontSize: 16, letterSpacing: -0.3, color: colors.text },
+  monoSmall: { fontFamily: fonts.mono, fontSize: 11, fontVariant: ['tabular-nums'], color: t.colors.muted },
+  name: { flex: 1, fontFamily: fonts.semibold, fontSize: 16, letterSpacing: -0.3, color: t.colors.text },
   form: { gap: 14 },
-  heading: { fontFamily: fonts.semibold, fontSize: 20, letterSpacing: -0.5, color: colors.text },
+  heading: { fontFamily: fonts.semibold, fontSize: 20, letterSpacing: -0.5, color: t.colors.text },
   field: { gap: 8 },
 });

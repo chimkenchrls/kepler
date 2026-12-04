@@ -9,10 +9,13 @@ import { Input, Label, Pill, Surface } from '../../components/ui';
 import { addCategory, archiveCategory, type CategoryType, deleteCategory, listCategories, updateCategory } from '../../db/categories';
 import { ICON_KEYS, iconKey } from '../../rules/icons';
 import { removal } from '../../rules/lifecycle';
-import { colors, radii, type as text } from '../../theme';
+import { radii, type Theme } from '../../theme';
+import { useStyles, useTheme } from '../../prefs';
 
 /** Adds a Category to the ?type=… list, or renames, re-icons, archives or deletes the ?id=… one in it. */
 export default function CategoryForm() {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const db = useSQLiteContext();
   const { id, type } = useLocalSearchParams<{ id?: string; type?: CategoryType }>();
   const [name, setName] = useState('');
@@ -74,11 +77,11 @@ export default function CategoryForm() {
     <Screen header={{ crumb, back: true }}>
       <Surface style={styles.preview}>
         <View style={styles.previewIcon}>
-          <CategoryIcon icon={icon} size={26} color={colors.bg} />
+          <CategoryIcon icon={icon} size={26} color={t.colors.bg} />
         </View>
         <Input style={styles.name} value={name} onChangeText={setName} placeholder="e.g. Ulam" autoFocus accessibilityLabel="Name" />
       </Surface>
-      {!id && <Text style={[text.bodySmall, styles.note]}>New Categories start with the dot. Pick an icon if you like.</Text>}
+      {!id && <Text style={[t.type.bodySmall, styles.note]}>New Categories start with the dot. Pick an icon if you like.</Text>}
 
       <Surface style={styles.card}>
         <Label index={1}>Icon</Label>
@@ -95,7 +98,7 @@ export default function CategoryForm() {
                   accessibilityLabel={key}
                   accessibilityState={{ selected }}
                 >
-                  <CategoryIcon icon={key} size={22} color={selected ? colors.bg : colors.muted} />
+                  <CategoryIcon icon={key} size={22} color={selected ? t.colors.bg : t.colors.muted} />
                 </Pressable>
               </View>
             );
@@ -103,7 +106,7 @@ export default function CategoryForm() {
         </View>
       </Surface>
 
-      {error && <Text style={[text.body, styles.error]}>{error}</Text>}
+      {error && <Text style={[t.type.body, styles.error]}>{error}</Text>}
 
       <Pill label="Save" onPress={save} arrow />
       {removable && <Pill label={removable.action === 'archive' ? 'Archive' : 'Delete'} onPress={confirmRemove} variant="outline" />}
@@ -111,15 +114,15 @@ export default function CategoryForm() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (t: Theme) => StyleSheet.create({
   preview: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  previewIcon: { width: 56, height: 56, borderRadius: radii.small, backgroundColor: colors.text, alignItems: 'center', justifyContent: 'center' },
+  previewIcon: { width: 56, height: 56, borderRadius: radii.small, backgroundColor: t.colors.text, alignItems: 'center', justifyContent: 'center' },
   name: { flex: 1 },
   note: { paddingHorizontal: 4 },
   card: { gap: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -3 },
   cell: { width: `${100 / 6}%`, padding: 3 },
-  iconTile: { aspectRatio: 1, borderRadius: radii.small, backgroundColor: colors.raised, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  iconTileOn: { backgroundColor: colors.text, borderColor: colors.text },
-  error: { color: colors.danger, paddingHorizontal: 4 },
+  iconTile: { aspectRatio: 1, borderRadius: radii.small, backgroundColor: t.colors.raised, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.line, alignItems: 'center', justifyContent: 'center' },
+  iconTileOn: { backgroundColor: t.colors.text, borderColor: t.colors.text },
+  error: { color: t.colors.danger, paddingHorizontal: 4 },
 });

@@ -4,7 +4,8 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '../../../components/Screen';
 import { Label, Tile } from '../../../components/ui';
-import { colors, type } from '../../../theme';
+import { type Theme } from '../../../theme';
+import { useStyles, useTheme } from '../../../prefs';
 
 const LINKS: { title: string; hint: string; href: Href }[] = [
   { title: 'Accounts', hint: 'Cash, GCash, Maya and banks', href: '/more/accounts' },
@@ -15,6 +16,8 @@ const LINKS: { title: string; hint: string; href: Href }[] = [
 ];
 
 export default function MoreScreen() {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   return (
     <Screen header={{ title: 'More' }}>
       {LINKS.map((l, i) => (
@@ -22,9 +25,9 @@ export default function MoreScreen() {
           <View style={styles.row}>
             <View style={styles.text}>
               <Label index={i + 1}>{l.title}</Label>
-              <Text style={type.body}>{l.hint}</Text>
+              <Text style={t.type.body}>{l.hint}</Text>
             </View>
-            <MaterialIcons name="chevron-right" size={22} color={colors.muted} />
+            <MaterialIcons name="chevron-right" size={22} color={t.colors.muted} />
           </View>
         </Tile>
       ))}
@@ -32,7 +35,7 @@ export default function MoreScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (t: Theme) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   text: { flex: 1, gap: 6 },
 });

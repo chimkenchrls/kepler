@@ -83,9 +83,6 @@ function makeTheme(scheme: Scheme): Theme {
 
 export const THEMES: Record<Scheme, Theme> = { dark: makeTheme('dark'), light: makeTheme('light') };
 
-// shortcut: static dark exports keep unconverted screens compiling; Task 2 moves them to useTheme and deletes these.
-export const { colors, type, heroBackground, shadow } = THEMES.dark;
-
 export const radii = { hero: 22, card: 18, small: 14, pill: 999 };
 
 export const space = { gutter: 16, gap: 10, pad: 16, heroPad: 20 };

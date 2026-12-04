@@ -8,7 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { loadAlerts } from '../db/alerts';
 import type { Alert } from '../rules/alerts';
-import { colors, fonts, radii, space, type } from '../theme';
+import { fonts, radii, space, type Theme } from '../theme';
+import { useStyles, useTheme } from '../prefs';
 import { Logo } from './Logo';
 import { TabBarContext } from './TabBar';
 import { Label, Tile } from './ui';
@@ -26,6 +27,7 @@ type Header = { title: string; back?: string; right?: React.ReactNode } | { crum
  * `overlay` floats over the content (e.g. a Save pill); `bottom` is extra room it needs at the end of the scroll.
  */
 export function Screen({ header, children, overlay, bottom = 0 }: { header: Header; children: React.ReactNode; overlay?: React.ReactNode; bottom?: number }) {
+  const styles = useStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const target = useRef<React.ComponentRef<typeof View>>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -58,12 +60,14 @@ export function Screen({ header, children, overlay, bottom = 0 }: { header: Head
 
 /** The frosted header. Below Android 12 the blur falls back to a tint. */
 function GlassHeader({ header, target, onHeight }: { header: Header; target: RefObject<React.ComponentRef<typeof View> | null>; onHeight: (h: number) => void }) {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const insets = useSafeAreaInsets();
   return (
     <BlurView
       blurTarget={target}
       blurMethod="dimezisBlurViewSdk31Plus"
-      tint="dark"
+      tint={t.scheme}
       intensity={60}
       style={[styles.header, { paddingTop: insets.top + 8 }]}
       onLayout={(e) => onHeight(e.nativeEvent.layout.height)}
@@ -73,7 +77,7 @@ function GlassHeader({ header, target, onHeight }: { header: Header; target: Ref
           <Logo height={18} />
           <Text style={styles.brand} numberOfLines={1}>KEPLER</Text>
           <Pressable onPress={() => router.navigate('/more')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Settings" style={styles.icon}>
-            <Settings size={20} color={colors.text} />
+            <Settings size={20} color={t.colors.text} />
           </Pressable>
           <BellButton />
         </View>
@@ -81,7 +85,7 @@ function GlassHeader({ header, target, onHeight }: { header: Header; target: Ref
         <View style={styles.compactRow}>
           {header.back ? (
             <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back">
-              <ArrowLeft size={22} color={colors.text} />
+              <ArrowLeft size={22} color={t.colors.text} />
             </Pressable>
           ) : (header.left ?? <Logo height={18} />)}
           <Text style={styles.brand} numberOfLines={1} accessibilityRole="header">{header.crumb}</Text>
@@ -93,6 +97,8 @@ function GlassHeader({ header, target, onHeight }: { header: Header; target: Ref
 
 /** The bell, with a dot while anything needs you; it opens the alerts in a card in the middle of the screen. Re-checks each time its screen comes into view, so a fixed alert's dot goes. */
 function BellButton() {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const db = useSQLiteContext();
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [open, setOpen] = useState(false);
@@ -109,7 +115,7 @@ function BellButton() {
   return (
     <>
       <Pressable onPress={() => setOpen(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel={count > 0 ? `Alerts, ${count} new` : 'Alerts'} style={styles.icon}>
-        <Bell size={20} color={colors.text} />
+        <Bell size={20} color={t.colors.text} />
         {count > 0 && <View style={styles.dot} />}
       </Pressable>
       <Modal visible={open} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setOpen(false)}>
@@ -119,16 +125,16 @@ function BellButton() {
             <View style={styles.cardHeader}>
               <Label>ALERTS</Label>
               <Pressable onPress={() => setOpen(false)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
-                <X size={20} color={colors.text} />
+                <X size={20} color={t.colors.text} />
               </Pressable>
             </View>
             <ScrollView contentContainerStyle={styles.cardList}>
-              {count === 0 && <Text style={type.body}>Nothing needs you right now.</Text>}
+              {count === 0 && <Text style={t.type.body}>Nothing needs you right now.</Text>}
               {alerts.map((a) => (
                 <Tile key={a.key} onPress={() => go(a.href)} accessibilityLabel={a.text}>
                   <View style={styles.alertRow}>
-                    <Text style={[type.body, styles.alertText]}>{a.text}</Text>
-                    <ChevronRight size={20} color={colors.muted} />
+                    <Text style={[t.type.body, styles.alertText]}>{a.text}</Text>
+                    <ChevronRight size={20} color={t.colors.muted} />
                   </View>
                 </Tile>
               ))}
@@ -142,35 +148,37 @@ function BellButton() {
 
 /** A main screen's own header, the first thing in its scroll: `← {back}`, then the title and `right`. */
 function ScreenHeader({ title, back, right }: { title: string; back?: string; right?: React.ReactNode }) {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   return (
     <View style={styles.screenHeader}>
       {back !== undefined && (
         <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back" style={styles.backLink}>
-          <ArrowLeft size={14} color={colors.muted} />
-          <Text style={type.label}>{back}</Text>
+          <ArrowLeft size={14} color={t.colors.muted} />
+          <Text style={t.type.label}>{back}</Text>
         </Pressable>
       )}
       <View style={styles.titleRow}>
-        <Text style={[type.title, styles.title]} numberOfLines={1} accessibilityRole="header">{title}</Text>
+        <Text style={[t.type.title, styles.title]} numberOfLines={1} accessibilityRole="header">{title}</Text>
         {right}
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
-  glow: { ...StyleSheet.absoluteFill, backgroundImage: `radial-gradient(ellipse 120% 45% at 50% 0%, ${colors.raised} 0%, ${colors.bg} 100%)` },
+const makeStyles = (t: Theme) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: t.colors.bg },
+  glow: { ...StyleSheet.absoluteFill, backgroundImage: `radial-gradient(ellipse 120% 45% at 50% 0%, ${t.colors.raised} 0%, ${t.colors.bg} 100%)` },
   content: { paddingHorizontal: space.gutter, gap: space.gap },
-  header: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: space.gutter, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, overflow: 'hidden' },
+  header: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: space.gutter, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.colors.line, overflow: 'hidden' },
   compactRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   // On the bell's top-right shoulder: the 20 px bell sits centred in the 44 px box.
-  dot: { position: 'absolute', top: 11, right: 11, width: 8, height: 8, borderRadius: radii.pill, backgroundColor: colors.danger, borderWidth: 1.5, borderColor: colors.bg },
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrim },
+  dot: { position: 'absolute', top: 11, right: 11, width: 8, height: 8, borderRadius: radii.pill, backgroundColor: t.colors.danger, borderWidth: 1.5, borderColor: t.colors.bg },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: t.colors.scrim },
   centre: { flex: 1, justifyContent: 'center', padding: space.gutter },
   // A fixed-size card: the same size however many alerts there are; a long list scrolls inside it.
-  card: { height: '60%', gap: space.gap, padding: space.gutter, backgroundColor: colors.surface, borderRadius: radii.hero, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  card: { height: '60%', gap: space.gap, padding: space.gutter, backgroundColor: t.colors.surface, borderRadius: radii.hero, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.line },
   cardList: { gap: space.gap },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 32 },
   alertRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -179,7 +187,7 @@ const styles = StyleSheet.create({
   backLink: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
   titleRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
   title: { flex: 1 },
-  brand: { flex: 1, fontFamily: fonts.monoMedium, fontSize: 12, letterSpacing: 1.7, color: colors.text },
+  brand: { flex: 1, fontFamily: fonts.monoMedium, fontSize: 12, letterSpacing: 1.7, color: t.colors.text },
   // Tiled noise at low opacity; adjust here if it's too visible on the phone.
   grain: { ...StyleSheet.absoluteFill, pointerEvents: 'none', opacity: 0.06 },
   grainImage: { width: '100%', height: '100%' },

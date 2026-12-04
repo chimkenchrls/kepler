@@ -10,11 +10,14 @@ import { Label, Pill, Surface, Tag, Tile } from '../../../components/ui';
 import { listAccounts, unarchiveAccount } from '../../../db/accounts';
 import { currentBalance } from '../../../rules/balance';
 import { formatAmount } from '../../../rules/money';
-import { colors, fonts, heroBackground, radii, space, type as text } from '../../../theme';
+import { fonts, radii, space, type Theme } from '../../../theme';
+import { useStyles, useTheme } from '../../../prefs';
 
 type Row = Awaited<ReturnType<typeof listAccounts>>[number];
 
 export default function AccountsScreen() {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const db = useSQLiteContext();
   const [rows, setRows] = useState<Row[]>([]);
   const [showArchived, setShowArchived] = useState(false);
@@ -31,7 +34,7 @@ export default function AccountsScreen() {
     <Screen header={{ title: 'Accounts', back: 'MORE' }}>
         <Surface style={styles.hero}>
           <Label index={1}>Net worth</Label>
-          <Text style={[text.heroAmount, styles.heroAmount, total < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>
+          <Text style={[t.type.heroAmount, styles.heroAmount, total < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>
             {formatAmount(total)}
           </Text>
         </Surface>
@@ -60,8 +63,8 @@ export default function AccountsScreen() {
 
       {archived.length > 0 && (
         <Pressable style={styles.archivedToggle} onPress={() => setShowArchived((s) => !s)} accessibilityRole="button" accessibilityState={{ expanded: showArchived }}>
-          {showArchived ? <ChevronUp size={18} color={colors.muted} /> : <ChevronDown size={18} color={colors.muted} />}
-          <Text style={text.label}>Archived ({archived.length})</Text>
+          {showArchived ? <ChevronUp size={18} color={t.colors.muted} /> : <ChevronDown size={18} color={t.colors.muted} />}
+          <Text style={t.type.label}>Archived ({archived.length})</Text>
         </Pressable>
       )}
       {showArchived && (
@@ -71,7 +74,7 @@ export default function AccountsScreen() {
               {/* Muted rather than faded, so the text keeps 4.5:1 contrast. */}
               <View style={styles.tileText}>
                 <Label>{ACCOUNT_KINDS[a.kind].label}</Label>
-                <Text style={text.bodySmall} numberOfLines={1}>{a.name}</Text>
+                <Text style={t.type.bodySmall} numberOfLines={1}>{a.name}</Text>
               </View>
               <Pressable onPress={() => unarchiveAccount(db, a.id).then(load)} accessibilityRole="button" accessibilityLabel={`Unarchive ${a.name}`} hitSlop={8}>
                 <Text style={styles.link}>Unarchive</Text>
@@ -84,18 +87,18 @@ export default function AccountsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  hero: { gap: 18, padding: space.heroPad, borderRadius: radii.hero, backgroundImage: heroBackground },
+const makeStyles = (t: Theme) => StyleSheet.create({
+  hero: { gap: 18, padding: space.heroPad, borderRadius: radii.hero, backgroundImage: t.heroBackground },
   heroAmount: { lineHeight: 64 },
-  danger: { color: colors.danger },
+  danger: { color: t.colors.danger },
   tile: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   tileText: { flex: 1, gap: 6 },
   tag: { alignSelf: 'flex-start' },
-  name: { fontFamily: fonts.semibold, fontSize: 18, letterSpacing: -0.5, color: colors.text },
-  amount: { ...text.mono, fontSize: 16 },
+  name: { fontFamily: fonts.semibold, fontSize: 18, letterSpacing: -0.5, color: t.colors.text },
+  amount: { ...t.type.mono, fontSize: 16 },
   archivedToggle: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 },
   list: { paddingVertical: 4 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
-  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  link: { fontFamily: fonts.medium, fontSize: 15, color: colors.text, paddingLeft: 12 },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.colors.line },
+  link: { fontFamily: fonts.medium, fontSize: 15, color: t.colors.text, paddingLeft: 12 },
 });

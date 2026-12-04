@@ -26,7 +26,7 @@ Phase 1 works, but it looks like a blank template: hard-coded blue, red and grey
 ## Non-goals
 
 - Charts, daily-spend bars, trends (Phase 4).
-- A light theme. Kepler is **dark only** (decided 2026-11-29): `userInterfaceStyle: "dark"` in `app.json`, one set of colour tokens.
+- A light theme in this redesign. It shipped dark only (decided 2026-11-29). Kepler now has dark and light looks, chosen in More → Preferences (see `2026-12-04-preferences-design.md`); the colour tokens live in `src/theme.ts` as one set per look.
 - New money features. Every number shown already exists in Phase 1.
 
 ## Anti-goals (a failure even if it "works")

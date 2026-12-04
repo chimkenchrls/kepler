@@ -22,7 +22,8 @@ import { type EntryForm, switchKind, validateEntry } from '../rules/entries';
 import { lockHint } from '../rules/lifecycle';
 import { formatAmount, parseAmount } from '../rules/money';
 import { categoryGrid } from '../rules/picker';
-import { colors, fonts, radii, shadow, space, type } from '../theme';
+import { fonts, radii, space, type Theme } from '../theme';
+import { useStyles, useTheme } from '../prefs';
 
 const KINDS = [['expense', 'Expense'], ['income', 'Income'], ['transfer', 'Transfer']] as const;
 
@@ -35,6 +36,8 @@ const layout = LinearTransition.springify().damping(26).stiffness(220);
 
 /** Adds an Entry of any kind (an Expense in ?categoryId=… when given, for Home's Quick log), or edits one when opened with ?id=… */
 export default function EntryScreen() {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const db = useSQLiteContext();
   const { id, categoryId } = useLocalSearchParams<{ id?: string; categoryId?: string }>();
   const [categories, setCategories] = useState<Record<'expense' | 'income', Category[]>>({ expense: [], income: [] });
@@ -193,7 +196,7 @@ export default function EntryScreen() {
         crumb: id ? 'KEPLER / EDIT ENTRY' : 'KEPLER / NEW ENTRY',
         left: (
           <Pressable onPress={() => router.back()} style={styles.close} accessibilityRole="button" accessibilityLabel="Close" hitSlop={8}>
-            <X size={16} color={colors.text} />
+            <X size={16} color={t.colors.text} />
           </Pressable>
         ),
       }}
@@ -217,22 +220,22 @@ export default function EntryScreen() {
           );
         })}
       </View>
-      {hint && <Text style={type.bodySmall}>{hint}</Text>}
+      {hint && <Text style={t.type.bodySmall}>{hint}</Text>}
 
       <View style={styles.amountBlock}>
         <Label index={next()}>Amount · PHP</Label>
         <View style={styles.amountRow}>
           <Text style={styles.peso}>₱</Text>
           <TextInput
-            style={[type.entryAmount, styles.amountInput, locked && styles.locked]}
+            style={[t.type.entryAmount, styles.amountInput, locked && styles.locked]}
             editable={!locked}
             value={form.amountText}
             onChangeText={(amountText) => set({ amountText })}
             keyboardType="decimal-pad"
             placeholder="0"
-            placeholderTextColor={colors.faint}
-            cursorColor={colors.text}
-            selectionColor={colors.muted}
+            placeholderTextColor={t.colors.faint}
+            cursorColor={t.colors.text}
+            selectionColor={t.colors.muted}
             accessibilityLabel="Amount in pesos"
             autoFocus={!id}
             returnKeyType="done"
@@ -266,7 +269,7 @@ export default function EntryScreen() {
             <Label index={next()}>Date</Label>
             <View style={styles.dateControls}>
               <Pressable onPress={() => set({ date: addDays(form.date, -1) })} style={styles.chevron} accessibilityRole="button" accessibilityLabel="Day before">
-                <ChevronLeft size={16} color={colors.text} />
+                <ChevronLeft size={16} color={t.colors.text} />
               </Pressable>
               <Pressable style={styles.datePill} onPress={() => setPickingDate(true)} accessibilityRole="button" accessibilityHint="Opens a calendar">
                 <Text style={styles.dateText}>
@@ -281,7 +284,7 @@ export default function EntryScreen() {
                 accessibilityLabel="Day after"
                 accessibilityState={{ disabled: isToday }}
               >
-                <ChevronRight size={16} color={colors.text} />
+                <ChevronRight size={16} color={t.colors.text} />
               </Pressable>
             </View>
           </View>
@@ -292,9 +295,9 @@ export default function EntryScreen() {
               value={form.note}
               onChangeText={(note) => set({ note })}
               placeholder="e.g. Jollibee with officemates"
-              placeholderTextColor={colors.faint}
-              cursorColor={colors.text}
-              selectionColor={colors.muted}
+              placeholderTextColor={t.colors.faint}
+              cursorColor={t.colors.text}
+              selectionColor={t.colors.muted}
               accessibilityLabel="Note"
             />
           </View>
@@ -311,7 +314,7 @@ export default function EntryScreen() {
           />
         )}
 
-        {error && <Text style={[type.body, styles.danger]}>{error}</Text>}
+        {error && <Text style={[t.type.body, styles.danger]}>{error}</Text>}
 
         {id && <Pill label="Delete" variant="outline" onPress={confirmDelete} disabled={locked} />}
       </Animated.View>
@@ -323,6 +326,8 @@ export default function EntryScreen() {
 function CategoryPicker({ index, items, picked, onPick, expanded, onToggle }: {
   index: number; items: (Item & { icon: string | null })[]; picked: string | null; onPick: (id: string) => void; expanded: boolean; onToggle: () => void;
 }) {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const { shown, more } = categoryGrid(items, picked, expanded);
   return (
     <Animated.View layout={layout} style={styles.rest}>
@@ -333,7 +338,7 @@ function CategoryPicker({ index, items, picked, onPick, expanded, onToggle }: {
           return (
             <Animated.View key={c.id} style={styles.cell} entering={FadeIn.duration(200)} layout={layout}>
               <Pressable style={[styles.category, on && styles.categoryOn]} onPress={() => onPick(c.id)} accessibilityRole="radio" accessibilityLabel={itemLabel(c)} accessibilityState={{ selected: on }}>
-                <CategoryIcon icon={c.icon} size={20} color={on ? colors.bg : colors.text} />
+                <CategoryIcon icon={c.icon} size={20} color={on ? t.colors.bg : t.colors.text} />
                 <Text style={[styles.categoryName, on && styles.categoryNameOn]} numberOfLines={2}>{itemLabel(c)}</Text>
               </Pressable>
             </Animated.View>
@@ -342,7 +347,7 @@ function CategoryPicker({ index, items, picked, onPick, expanded, onToggle }: {
         {more !== null && (
           <Animated.View style={styles.cell} layout={layout}>
             <Pressable style={[styles.category, styles.moreTile]} onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded }} accessibilityLabel={expanded ? 'Show fewer Categories' : `Show ${more} more Categories`}>
-              {expanded ? <ChevronUp size={20} color={colors.muted} /> : <ChevronDown size={20} color={colors.muted} />}
+              {expanded ? <ChevronUp size={20} color={t.colors.muted} /> : <ChevronDown size={20} color={t.colors.muted} />}
               <Text style={[styles.categoryName, styles.muted]}>{expanded ? 'Less' : `More · ${more}`}</Text>
             </Pressable>
           </Animated.View>
@@ -352,42 +357,42 @@ function CategoryPicker({ index, items, picked, onPick, expanded, onToggle }: {
   );
 }
 
-const styles = StyleSheet.create({
-  close: { width: 44, height: 44, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  segment: { flexDirection: 'row', padding: 4, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+const makeStyles = (t: Theme) => StyleSheet.create({
+  close: { width: 44, height: 44, borderRadius: radii.pill, backgroundColor: t.colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.line, alignItems: 'center', justifyContent: 'center' },
+  segment: { flexDirection: 'row', padding: 4, borderRadius: radii.pill, backgroundColor: t.colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.line },
   segmentItem: { flex: 1, height: 40, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center' },
-  segmentOn: { backgroundColor: colors.track },
-  segmentText: { fontFamily: fonts.medium, fontSize: 14, color: colors.muted },
-  segmentTextOn: { color: colors.text },
-  amountBlock: { gap: 4, paddingHorizontal: 4, paddingTop: 10, paddingBottom: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  segmentOn: { backgroundColor: t.colors.track },
+  segmentText: { fontFamily: fonts.medium, fontSize: 14, color: t.colors.muted },
+  segmentTextOn: { color: t.colors.text },
+  amountBlock: { gap: 4, paddingHorizontal: 4, paddingTop: 10, paddingBottom: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.colors.line },
   amountRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
-  peso: { fontFamily: fonts.medium, fontSize: 36, color: colors.faint, marginTop: 16 },
+  peso: { fontFamily: fonts.medium, fontSize: 36, color: t.colors.faint, marginTop: 16 },
   amountInput: { flex: 1, padding: 0, lineHeight: 92 },
   rest: { gap: space.gap },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -3 },
   cell: { width: '25%', padding: 3 },
-  category: { height: 66, borderRadius: radii.small, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 4, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  categoryOn: { backgroundColor: colors.text, borderColor: colors.text },
-  moreTile: { backgroundColor: 'transparent', borderColor: colors.lineStrong },
-  categoryName: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 13, color: colors.text, textAlign: 'center' },
-  categoryNameOn: { color: colors.bg },
-  muted: { color: colors.muted },
-  account: { gap: 6, padding: 10, borderRadius: radii.small, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  accountOn: { backgroundColor: colors.track, borderColor: colors.muted },
-  accountName: { fontFamily: fonts.medium, fontSize: 13, color: colors.text },
-  accountBalance: { fontFamily: fonts.mono, fontSize: 11, fontVariant: ['tabular-nums'], color: colors.muted },
-  danger: { color: colors.danger },
+  category: { height: 66, borderRadius: radii.small, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 4, backgroundColor: t.colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.line },
+  categoryOn: { backgroundColor: t.colors.text, borderColor: t.colors.text },
+  moreTile: { backgroundColor: 'transparent', borderColor: t.colors.lineStrong },
+  categoryName: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 13, color: t.colors.text, textAlign: 'center' },
+  categoryNameOn: { color: t.colors.bg },
+  muted: { color: t.colors.muted },
+  account: { gap: 6, padding: 10, borderRadius: radii.small, backgroundColor: t.colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.line },
+  accountOn: { backgroundColor: t.colors.track, borderColor: t.colors.muted },
+  accountName: { fontFamily: fonts.medium, fontSize: 13, color: t.colors.text },
+  accountBalance: { fontFamily: fonts.mono, fontSize: 11, fontVariant: ['tabular-nums'], color: t.colors.muted },
+  danger: { color: t.colors.danger },
   locked: { opacity: 0.5 },
   off: { opacity: 0.3 },
   dateNote: { padding: 0 },
   dateRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56, paddingLeft: 16, paddingRight: 6 },
   dateControls: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   chevron: { width: 44, height: 44, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center' },
-  datePill: { minHeight: 32, paddingHorizontal: 14, justifyContent: 'center', borderRadius: radii.pill, backgroundColor: colors.raised, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  dateText: { fontFamily: fonts.medium, fontSize: 13, color: colors.text },
-  noteRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, paddingHorizontal: 16, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  noteInput: { flex: 1, fontFamily: fonts.regular, fontSize: 15, color: colors.text, paddingVertical: 12 },
+  datePill: { minHeight: 32, paddingHorizontal: 14, justifyContent: 'center', borderRadius: radii.pill, backgroundColor: t.colors.raised, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.line },
+  dateText: { fontFamily: fonts.medium, fontSize: 13, color: t.colors.text },
+  noteRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, paddingHorizontal: 16, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.colors.line },
+  noteInput: { flex: 1, fontFamily: fonts.regular, fontSize: 15, color: t.colors.text, paddingVertical: 12 },
   // box-none: the fade lets taps through to what scrolls behind it; only the pill catches them.
-  saveBar: { pointerEvents: 'box-none', position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 48, paddingHorizontal: space.gutter, backgroundImage: `linear-gradient(180deg, rgba(9,9,11,0) 0%, rgba(9,9,11,0.92) 55%, ${colors.bg} 100%)` },
-  saveShadow: { borderRadius: radii.pill, boxShadow: shadow },
+  saveBar: { pointerEvents: 'box-none', position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 48, paddingHorizontal: space.gutter, backgroundImage: `linear-gradient(180deg, rgba(9,9,11,0) 0%, rgba(9,9,11,0.92) 55%, ${t.colors.bg} 100%)` },
+  saveShadow: { borderRadius: radii.pill, boxShadow: t.shadow },
 });

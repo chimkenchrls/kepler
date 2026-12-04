@@ -5,7 +5,8 @@ import { type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-nativ
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, radii, shadow, space } from '../theme';
+import { radii, space, type Theme } from '../theme';
+import { useStyles, useTheme } from '../prefs';
 
 export type Target = RefObject<React.ComponentRef<typeof View> | null>;
 
@@ -26,6 +27,8 @@ export function useTabBarRoom() {
  * The + route never takes the highlight; its tabPress listener opens the add form.
  */
 export function TabBar({ state, descriptors, emitter, navigateToTab, target }: BottomTabBarProps & { target: Target | null }) {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const [slot, setSlot] = useState(0);
   const x = useSharedValue(0);
@@ -47,7 +50,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, target }: B
       <BlurView
         blurTarget={target ?? undefined}
         blurMethod={target ? 'dimezisBlurViewSdk31Plus' : 'none'}
-        tint="dark"
+        tint={t.scheme}
         intensity={60}
         style={StyleSheet.absoluteFill}
       />
@@ -71,7 +74,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, target }: B
               accessibilityLabel={options.title}
               accessibilityState={isAdd ? undefined : { selected: focused }}
             >
-              {isAdd ? <View style={styles.add}>{icon(colors.bg)}</View> : <TabIcon focused={focused} idle={icon(colors.muted)} active={icon(colors.text)} />}
+              {isAdd ? <View style={styles.add}>{icon(t.colors.bg)}</View> : <TabIcon focused={focused} idle={icon(t.colors.muted)} active={icon(t.colors.text)} />}
             </Pressable>
           );
         })}
@@ -91,7 +94,7 @@ function TabIcon({ focused, idle, active }: { focused: boolean; idle: React.Reac
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (t: Theme) => StyleSheet.create({
   bar: {
     position: 'absolute',
     left: space.gutter,
@@ -99,12 +102,12 @@ const styles = StyleSheet.create({
     height: BAR_HEIGHT,
     borderRadius: radii.pill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.line,
+    borderColor: t.colors.line,
     overflow: 'hidden',
-    boxShadow: shadow,
+    boxShadow: t.shadow,
   },
   row: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   slot: { flex: 1, height: '100%', alignItems: 'center', justifyContent: 'center' },
-  highlight: { position: 'absolute', top: (BAR_HEIGHT - DOT) / 2 - StyleSheet.hairlineWidth, width: DOT, height: DOT, borderRadius: radii.pill, backgroundColor: colors.track },
-  add: { width: DOT, height: DOT, borderRadius: radii.pill, backgroundColor: colors.text, alignItems: 'center', justifyContent: 'center' },
+  highlight: { position: 'absolute', top: (BAR_HEIGHT - DOT) / 2 - StyleSheet.hairlineWidth, width: DOT, height: DOT, borderRadius: radii.pill, backgroundColor: t.colors.track },
+  add: { width: DOT, height: DOT, borderRadius: radii.pill, backgroundColor: t.colors.text, alignItems: 'center', justifyContent: 'center' },
 });

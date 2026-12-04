@@ -10,12 +10,15 @@ import { type Category, listCategories } from '../../../db/categories';
 import { type CycleKind, lastCycleIncome } from '../../../db/daily';
 import { getSetting, type SettingKey, setSetting } from '../../../db/settings';
 import { shortDate, toLocalDate, today } from '../../../rules/dates';
-import { colors, fonts, radii, space, type } from '../../../theme';
+import { fonts, radii, space, type Theme } from '../../../theme';
+import { useStyles, useTheme } from '../../../prefs';
 
 const KINDS: [CycleKind, string][] = [['allowance', 'Allowance'], ['salary', 'Salary']];
 
 /** More → Today's number: what kind of money starts a cycle, which Income Category it is, and when it last came. */
 export default function DailySettings() {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const db = useSQLiteContext();
   const [categories, setCategories] = useState<Category[]>([]);
   const [kind, setKind] = useState<CycleKind>('allowance');
@@ -82,15 +85,15 @@ export default function DailySettings() {
             <Chip key={c.id} label={c.name} selected={cycle === c.id} onPress={() => { setCycle(c.id); setNoMatch(false); save({ cycle_category: c.id }); }} />
           ))}
         </Chips>
-        {(noMatch || !cycleName) && <Text style={type.bodySmall}>Pick the Income Category your {word} is logged in.</Text>}
+        {(noMatch || !cycleName) && <Text style={t.type.bodySmall}>Pick the Income Category your {word} is logged in.</Text>}
       </Surface>
 
       <Surface style={styles.section}>
         <Label index={3}>{`Last ${word} came on`}</Label>
         {last ? (
           <View style={styles.field}>
-            <Text style={type.body}>{shortDate(last)}</Text>
-            <Text style={type.bodySmall}>From your logged {cycleName ?? kindName}</Text>
+            <Text style={t.type.body}>{shortDate(last)}</Text>
+            <Text style={t.type.bodySmall}>From your logged {cycleName ?? kindName}</Text>
           </View>
         ) : (
           <View style={styles.dateRow}>
@@ -115,20 +118,20 @@ export default function DailySettings() {
         )}
       </Surface>
 
-      {error && <Text style={[type.body, styles.error]}>{error}</Text>}
+      {error && <Text style={[t.type.body, styles.error]}>{error}</Text>}
 
-      <Text style={type.bodySmall}>
+      <Text style={t.type.bodySmall}>
         Today&apos;s number is the money in your counted Accounts, divided by the days until your next {word}. It&apos;s set each morning; spending counts down from it.
       </Text>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (t: Theme) => StyleSheet.create({
   section: { gap: space.gap },
   field: { gap: 6 },
   dateRow: { flexDirection: 'row' },
-  datePill: { minHeight: 32, paddingHorizontal: 14, justifyContent: 'center', borderRadius: radii.pill, backgroundColor: colors.raised, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  dateText: { fontFamily: fonts.medium, fontSize: 13, color: colors.text },
-  error: { color: colors.danger },
+  datePill: { minHeight: 32, paddingHorizontal: 14, justifyContent: 'center', borderRadius: radii.pill, backgroundColor: t.colors.raised, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.line },
+  dateText: { fontFamily: fonts.medium, fontSize: 13, color: t.colors.text },
+  error: { color: t.colors.danger },
 });

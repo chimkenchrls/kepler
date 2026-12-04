@@ -6,7 +6,8 @@ import {
 import { View } from 'react-native';
 
 import { type IconKey, iconKey } from '../rules/icons';
-import { colors, radii } from '../theme';
+import { radii } from '../theme';
+import { useTheme } from '../prefs';
 
 // Kepler key → drawing. Swapping the icon library only touches this table.
 const ICONS: Record<IconKey | 'transfer', LucideIcon> = {
@@ -18,7 +19,9 @@ const ICONS: Record<IconKey | 'transfer', LucideIcon> = {
 };
 
 /** A Category's icon from its saved key, or a dot for none or an unknown key. `'transfer'` draws the Transfer arrows. */
-export function CategoryIcon({ icon, size = 20, color = colors.text }: { icon: string | null; size?: number; color?: string }) {
+export function CategoryIcon({ icon, size = 20, color }: { icon: string | null; size?: number; color?: string }) {
+  const t = useTheme();
+  color ??= t.colors.text;
   const key = icon === 'transfer' ? 'transfer' : iconKey(icon);
   if (!key) return <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}><View style={{ width: size / 3, height: size / 3, borderRadius: radii.pill, backgroundColor: color }} /></View>;
   const Icon = ICONS[key];

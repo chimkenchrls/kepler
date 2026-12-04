@@ -12,10 +12,13 @@ import type { CycleKind } from '../db/daily';
 import { setSetting } from '../db/settings';
 import { parseAmount } from '../rules/money';
 import { toLocalDate, today } from '../rules/dates';
-import { colors, space, type } from '../theme';
+import { space, type Theme } from '../theme';
+import { useStyles, useTheme } from '../prefs';
 
 /** First open on a fresh install: three skippable questions that set up today's number, then Home. */
 export default function Setup() {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const db = useSQLiteContext();
   const [step, setStep] = useState(0);
   const [kind, setKind] = useState<CycleKind>('allowance');
@@ -71,22 +74,22 @@ export default function Setup() {
 
       {step === 0 && (
         <>
-          <Text style={type.title}>Student or working?</Text>
+          <Text style={t.type.title}>Student or working?</Text>
           <Tile onPress={() => choose('allowance', 'Allowance')} accessibilityLabel="Student, I get an allowance">
-            <Text style={type.body}>Student</Text>
-            <Text style={type.bodySmall}>I get an allowance</Text>
+            <Text style={t.type.body}>Student</Text>
+            <Text style={t.type.bodySmall}>I get an allowance</Text>
           </Tile>
           <Tile onPress={() => choose('salary', 'Salary')} accessibilityLabel="Working, I get a salary">
-            <Text style={type.body}>Working</Text>
-            <Text style={type.bodySmall}>I get a salary</Text>
+            <Text style={t.type.body}>Working</Text>
+            <Text style={t.type.bodySmall}>I get a salary</Text>
           </Tile>
-          <Text style={type.bodySmall}>You can change this later in More → Today&apos;s number.</Text>
+          <Text style={t.type.bodySmall}>You can change this later in More → Today&apos;s number.</Text>
         </>
       )}
 
       {step === 1 && (
         <>
-          <Text style={type.title}>{`When did your last ${kind} come?`}</Text>
+          <Text style={t.type.title}>{`When did your last ${kind} come?`}</Text>
           <Pill label="Pick a date" onPress={() => setPicking(true)} arrow />
           {picking && (
             <DateTimePicker
@@ -99,28 +102,28 @@ export default function Setup() {
               }}
             />
           )}
-          <Text style={type.bodySmall}>Today&apos;s number divides your money by the days until the next one.</Text>
+          <Text style={t.type.bodySmall}>Today&apos;s number divides your money by the days until the next one.</Text>
         </>
       )}
 
       {step === 2 && (
         <>
-          <Text style={type.title}>How much cash do you have right now?</Text>
+          <Text style={t.type.title}>How much cash do you have right now?</Text>
           <Input value={cash} onChangeText={setCash} placeholder="₱0" keyboardType="decimal-pad" autoFocus accessibilityLabel="Cash in pesos" />
           <Pill label="Done" onPress={saveCash} arrow />
-          <Text style={type.bodySmall}>Add GCash, Maya or bank Accounts later in More → Accounts.</Text>
+          <Text style={t.type.bodySmall}>Add GCash, Maya or bank Accounts later in More → Accounts.</Text>
         </>
       )}
 
-      {error && <Text style={[type.body, styles.error]}>{error}</Text>}
+      {error && <Text style={[t.type.body, styles.error]}>{error}</Text>}
 
       <View style={styles.links}>
         <Pressable onPress={skip} hitSlop={12} accessibilityRole="button">
-          <Text style={type.label}>Skip</Text>
+          <Text style={t.type.label}>Skip</Text>
         </Pressable>
         {step === 0 && (
           <Pressable onPress={restore} hitSlop={12} accessibilityRole="button">
-            <Text style={type.label}>Already use Kepler? Restore a Backup</Text>
+            <Text style={t.type.label}>Already use Kepler? Restore a Backup</Text>
           </Pressable>
         )}
       </View>
@@ -128,7 +131,7 @@ export default function Setup() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (t: Theme) => StyleSheet.create({
   links: { gap: space.gap, alignItems: 'flex-start', marginTop: space.gap },
-  error: { color: colors.danger },
+  error: { color: t.colors.danger },
 });

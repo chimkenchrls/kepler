@@ -1,9 +1,11 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fonts, radii } from '../theme';
+import { fonts, radii, type Theme } from '../theme';
+import { useStyles } from '../prefs';
 
 /** One tappable choice in a row of chips; only one in a row is selected. */
 export function Chip({ label, selected, onPress, disabled = false }: { label: string; selected: boolean; onPress: () => void; disabled?: boolean }) {
+  const styles = useStyles(makeStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -19,14 +21,15 @@ export function Chip({ label, selected, onPress, disabled = false }: { label: st
 
 /** Wraps a row of Chips onto as many lines as needed. */
 export function Chips({ children }: { children: React.ReactNode }) {
+  const styles = useStyles(makeStyles);
   return <View style={styles.row}>{children}</View>;
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (t: Theme) => StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radii.pill, backgroundColor: colors.raised, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  selected: { backgroundColor: colors.text, borderColor: colors.text },
-  text: { fontFamily: fonts.medium, fontSize: 15, color: colors.text },
-  selectedText: { color: colors.bg },
+  chip: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radii.pill, backgroundColor: t.colors.raised, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.line },
+  selected: { backgroundColor: t.colors.text, borderColor: t.colors.text },
+  text: { fontFamily: fonts.medium, fontSize: 15, color: t.colors.text },
+  selectedText: { color: t.colors.bg },
   disabled: { opacity: 0.5 },
 });

@@ -10,11 +10,13 @@ import { Screen } from '../../../components/Screen';
 import { Label, Pill, Surface } from '../../../components/ui';
 import { getBackupStatus, openBackup, restoreBackup, summarize, writeBackup } from '../../../db/backup';
 import { SCHEMA_VERSION } from '../../../db/migrations';
-import { usePrefs } from '../../../prefs';
+import { usePrefs , useStyles, useTheme } from '../../../prefs';
 import { checkRestore, lastBackupLabel } from '../../../rules/backup';
-import { colors, type } from '../../../theme';
+import { type Theme } from '../../../theme';
 
 export default function BackupScreen() {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const db = useSQLiteContext();
   const { reload } = usePrefs();
   const [lastBackup, setLastBackup] = useState<string | null>(null);
@@ -91,7 +93,7 @@ export default function BackupScreen() {
 
       <Surface style={styles.card}>
         <Label index={2}>Back up now</Label>
-        <Text style={type.bodySmall}>Makes a file with a copy of all your data.</Text>
+        <Text style={t.type.bodySmall}>Makes a file with a copy of all your data.</Text>
         <View style={styles.pills}>
           <Pill label="Save to phone" onPress={saveToPhone} disabled={busy} arrow />
           <Pill label="Share to Drive, Messenger…" onPress={share} disabled={busy} variant="outline" />
@@ -100,13 +102,13 @@ export default function BackupScreen() {
 
       <Surface style={styles.card}>
         <Label index={3}>Restore</Label>
-        <Text style={type.bodySmall}>Replaces all your data with a Backup file. Nothing is merged.</Text>
+        <Text style={t.type.bodySmall}>Replaces all your data with a Backup file. Nothing is merged.</Text>
         <View style={styles.pills}>
           <Pill label="Restore from backup" onPress={restore} disabled={busy} variant="outline" />
         </View>
       </Surface>
 
-      {message && <Text style={[type.body, styles.message, message.error && styles.error]}>{message.text}</Text>}
+      {message && <Text style={[t.type.body, styles.message, message.error && styles.error]}>{message.text}</Text>}
     </Screen>
   );
 }
@@ -132,10 +134,10 @@ async function confirmReplace(db: SQLiteDatabase, backup: SQLiteDatabase) {
 
 const entries = (n: number) => `${n} ${n === 1 ? 'Entry' : 'Entries'}`;
 
-const styles = StyleSheet.create({
+const makeStyles = (t: Theme) => StyleSheet.create({
   card: { gap: 10 },
-  value: { ...type.title, fontSize: 24, letterSpacing: -1.2 },
+  value: { ...t.type.title, fontSize: 24, letterSpacing: -1.2 },
   pills: { gap: 10, marginTop: 6 },
   message: { paddingHorizontal: 4 },
-  error: { color: colors.danger },
+  error: { color: t.colors.danger },
 });

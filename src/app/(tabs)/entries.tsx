@@ -9,9 +9,12 @@ import { Screen } from '../../components/Screen';
 import { Surface } from '../../components/ui';
 import { type EntryRow, listEntries } from '../../db/entries';
 import { dayStamp, monthLabel, monthName, monthOf, monthRange, today } from '../../rules/dates';
-import { colors, type } from '../../theme';
+import { type Theme } from '../../theme';
+import { useStyles, useTheme } from '../../prefs';
 
 export default function EntriesScreen() {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const db = useSQLiteContext();
   const [month, setMonth] = useState(() => monthOf(today()));
   const [todayDate, setTodayDate] = useState(today);
@@ -36,7 +39,7 @@ export default function EntriesScreen() {
     <Screen header={{ title: monthName(month), right: <MonthSwitcher month={month} currentMonth={monthOf(todayDate)} onChange={setMonth} /> }}>
       {sections.length === 0 && (
         <Surface>
-          <Text style={type.bodySmall}>No Entries in {monthLabel(month)}.</Text>
+          <Text style={t.type.bodySmall}>No Entries in {monthLabel(month)}.</Text>
         </Surface>
       )}
       {sections.map((s) => {
@@ -44,8 +47,8 @@ export default function EntriesScreen() {
         return (
           <View key={s.date} style={styles.day}>
             <View style={styles.dayHead} accessibilityRole="header" accessible accessibilityLabel={`${day} ${date}`}>
-              <Text style={[type.label, styles.dayName]}>{day}</Text>
-              <Text style={type.label}>{date}</Text>
+              <Text style={[t.type.label, styles.dayName]}>{day}</Text>
+              <Text style={t.type.label}>{date}</Text>
               <View style={styles.rule} />
             </View>
             <Surface style={styles.card}>
@@ -58,10 +61,10 @@ export default function EntriesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (t: Theme) => StyleSheet.create({
   day: { gap: 8 },
   dayHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 6, paddingHorizontal: 4 },
-  dayName: { color: colors.text },
-  rule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
+  dayName: { color: t.colors.text },
+  rule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: t.colors.line },
   card: { paddingVertical: 0, paddingHorizontal: 14 },
 });

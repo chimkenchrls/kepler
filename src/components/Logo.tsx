@@ -1,12 +1,14 @@
 import Svg, { Circle, Defs, Ellipse, G, Mask, Rect } from 'react-native-svg';
 
-import { colors } from '../theme';
+import { useTheme } from '../prefs';
 
 /**
  * The Kepler mark (assets/logo.svg) redrawn for small sizes: the same orbit, sun and planet, with a heavier
  * ring and bigger dots so it reads at header size. `height` is in points; it's 5:4 wide.
  */
-export function Logo({ height = 18, color = colors.text }: { height?: number; color?: string }) {
+export function Logo({ height = 18, color }: { height?: number; color?: string }) {
+  const t = useTheme();
+  color ??= t.colors.text;
   return (
     <Svg width={(height * 700) / 560} height={height} viewBox="-350 -280 700 560" accessibilityLabel="Kepler">
       <Defs>

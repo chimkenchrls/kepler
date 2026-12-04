@@ -11,11 +11,14 @@ import { categoryLimits } from '../../../db/budget';
 import { type Category, type CategoryType, listCategories, swapCategories, unarchiveCategory } from '../../../db/categories';
 import { monthOf, today } from '../../../rules/dates';
 import { formatAmount } from '../../../rules/money';
-import { colors, fonts, radii, type as text } from '../../../theme';
+import { fonts, radii, type Theme } from '../../../theme';
+import { useStyles, useTheme } from '../../../prefs';
 
 const LISTS: [CategoryType, string][] = [['expense', 'Expense'], ['income', 'Income']];
 
 export default function CategoriesScreen() {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
   const db = useSQLiteContext();
   const [lists, setLists] = useState<Record<CategoryType, Category[]>>({ expense: [], income: [] });
   const [limits, setLimits] = useState<Map<string, number>>(new Map());
@@ -55,7 +58,7 @@ export default function CategoriesScreen() {
                     <View style={styles.iconDisc}>
                       <CategoryIcon icon={c.icon} size={18} />
                     </View>
-                    <Text style={[text.body, styles.name]} numberOfLines={1}>{c.name}</Text>
+                    <Text style={[t.type.body, styles.name]} numberOfLines={1}>{c.name}</Text>
                     {c.builtIn === 1 && <Text style={styles.tag}>BUILT-IN</Text>}
                     {limits.has(c.id) && <Text style={styles.limit}>{formatAmount(limits.get(c.id)!)}</Text>}
                   </Pressable>
@@ -66,7 +69,7 @@ export default function CategoriesScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`Move ${c.name} up`}
                   >
-                    <ChevronUp size={20} color={colors.muted} />
+                    <ChevronUp size={20} color={t.colors.muted} />
                   </Pressable>
                   <Pressable
                     onPress={() => move(list, i, i + 1)}
@@ -75,7 +78,7 @@ export default function CategoriesScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`Move ${c.name} down`}
                   >
-                    <ChevronDown size={20} color={colors.muted} />
+                    <ChevronDown size={20} color={t.colors.muted} />
                   </Pressable>
                 </View>
               ))}
@@ -89,8 +92,8 @@ export default function CategoriesScreen() {
                 accessibilityRole="button"
                 accessibilityState={{ expanded: showArchived[type] }}
               >
-                {showArchived[type] ? <ChevronUp size={18} color={colors.muted} /> : <ChevronDown size={18} color={colors.muted} />}
-                <Text style={text.label}>Archived ({archived.length})</Text>
+                {showArchived[type] ? <ChevronUp size={18} color={t.colors.muted} /> : <ChevronDown size={18} color={t.colors.muted} />}
+                <Text style={t.type.label}>Archived ({archived.length})</Text>
               </Pressable>
             )}
             {showArchived[type] && (
@@ -101,7 +104,7 @@ export default function CategoriesScreen() {
                       <View style={styles.iconDisc}>
                         <CategoryIcon icon={c.icon} size={18} />
                       </View>
-                      <Text style={[text.body, styles.name]} numberOfLines={1}>{c.name}</Text>
+                      <Text style={[t.type.body, styles.name]} numberOfLines={1}>{c.name}</Text>
                     </View>
                     <Pressable onPress={() => unarchiveCategory(db, c.id).then(load)} accessibilityRole="button" accessibilityLabel={`Unarchive ${c.name}`} hitSlop={8}>
                       <Text style={styles.link}>Unarchive</Text>
@@ -117,18 +120,18 @@ export default function CategoriesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (t: Theme) => StyleSheet.create({
   section: { gap: 10, marginBottom: 12 },
   list: { paddingVertical: 4 },
   row: { flexDirection: 'row', alignItems: 'center' },
-  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.colors.line },
   rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
-  iconDisc: { width: 36, height: 36, borderRadius: radii.pill, backgroundColor: colors.raised, alignItems: 'center', justifyContent: 'center' },
+  iconDisc: { width: 36, height: 36, borderRadius: radii.pill, backgroundColor: t.colors.raised, alignItems: 'center', justifyContent: 'center' },
   name: { flexShrink: 1 },
-  tag: { ...text.label, fontSize: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.lineStrong, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
-  limit: { ...text.mono, marginLeft: 'auto', color: colors.muted },
+  tag: { ...t.type.label, fontSize: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.lineStrong, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  limit: { ...t.type.mono, marginLeft: 'auto', color: t.colors.muted },
   arrow: { padding: 8 },
   off: { opacity: 0.3 },
   archivedToggle: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 },
-  link: { fontFamily: fonts.medium, fontSize: 15, color: colors.text, paddingLeft: 12 },
+  link: { fontFamily: fonts.medium, fontSize: 15, color: t.colors.text, paddingLeft: 12 },
 });
