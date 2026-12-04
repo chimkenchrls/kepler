@@ -23,7 +23,7 @@ import { type EntryForm, switchKind, validateEntry } from '../rules/entries';
 import { lockHint } from '../rules/lifecycle';
 import { formatAmount, parseAmount } from '../rules/money';
 import { categoryGrid } from '../rules/picker';
-import { fonts, radii, space, type Theme } from '../theme';
+import { fonts, radii, space, type Theme, THEMES } from '../theme';
 import { useAmounts, useStyles, useTheme } from '../prefs';
 
 const KINDS = [['expense', 'Expense'], ['income', 'Income'], ['transfer', 'Transfer']] as const;
@@ -32,8 +32,8 @@ type Item = { id: string; name: string; archived: number };
 type AccountRow = Item & Account & AccountTotals;
 const itemLabel = (item: Item) => (item.archived ? `${item.name} (Archived)` : item.name);
 
-// Spring for the grid opening and the sections below it moving: calm, no visible bounce.
-const layout = LinearTransition.springify().damping(26).stiffness(220);
+// Spring for the grid opening and the sections below it moving: critically damped, settles in about 220 ms.
+const layout = LinearTransition.springify().damping(36).stiffness(330);
 
 /** Adds an Entry of any kind (an Expense in ?categoryId=… when given, for Home's Quick log), or edits one when opened with ?id=… */
 export default function EntryScreen() {
@@ -54,6 +54,8 @@ export default function EntryScreen() {
   const [error, setError] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [expanded, setExpanded] = useState(false); // the Category grid's More
+  // Grid motion only after More/Less: opening Add (tens of times a day) and switching kind stay instant.
+  const [animateGrid, setAnimateGrid] = useState(false);
   const insets = useSafeAreaInsets();
   const set = (changes: Partial<EntryForm>) => setForm((f) => ({ ...f, ...changes }));
 
@@ -83,6 +85,18 @@ export default function EntryScreen() {
       setForm(loaded);
     });
   }, [db, id]);
+
+  // Motion is switched on or off a frame before the grid changes: a layout animation set in the same render as the change can miss it.
+  function toggleGrid() {
+    if (animateGrid) return setExpanded((e) => !e);
+    setAnimateGrid(true);
+    requestAnimationFrame(() => setExpanded((e) => !e));
+  }
+  function pickKind(kind: EntryForm['kind']) {
+    if (!animateGrid) return setForm((f) => switchKind(f, kind));
+    setAnimateGrid(false);
+    requestAnimationFrame(() => setForm((f) => switchKind(f, kind)));
+  }
 
   const changed = (Object.keys(form) as (keyof EntryForm)[]).some((k) => form[k] !== start[k]);
 
@@ -174,8 +188,8 @@ export default function EntryScreen() {
                 accessibilityLabel={itemLabel(a)}
                 accessibilityState={{ selected: on, disabled: locked }}
               >
-                <Text style={styles.accountName} numberOfLines={1}>{itemLabel(a)}</Text>
-                <Text style={[styles.accountBalance, balance < 0 && styles.danger]} numberOfLines={1}>{shown(balance)}</Text>
+                <Text style={[styles.accountName, on && styles.onText]} numberOfLines={1}>{itemLabel(a)}</Text>
+                <Text style={[styles.accountBalance, on && styles.onMuted, balance < 0 && (on ? styles.onDanger : styles.danger)]} numberOfLines={1}>{shown(balance)}</Text>
               </Pressable>
             </View>
           );
@@ -212,7 +226,7 @@ export default function EntryScreen() {
             <Pressable
               key={kind}
               style={({ pressed }) => [styles.segmentItem, on && styles.segmentOn, pressed && PRESSED]}
-              onPress={() => setForm((f) => switchKind(f, kind))}
+              onPress={() => pickKind(kind)}
               disabled={locked}
               accessibilityRole="radio"
               accessibilityState={{ selected: on, disabled: locked }}
@@ -225,7 +239,7 @@ export default function EntryScreen() {
       {hint && <Text style={t.type.bodySmall}>{hint}</Text>}
 
       <View style={styles.amountBlock}>
-        <Label>Amount · PHP</Label>
+        <Label>Amount</Label>
         <View style={styles.amountRow}>
           <Text style={styles.peso}>₱</Text>
           <TextInput
@@ -251,10 +265,11 @@ export default function EntryScreen() {
         picked={form.categoryId}
         onPick={(categoryId) => set({ categoryId })}
         expanded={expanded}
-        onToggle={() => setExpanded((e) => !e)}
+        animate={animateGrid}
+        onToggle={toggleGrid}
       />}
 
-      <Animated.View layout={layout} style={styles.rest}>
+      <Animated.View layout={animateGrid ? layout : undefined} style={styles.rest}>
         {accountGrid(form.accountId, (accountId) => set({ accountId }), form.kind === 'transfer' ? 'From' : 'Account')}
 
         {form.kind === 'transfer' && (
@@ -324,20 +339,20 @@ export default function EntryScreen() {
 }
 
 /** 4-column icon grid: the first 7 plus More · N, expanding in place; see rules/picker. */
-function CategoryPicker({ items, picked, onPick, expanded, onToggle }: {
-  items: (Item & { icon: string | null })[]; picked: string | null; onPick: (id: string) => void; expanded: boolean; onToggle: () => void;
+function CategoryPicker({ items, picked, onPick, expanded, animate, onToggle }: {
+  items: (Item & { icon: string | null })[]; picked: string | null; onPick: (id: string) => void; expanded: boolean; animate: boolean; onToggle: () => void;
 }) {
   const t = useTheme();
   const styles = useStyles(makeStyles);
   const { shown, more } = categoryGrid(items, picked, expanded);
   return (
-    <Animated.View layout={layout} style={styles.rest}>
+    <Animated.View layout={animate ? layout : undefined} style={styles.rest}>
       <Label>Category</Label>
       <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel="Category">
         {shown.map((c) => {
           const on = picked === c.id;
           return (
-            <Animated.View key={c.id} style={styles.cell} entering={FadeIn.duration(200)} layout={layout}>
+            <Animated.View key={c.id} style={styles.cell} entering={animate ? FadeIn.duration(200) : undefined} layout={animate ? layout : undefined}>
               <Pressable style={({ pressed }) => [styles.category, on && styles.categoryOn, pressed && PRESSED]} onPress={() => onPick(c.id)} accessibilityRole="radio" accessibilityLabel={itemLabel(c)} accessibilityState={{ selected: on }}>
                 <CategoryIcon icon={c.icon} size={20} color={on ? t.colors.bg : t.colors.text} />
                 <Text style={[styles.categoryName, on && styles.categoryNameOn]} numberOfLines={2}>{itemLabel(c)}</Text>
@@ -346,7 +361,7 @@ function CategoryPicker({ items, picked, onPick, expanded, onToggle }: {
           );
         })}
         {more !== null && (
-          <Animated.View style={styles.cell} layout={layout}>
+          <Animated.View style={styles.cell} layout={animate ? layout : undefined}>
             <Pressable style={({ pressed }) => [styles.category, styles.moreTile, pressed && PRESSED]} onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded }} accessibilityLabel={expanded ? 'Show fewer Categories' : `Show ${more} more Categories`}>
               {expanded ? <ChevronUp size={20} color={t.colors.muted} /> : <ChevronDown size={20} color={t.colors.muted} />}
               <Text style={[styles.categoryName, styles.muted]}>{expanded ? 'Less' : `More · ${more}`}</Text>
@@ -358,7 +373,10 @@ function CategoryPicker({ items, picked, onPick, expanded, onToggle }: {
   );
 }
 
-const makeStyles = (t: Theme) => StyleSheet.create({
+const makeStyles = (t: Theme) => {
+  // A selected Account is a solid tile, like a selected Category: the other look's grey and red keep 4.5:1 on it.
+  const inverse = THEMES[t.scheme === 'dark' ? 'light' : 'dark'].colors;
+  return StyleSheet.create({
   close: { width: 44, height: 44, borderRadius: radii.pill, backgroundColor: t.colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.line, alignItems: 'center', justifyContent: 'center' },
   segment: { flexDirection: 'row', padding: 4, borderRadius: radii.pill, backgroundColor: t.colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.line },
   segmentItem: { flex: 1, height: 40, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center' },
@@ -379,7 +397,10 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   categoryNameOn: { color: t.colors.bg },
   muted: { color: t.colors.muted },
   account: { gap: 6, padding: 10, borderRadius: radii.small, backgroundColor: t.colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.line },
-  accountOn: { backgroundColor: t.colors.track, borderColor: t.colors.muted },
+  accountOn: { backgroundColor: t.colors.text, borderColor: t.colors.text },
+  onText: { color: t.colors.bg },
+  onMuted: { color: inverse.muted },
+  onDanger: { color: inverse.danger },
   accountName: { fontFamily: fonts.medium, fontSize: 13, color: t.colors.text },
   accountBalance: { fontFamily: fonts.mono, fontSize: 11, fontVariant: ['tabular-nums'], color: t.colors.muted },
   danger: { color: t.colors.danger },
@@ -396,4 +417,5 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   // box-none: the fade lets taps through to what scrolls behind it; only the pill catches them.
   saveBar: { pointerEvents: 'box-none', position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 48, paddingHorizontal: space.gutter, backgroundImage: `linear-gradient(180deg, ${t.colors.bg}00 0%, ${t.colors.bg}EB 55%, ${t.colors.bg} 100%)` },
   saveShadow: { borderRadius: radii.pill, boxShadow: t.shadow },
-});
+  });
+};

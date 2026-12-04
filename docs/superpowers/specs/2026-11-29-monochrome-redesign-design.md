@@ -71,8 +71,8 @@ Approach 1 was Claude's call. The user talked about outcomes, not tools.
 | `bg` | `#09090B` | screen background (with a soft `#18181B` radial glow at the top) |
 | `surface` | `#111113` | cards and tiles |
 | `raised` | `#18181B` | tiles inside cards, the hero tile's gradient top |
-| `track` | `#27272A` | progress tracks, active tab highlight, selected Account |
-| `text` | `#F4F4F5` | primary text; also "selected" fills (white tile, Save pill) |
+| `track` | `#27272A` | progress tracks, active tab highlight |
+| `text` | `#F4F4F5` | primary text; also "selected" fills (white tile, Save pill, selected Category and Account) |
 | `muted` | `#A1A1AA` | secondary text, labels (passes 4.5:1 on `surface`) |
 | `faint` | `#71717A` | placeholders, the ₱ sign beside a big amount |
 | `decor` | `#52525B` | crosshair marks only, never text |
@@ -148,7 +148,7 @@ No pure `#000` or `#FFF` anywhere.
   - **Kind:** a segmented pill (Expense, Income, Transfer).
   - **Amount:** big, with the `₱` in `faint`.
   - **Category:** a 4-column icon grid (see "Category picker").
-  - **Account:** 4-column tiles, each showing the Account's balance.
+  - **Account:** 4-column tiles, each showing the Account's balance. The selected one is a solid tile like the selected Category (changed 2026-12-04: the grey one was easy to miss); its balance uses the other look's grey and red to keep 4.5:1.
   - **Date and Note:** one grouped card.
   - **Save:** a floating solid pill, `Save ₱40 →`, over a fade. It keeps the keyboard-Done-saves behaviour from #22.
   - **Edit mode** adds the outline Delete pill under the form. The Archived lock rules stay as they are.
@@ -194,7 +194,7 @@ No pure `#000` or `#FFF` anywhere.
 ## Category picker (entry form)
 
 - **Collapsed:** the first **7** active Categories of the kind, in the user's order, then a **"More · N"** tile. More has a chevron and an outline only, so it doesn't read as a Category.
-- **More** expands the grid in place (animated height). The last tile becomes **"Less"**.
+- **More** expands the grid in place (animated height). Only More/Less animates: opening the form and switching kind are instant (2026-12-04). The last tile becomes **"Less"**.
 - **The picked Category always shows:** if it isn't among the first 7 (for example, preselected from Quick log), it takes the 7th slot.
 - **Income** (4 Categories) and any list with 8 or fewer show every Category with no More tile.
 - **Spec change:** Categories 8 and up take two taps instead of one (Phase 1 story 26). The user accepted this on 2026-11-29.
