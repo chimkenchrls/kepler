@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { addMonths } from '../rules/dates';
 import { fonts, radii, type Theme } from '../theme';
 import { useStyles, useTheme } from '../prefs';
+import { PRESSED } from './ui';
 
 /** A small pill: ‹ 2026 › for a 'YYYY-MM' month (the screen title shows the month name). Next stops at the current month. */
 export function MonthSwitcher({ month, currentMonth, onChange }: { month: string; currentMonth: string; onChange: (month: string) => void }) {
@@ -12,7 +13,7 @@ export function MonthSwitcher({ month, currentMonth, onChange }: { month: string
   const atCurrentMonth = month >= currentMonth;
   return (
     <View style={styles.switcher}>
-      <Pressable onPress={() => onChange(addMonths(month, -1))} accessibilityRole="button" accessibilityLabel="Previous month" style={styles.button}>
+      <Pressable onPress={() => onChange(addMonths(month, -1))} accessibilityRole="button" accessibilityLabel="Previous month" style={({ pressed }) => [styles.button, pressed && PRESSED]}>
         <ChevronLeft size={16} color={t.colors.text} />
       </Pressable>
       <Text style={styles.year}>{month.slice(0, 4)}</Text>
@@ -22,7 +23,7 @@ export function MonthSwitcher({ month, currentMonth, onChange }: { month: string
         accessibilityRole="button"
         accessibilityLabel="Next month"
         accessibilityState={{ disabled: atCurrentMonth }}
-        style={styles.button}
+        style={({ pressed }) => [styles.button, pressed && PRESSED]}
       >
         <ChevronRight size={16} color={atCurrentMonth ? t.colors.decor : t.colors.text} />
       </Pressable>

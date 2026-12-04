@@ -87,12 +87,12 @@ export default function BackupScreen() {
   return (
     <Screen header={{ title: 'Backup', back: 'SETTINGS' }}>
       <Surface style={styles.card}>
-        <Label index={1}>Last backup</Label>
+        <Label>Last backup</Label>
         <Text style={styles.value}>{lastBackupLabel(lastBackup, new Date())}</Text>
       </Surface>
 
       <Surface style={styles.card}>
-        <Label index={2}>Back up now</Label>
+        <Label>Back up now</Label>
         <Text style={t.type.bodySmall}>Makes a file with a copy of all your data.</Text>
         <View style={styles.pills}>
           <Pill label="Save to phone" onPress={saveToPhone} disabled={busy} arrow />
@@ -101,7 +101,7 @@ export default function BackupScreen() {
       </Surface>
 
       <Surface style={styles.card}>
-        <Label index={3}>Restore</Label>
+        <Label>Restore</Label>
         <Text style={t.type.bodySmall}>Replaces all your data with a Backup file. Nothing is merged.</Text>
         <View style={styles.pills}>
           <Pill label="Restore from backup" onPress={restore} disabled={busy} variant="outline" />

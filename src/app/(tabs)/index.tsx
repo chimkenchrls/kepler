@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CategoryIcon } from '../../components/CategoryIcon';
 import { EntryItem } from '../../components/EntryItem';
 import { Screen } from '../../components/Screen';
-import { Label, ProgressTrack, Surface, Tag, Tile } from '../../components/ui';
+import { Label, ProgressTrack, Surface, Tag, Tile, PRESSED } from '../../components/ui';
 import { type Account, listAccounts } from '../../db/accounts';
 import { monthSpending } from '../../db/budget';
 import { type Category, listCategories } from '../../db/categories';
@@ -81,7 +81,7 @@ export default function HomeScreen() {
 
       <Surface style={styles.stack}>
         <View style={styles.between}>
-          <Label index={4}>Quick log</Label>
+          <Label>Quick log</Label>
           <Text style={styles.small}>TAP · TYPE · SAVE</Text>
         </View>
         <View style={styles.quickRow}>
@@ -103,8 +103,8 @@ export default function HomeScreen() {
 
       <Surface style={styles.month}>
         <View style={[styles.between, styles.monthHead]}>
-          <Label index={5}>This month</Label>
-          <Pressable onPress={() => router.navigate('/entries')} accessibilityRole="button" accessibilityLabel="See all Entries" hitSlop={12} style={styles.seeAll}>
+          <Label>This month</Label>
+          <Pressable onPress={() => router.navigate('/entries')} accessibilityRole="button" accessibilityLabel="See all Entries" hitSlop={12} style={({ pressed }) => [styles.seeAll, pressed && PRESSED]}>
             <Text style={styles.seeAllText}>SEE ALL</Text>
             <ArrowUpRight size={12} color={t.colors.text} />
           </Pressable>
@@ -132,7 +132,7 @@ function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind
   return (
     <Tile onPress={open.go} style={styles.hero} accessibilityHint={open.hint}>
       <View style={styles.between}>
-        <Label index={1}>Today</Label>
+        <Label>Today</Label>
         {daily.state === 'ok' && <Tag>{`${daily.daysLeft} DAY${daily.daysLeft === 1 ? '' : 'S'} TO ${WORD}`}</Tag>}
         {daily.state === 'due' && <Tag>{`${WORD} DUE TODAY`}</Tag>}
         {daily.state === 'late' && <Tag tone="danger">{`${WORD} LATE`}</Tag>}
@@ -180,7 +180,7 @@ function OverTile({ spending }: { spending: MonthSpending }) {
   const lines = spending.limits.length + (everythingElse(spending) ? 1 : 0);
   return (
     <Tile grow onPress={() => router.navigate('/budget')} style={styles.half} accessibilityHint="Opens Budget">
-      <Label index={2}>Over</Label>
+      <Label>Over</Label>
       {lines === 0 ? (
         <Text style={styles.halfText}>No limits set ›</Text>
       ) : over.length === 0 ? (
@@ -213,7 +213,7 @@ function AccountsTile({ accounts }: { accounts: (Account & AccountTotals)[] }) {
   return (
     <Tile grow onPress={() => router.navigate('/accounts')} style={styles.half} accessibilityHint="Opens Accounts">
       <View style={styles.between}>
-        <Label index={3}>Accounts</Label>
+        <Label>Accounts</Label>
         <ArrowUpRight size={14} color={t.colors.muted} />
       </View>
       <Text style={[styles.total, total < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={label(total)}>{amount(total)}</Text>
@@ -258,8 +258,8 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   quick: { height: 84, padding: 4, borderRadius: radii.small, backgroundColor: t.colors.raised, alignItems: 'center', justifyContent: 'center', gap: 8 },
   quickName: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 14, color: t.colors.muted, textAlign: 'center' },
   month: { paddingBottom: 4 },
-  monthHead: { paddingBottom: 8 },
-  seeAll: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  monthHead: { paddingBottom: 0 },
+  seeAll: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 48 }, // Android's 48 dp tap size
   seeAllText: { fontFamily: fonts.mono, fontSize: 11, letterSpacing: 0.88, color: t.colors.text },
   empty: { paddingVertical: 12 },
 });

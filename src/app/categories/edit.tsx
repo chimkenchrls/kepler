@@ -5,7 +5,7 @@ import { Alert, Pressable, StyleSheet, Text, ToastAndroid, View } from 'react-na
 
 import { CategoryIcon } from '../../components/CategoryIcon';
 import { Screen } from '../../components/Screen';
-import { Input, Label, Pill, Surface } from '../../components/ui';
+import { Input, Label, Pill, Surface, PRESSED } from '../../components/ui';
 import { addCategory, archiveCategory, type CategoryType, deleteCategory, listCategories, updateCategory } from '../../db/categories';
 import { ICON_KEYS, iconKey } from '../../rules/icons';
 import { removal } from '../../rules/lifecycle';
@@ -85,7 +85,7 @@ export default function CategoryForm() {
       {!id && <Text style={[t.type.bodySmall, styles.note]}>New Categories start with the dot. Pick an icon if you like.</Text>}
 
       <Surface style={styles.card}>
-        <Label index={1}>Icon</Label>
+        <Label>Icon</Label>
         <View style={styles.grid} accessibilityRole="radiogroup">
           {ICON_KEYS.map((key) => {
             const selected = iconKey(icon) === key;
@@ -94,7 +94,7 @@ export default function CategoryForm() {
                 <Pressable
                   // Tapping the picked icon again goes back to the dot.
                   onPress={() => setIcon(selected ? null : key)}
-                  style={[styles.iconTile, selected && styles.iconTileOn]}
+                  style={({ pressed }) => [styles.iconTile, selected && styles.iconTileOn, pressed && PRESSED]}
                   accessibilityRole="radio"
                   accessibilityLabel={key}
                   accessibilityState={{ selected }}

@@ -12,7 +12,7 @@ import { fonts, radii, space, type Theme } from '../theme';
 import { useAmounts, useStyles, useTheme } from '../prefs';
 import { Logo } from './Logo';
 import { TabBarContext } from './TabBar';
-import { Label, Tile } from './ui';
+import { Label, Tile, PRESSED } from './ui';
 
 /**
  * A main screen (`title`): the fixed bar (logo, KEPLER, gear, bell), then a screen header that scrolls with the
@@ -76,7 +76,7 @@ function GlassHeader({ header, target, onHeight }: { header: Header; target: Ref
         <View style={styles.compactRow}>
           <Logo height={18} />
           <Text style={styles.brand} numberOfLines={1}>KEPLER</Text>
-          <Pressable onPress={() => router.navigate('/settings')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Settings" style={styles.icon}>
+          <Pressable onPress={() => router.navigate('/settings')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Settings" style={({ pressed }) => [styles.icon, pressed && PRESSED]}>
             <Settings size={20} color={t.colors.text} />
           </Pressable>
           <BellButton />
@@ -84,7 +84,7 @@ function GlassHeader({ header, target, onHeight }: { header: Header; target: Ref
       ) : (
         <View style={styles.compactRow}>
           {header.back ? (
-            <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back">
+            <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back" style={({ pressed }) => pressed && PRESSED}>
               <ArrowLeft size={22} color={t.colors.text} />
             </Pressable>
           ) : (header.left ?? <Logo height={18} />)}
@@ -115,7 +115,7 @@ function BellButton() {
 
   return (
     <>
-      <Pressable onPress={() => setOpen(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel={count > 0 ? `Alerts, ${count} new` : 'Alerts'} style={styles.icon}>
+      <Pressable onPress={() => setOpen(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel={count > 0 ? `Alerts, ${count} new` : 'Alerts'} style={({ pressed }) => [styles.icon, pressed && PRESSED]}>
         <Bell size={20} color={t.colors.text} />
         {count > 0 && <View style={styles.dot} />}
       </Pressable>
@@ -125,7 +125,7 @@ function BellButton() {
           <View style={styles.card} accessibilityViewIsModal>
             <View style={styles.cardHeader}>
               <Label>ALERTS</Label>
-              <Pressable onPress={() => setOpen(false)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
+              <Pressable onPress={() => setOpen(false)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close" style={({ pressed }) => pressed && PRESSED}>
                 <X size={20} color={t.colors.text} />
               </Pressable>
             </View>
@@ -154,7 +154,7 @@ function ScreenHeader({ title, back, right }: { title: string; back?: string; ri
   return (
     <View style={styles.screenHeader}>
       {back !== undefined && (
-        <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back" style={styles.backLink}>
+        <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back" style={({ pressed }) => [styles.backLink, pressed && PRESSED]}>
           <ArrowLeft size={14} color={t.colors.muted} />
           <Text style={t.type.label}>{back}</Text>
         </Pressable>

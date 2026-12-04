@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Chip, Chips } from '../../components/Chip';
 import { Screen } from '../../components/Screen';
-import { Label, Surface } from '../../components/ui';
+import { Label, Surface, PRESSED } from '../../components/ui';
 import { type Category, listCategories } from '../../db/categories';
 import { type CycleKind, lastCycleIncome } from '../../db/daily';
 import { getSetting, type SettingKey, setSetting } from '../../db/settings';
@@ -70,7 +70,7 @@ export default function DailySettings() {
   return (
     <Screen header={{ title: "Today's number", back: 'SETTINGS' }}>
       <Surface style={styles.section}>
-        <Label index={1}>Money comes in as</Label>
+        <Label>Money comes in as</Label>
         <Chips>
           {KINDS.map(([k, name]) => (
             <Chip key={k} label={name} selected={kind === k} onPress={() => chooseKind(k, name)} />
@@ -79,7 +79,7 @@ export default function DailySettings() {
       </Surface>
 
       <Surface style={styles.section}>
-        <Label index={2}>Which Income starts a new cycle</Label>
+        <Label>Which Income starts a new cycle</Label>
         <Chips>
           {categories.map((c) => (
             <Chip key={c.id} label={c.name} selected={cycle === c.id} onPress={() => { setCycle(c.id); setNoMatch(false); save({ cycle_category: c.id }); }} />
@@ -89,7 +89,7 @@ export default function DailySettings() {
       </Surface>
 
       <Surface style={styles.section}>
-        <Label index={3}>{`Last ${word} came on`}</Label>
+        <Label>{`Last ${word} came on`}</Label>
         {last ? (
           <View style={styles.field}>
             <Text style={t.type.body}>{shortDate(last)}</Text>
@@ -97,7 +97,7 @@ export default function DailySettings() {
           </View>
         ) : (
           <View style={styles.dateRow}>
-            <Pressable style={styles.datePill} onPress={() => setPicking(true)} accessibilityRole="button" accessibilityHint="Opens a calendar">
+            <Pressable style={({ pressed }) => [styles.datePill, pressed && PRESSED]} onPress={() => setPicking(true)} accessibilityRole="button" accessibilityHint="Opens a calendar">
               <Text style={styles.dateText}>{since ? shortDate(since) : 'Pick a date'}</Text>
             </Pressable>
           </View>

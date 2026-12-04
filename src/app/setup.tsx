@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '../components/Screen';
-import { Input, Label, Pill, Tile } from '../components/ui';
+import { Input, Label, Pill, Tile, PRESSED } from '../components/ui';
 import { addAccount, listAccounts, updateAccount } from '../db/accounts';
 import { listCategories } from '../db/categories';
 import type { CycleKind } from '../db/daily';
@@ -72,7 +72,7 @@ export default function Setup() {
 
   return (
     <Screen header={{ crumb: 'KEPLER / SETUP' }}>
-      <Label index={step + 1}>{`Step ${step + 1} of 4`}</Label>
+      <Label>{`Step ${step + 1} of 4`}</Label>
 
       {step === 0 && (
         <>
@@ -128,11 +128,11 @@ export default function Setup() {
       {error && <Text style={[t.type.body, styles.error]}>{error}</Text>}
 
       <View style={styles.links}>
-        <Pressable onPress={skip} hitSlop={12} accessibilityRole="button">
+        <Pressable onPress={skip} accessibilityRole="button" style={({ pressed }) => [styles.link, pressed && PRESSED]}>
           <Text style={t.type.label}>Skip</Text>
         </Pressable>
         {step === 0 && (
-          <Pressable onPress={restore} hitSlop={12} accessibilityRole="button">
+          <Pressable onPress={restore} accessibilityRole="button" style={({ pressed }) => [styles.link, pressed && PRESSED]}>
             <Text style={t.type.label}>Already use Kepler? Restore a Backup</Text>
           </Pressable>
         )}
@@ -142,6 +142,7 @@ export default function Setup() {
 }
 
 const makeStyles = (t: Theme) => StyleSheet.create({
-  links: { gap: space.gap, alignItems: 'flex-start', marginTop: space.gap },
+  links: { alignItems: 'flex-start', marginTop: space.gap },
+  link: { minHeight: 48, justifyContent: 'center' }, // Android's 48 dp tap size
   error: { color: t.colors.danger },
 });

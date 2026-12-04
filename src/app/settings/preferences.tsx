@@ -49,7 +49,7 @@ export default function Preferences() {
   return (
     <Screen header={{ title: 'Preferences', back: 'SETTINGS' }}>
       <Surface style={styles.section}>
-        <Label index={1}>Name</Label>
+        <Label>Name</Label>
         <Input
           value={name}
           onChangeText={(text) => {
@@ -65,7 +65,7 @@ export default function Preferences() {
         <Text style={t.type.bodySmall}>Home says hi with it.</Text>
       </Surface>
       <Surface style={styles.section}>
-        <Label index={2}>Look</Label>
+        <Label>Look</Label>
         <Chips>
           {LOOKS.map((l) => (
             <Chip key={l.value} label={l.label} selected={prefs.themeSetting === l.value} onPress={() => prefs.setThemeSetting(l.value)} />
@@ -74,7 +74,7 @@ export default function Preferences() {
         <Text style={t.type.bodySmall}>Match phone follows your phone&apos;s light or dark setting.</Text>
       </Surface>
       <Surface style={styles.section}>
-        <Label index={3}>App lock</Label>
+        <Label>App lock</Label>
         <Chips>
           <Chip label="On" selected={prefs.appLock} disabled={!canLock} onPress={lockOn} />
           <Chip label="Off" selected={!prefs.appLock} disabled={!canLock} onPress={() => prefs.setAppLock(false)} />
@@ -84,7 +84,7 @@ export default function Preferences() {
         </Text>
       </Surface>
       <Surface style={styles.section}>
-        <Label index={4}>Hide balances</Label>
+        <Label>Hide balances</Label>
         <Chips>
           <Chip label="On" selected={prefs.hideBalances} onPress={() => prefs.setHideBalances(true)} />
           <Chip label="Off" selected={!prefs.hideBalances} onPress={() => prefs.setHideBalances(false)} />

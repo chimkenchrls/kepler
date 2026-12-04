@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ACCOUNT_KINDS } from '../../components/accountKinds';
 import { Screen } from '../../components/Screen';
-import { Label, Pill, Surface, Tag, Tile } from '../../components/ui';
+import { Label, Pill, Surface, Tag, Tile, PRESSED } from '../../components/ui';
 import { listAccounts, unarchiveAccount } from '../../db/accounts';
 import { currentBalance } from '../../rules/balance';
 import { fonts, radii, space, type Theme } from '../../theme';
@@ -33,13 +33,13 @@ export default function AccountsScreen() {
   return (
     <Screen header={{ title: 'Accounts' }}>
         <Surface style={styles.hero}>
-          <Label index={1}>Net worth</Label>
+          <Label>Net worth</Label>
           <Text style={[t.type.heroAmount, styles.heroAmount, total < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={label(total)}>
             {amount(total)}
           </Text>
         </Surface>
 
-      {accounts.map((a, i) => {
+      {accounts.map((a) => {
         const balance = currentBalance(a);
         return (
           <Tile
@@ -50,7 +50,7 @@ export default function AccountsScreen() {
             accessibilityHint="Edits this Account"
           >
             <View style={styles.tileText}>
-              <Label index={i + 2}>{ACCOUNT_KINDS[a.kind].label}</Label>
+              <Label>{ACCOUNT_KINDS[a.kind].label}</Label>
               <Text style={styles.name} numberOfLines={1}>{a.name}</Text>
               {a.inDaily === 0 && <View style={styles.tag}><Tag tone="muted">NOT IN TODAY&apos;S NUMBER</Tag></View>}
             </View>
@@ -62,7 +62,7 @@ export default function AccountsScreen() {
       <Pill label="Add an Account" variant="outline" onPress={() => router.push('/accounts/edit')} />
 
       {archived.length > 0 && (
-        <Pressable style={styles.archivedToggle} onPress={() => setShowArchived((s) => !s)} accessibilityRole="button" accessibilityState={{ expanded: showArchived }}>
+        <Pressable style={({ pressed }) => [styles.archivedToggle, pressed && PRESSED]} onPress={() => setShowArchived((s) => !s)} accessibilityRole="button" accessibilityState={{ expanded: showArchived }}>
           {showArchived ? <ChevronUp size={18} color={t.colors.muted} /> : <ChevronDown size={18} color={t.colors.muted} />}
           <Text style={t.type.label}>Archived ({archived.length})</Text>
         </Pressable>
@@ -76,7 +76,7 @@ export default function AccountsScreen() {
                 <Label>{ACCOUNT_KINDS[a.kind].label}</Label>
                 <Text style={t.type.bodySmall} numberOfLines={1}>{a.name}</Text>
               </View>
-              <Pressable onPress={() => unarchiveAccount(db, a.id).then(load)} accessibilityRole="button" accessibilityLabel={`Unarchive ${a.name}`} hitSlop={8}>
+              <Pressable onPress={() => unarchiveAccount(db, a.id).then(load)} accessibilityRole="button" accessibilityLabel={`Unarchive ${a.name}`} hitSlop={8} style={({ pressed }) => pressed && PRESSED}>
                 <Text style={styles.link}>Unarchive</Text>
               </Pressable>
             </View>

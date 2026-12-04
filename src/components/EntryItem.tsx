@@ -5,6 +5,7 @@ import type { EntryRow } from '../db/entries';
 import { HIDDEN_AMOUNT } from '../rules/money';
 import { fonts, radii, type Theme } from '../theme';
 import { useAmounts, useStyles, useTheme } from '../prefs';
+import { PRESSED } from './ui';
 import { CategoryIcon } from './CategoryIcon';
 
 /** − for an Expense, + for an Income, no sign for a Transfer: its money stays in the user's Accounts. */
@@ -21,7 +22,7 @@ export function EntryItem({ entry: e, divider = false }: { entry: EntryRow; divi
   const { amount } = useAmounts();
   const transfer = e.kind === 'transfer';
   return (
-    <Pressable style={[styles.row, divider && styles.divider]} onPress={() => router.push({ pathname: '/entry', params: { id: e.id } })} accessibilityRole="button">
+    <Pressable style={({ pressed }) => [styles.row, divider && styles.divider, pressed && PRESSED]} onPress={() => router.push({ pathname: '/entry', params: { id: e.id } })} accessibilityRole="button">
       <View style={styles.disc}>
         <CategoryIcon icon={transfer ? 'transfer' : e.categoryIcon} size={17} />
       </View>

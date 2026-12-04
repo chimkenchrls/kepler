@@ -89,7 +89,7 @@ No pure `#000` or `#FFF` anywhere.
   - headings and big amounts: 600, letter spacing about −0.05em;
   - body: 15–16, 400/500.
 - **Geist Mono** 400/500 for:
-  - labels: 10–11, uppercase, tracking 0.08em, numbered like `01 / LEFT THIS MONTH`;
+  - labels: 11, uppercase, tracking 0.08em, not numbered (`TODAY`, not `01 / TODAY`; the numbering was dropped on 2026-12-04 as noise);
   - amounts in lists, with tabular figures.
 - **Sizes:**
   - hero amount 64 (Home), 52 (Budget);
@@ -113,8 +113,10 @@ No pure `#000` or `#FFF` anywhere.
 
 ### Motion
 
-- **Press:** the border goes from `line` to `lineStrong`, and the item springs to a 0.97 scale and back. This stands in for the mockup's hover effects; phones have no hover, and the pointer-following spotlight is dropped.
-- **Durations:** about 200 ms for colour changes, and springs for scale and movement (Reanimated).
+- **Press (Tile, Pill):** the border goes from `line` to `lineStrong`, and the item shrinks about 3 px (0.97 scale at most), on the UI thread with Reanimated: 100 ms in, 150 ms out, strong ease-out. Phones have no hover, and the pointer-following spotlight is dropped.
+- **Press (everything else):** rows, chips, grid tiles and icon buttons dim to 60% opacity while pressed, with no animation: they are tapped many times a day (changed 2026-12-04).
+- **Haptics:** one Android "confirm" buzz when an Entry is saved or deleted. None on the tab bar or +, which are tapped too often.
+- **Durations:** under 300 ms. Springs are critically damped (no bounce). Reanimated obeys the phone's Remove animations setting by default; keep it that way.
 
 ## Components
 
@@ -123,7 +125,7 @@ No pure `#000` or `#FFF` anywhere.
 | `Screen` | the background with its glow, the grain overlay, the `BlurTargetView` and safe areas |
 | `GlassHeader` | the frosted header: a mono breadcrumb (`KEPLER / BUDGET`) and a title, with an optional right side (the month switcher) |
 | `Surface` / `Tile` | a card with a hairline border and top highlight; `Tile` is pressable, with the press state |
-| `Label` | the mono uppercase label, with an optional index (`02 / CATEGORY`) |
+| `Label` | the mono uppercase label (`CATEGORY`) |
 | `Pill` | a pill button. Solid (off-white with dark text and an optional arrow in a dark circle, like `Save ₱40 →`) or outline |
 | `MonthSwitcher` | restyled as a small pill with chevrons and the year (the month name is the screen title) |
 | `ProgressTrack` | a 4–6 px rounded track with a fill; the fill is red when over |
@@ -134,7 +136,7 @@ No pure `#000` or `#FFF` anywhere.
 
 - **Home (bento):**
   - **Header:** a glass header with `KEPLER` and the date.
-  - **Hero tile:** `01 / LEFT THIS MONTH`, a "% used" pill, the big amount, a track, then spent and budget in mono. Tapping it opens Budget. With no budget set, the hero says "Set a monthly budget ›".
+  - **Hero tile:** `LEFT THIS MONTH`, a "% used" pill, the big amount, a track, then spent and budget in mono. Tapping it opens Budget. With no budget set, the hero says "Set a monthly budget ›".
   - **Two half tiles side by side:**
     - **Over:** each over line, with a red dot. When nothing is over: "All limits on track". With no limits set: "No limits set ›", which opens Budget.
     - **Accounts:** the total and up to 4 Accounts with balances, then "+N more". Tapping it opens Accounts.
@@ -153,7 +155,7 @@ No pure `#000` or `#FFF` anywhere.
 - **Budget:**
   - **Title:** the month name, with the month-switcher pill.
   - **Hero:** `₱X left` and a **split bar**: one segment per Category limit plus Everything else, each segment as wide as its limit, filled by what it spent, red when over. Under it, budget, spent and % used in mono.
-  - **Limit tiles:** each with an index, the name, a status pill (`₱500 OVER` in red, or `₱760 LEFT`), a track and spent/limit.
+  - **Limit tiles:** each with the name, a status pill (`₱500 OVER` in red, or `₱760 LEFT`), a track and spent/limit.
   - **Actions:** two pills, `Change budget` (outline) and `Add limit →` (solid).
   - The forms open in place, as today, restyled.
 - **Entries:**

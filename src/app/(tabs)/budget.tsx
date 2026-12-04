@@ -112,16 +112,15 @@ export default function BudgetScreen() {
       {spending && budget !== null && !openForm && (
         <>
           <Hero spending={spending} budget={budget} />
-          {limits.map((l, i) => (
+          {limits.map((l) => (
             <LimitTile
               key={l.categoryId}
-              index={i + 2}
               name={l.name}
               line={l}
               onPress={isCurrent ? () => open({ kind: 'limit', categoryId: l.categoryId, adding: false }, l.limit) : undefined}
             />
           ))}
-          {rest && <LimitTile index={limits.length + 2} name="Everything else" line={rest} />}
+          {rest && <LimitTile name="Everything else" line={rest} />}
           {isCurrent && (
             <View style={styles.row}>
               <Pill label="Change budget" variant="outline" grow onPress={() => open({ kind: 'budget' }, budget)} />
@@ -142,7 +141,7 @@ export default function BudgetScreen() {
             <Text style={t.type.bodySmall}>From {monthLabel(month)} on. Earlier months keep theirs.</Text>
             {openForm.kind === 'limit' && openForm.adding && (
               <View style={styles.field}>
-                <Label index={1}>Category</Label>
+                <Label>Category</Label>
                 <Chips>
                   {unlimited.map((c) => (
                     <Chip key={c.id} label={c.name} selected={openForm.categoryId === c.id} onPress={() => setForm({ ...openForm, categoryId: c.id })} />
@@ -151,7 +150,7 @@ export default function BudgetScreen() {
               </View>
             )}
             <View style={styles.field}>
-              <Label index={openForm.kind === 'limit' && openForm.adding ? 2 : 1}>Amount (₱)</Label>
+              <Label>Amount (₱)</Label>
               <Input value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="e.g. 10,000" accessibilityLabel="Amount in pesos" />
             </View>
             {error && <Text style={[t.type.body, styles.danger]}>{text(error)}</Text>}
@@ -180,7 +179,7 @@ function Hero({ spending, budget }: { spending: MonthSpending; budget: number })
   const bar = splitBar(spending);
   return (
       <Surface style={styles.hero}>
-        <Label index={1}>Monthly budget</Label>
+        <Label>Monthly budget</Label>
         <View style={styles.amountRow}>
           <Text style={[t.type.budgetAmount, styles.heroAmount, over && styles.danger]} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={label(Math.abs(left))}>
             {amount(Math.abs(left))}
@@ -219,15 +218,14 @@ function Stat({ label, value, divider = false }: { label: string; value: string;
   );
 }
 
-/** A limit (or Everything else): index, name, `₱X LEFT` or red `₱X OVER`, a track and spent / limit. Tappable when it can be changed. */
-function LimitTile({ index, name, line, onPress }: { index: number; name: string; line: { limit: number; spent: number }; onPress?: () => void }) {
+/** A limit (or Everything else): name, `₱X LEFT` or red `₱X OVER`, a track and spent / limit. Tappable when it can be changed. */
+function LimitTile({ name, line, onPress }: { name: string; line: { limit: number; spent: number }; onPress?: () => void }) {
   const styles = useStyles(makeStyles);
   const { amount } = useAmounts();
   const over = line.spent > line.limit;
   const content = (
     <>
       <View style={styles.tileTop}>
-        <Text style={styles.monoSmall}>{String(index).padStart(2, '0')}</Text>
         <Text style={styles.name} numberOfLines={1}>{name}</Text>
         <Tag tone={over ? 'danger' : 'muted'}>{over ? `${amount(line.spent - line.limit)} OVER` : `${amount(line.limit - line.spent)} LEFT`}</Tag>
       </View>

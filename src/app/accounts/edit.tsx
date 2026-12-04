@@ -84,12 +84,12 @@ export default function AccountForm() {
     <Screen header={{ crumb: id ? 'KEPLER / EDIT ACCOUNT' : 'KEPLER / NEW ACCOUNT', back: true }}>
       <Surface style={styles.form}>
         <View style={styles.field}>
-          <Label index={1}>Name</Label>
+          <Label>Name</Label>
           <Input value={name} onChangeText={setName} placeholder="e.g. BPI Savings" autoFocus={!id} accessibilityLabel="Name" />
         </View>
 
         <View style={styles.field}>
-          <Label index={2}>Kind</Label>
+          <Label>Kind</Label>
           <Chips>
             {(Object.keys(ACCOUNT_KINDS) as AccountKind[]).map((k) => (
               <Chip key={k} label={ACCOUNT_KINDS[k].label} selected={kind === k} onPress={() => setKind(k)} />
@@ -98,13 +98,13 @@ export default function AccountForm() {
         </View>
 
         <View style={styles.field}>
-          <Label index={3}>Starting balance (₱)</Label>
+          <Label>Starting balance (₱)</Label>
           <Input value={balanceText} onChangeText={setBalanceText} keyboardType="decimal-pad" selectTextOnFocus accessibilityLabel="Starting balance in pesos" />
           <Text style={t.type.bodySmall}>What the Account holds today. It doesn&apos;t count as Income.</Text>
         </View>
 
         <View style={styles.field}>
-          <Label index={4}>Counts toward today&apos;s number</Label>
+          <Label>Counts toward today&apos;s number</Label>
           <Chips>
             <Chip label="Yes" selected={inDaily === 1} onPress={() => setInDaily(1)} />
             <Chip label="No" selected={inDaily === 0} onPress={() => setInDaily(0)} />

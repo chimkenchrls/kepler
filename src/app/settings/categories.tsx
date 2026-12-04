@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CategoryIcon } from '../../components/CategoryIcon';
 import { Screen } from '../../components/Screen';
-import { Label, Pill, Surface } from '../../components/ui';
+import { Label, Pill, Surface, PRESSED } from '../../components/ui';
 import { categoryLimits } from '../../db/budget';
 import { type Category, type CategoryType, listCategories, swapCategories, unarchiveCategory } from '../../db/categories';
 import { monthOf, today } from '../../rules/dates';
@@ -40,17 +40,17 @@ export default function CategoriesScreen() {
 
   return (
     <Screen header={{ title: 'Categories', back: 'SETTINGS' }}>
-      {LISTS.map(([type, title], n) => {
+      {LISTS.map(([type, title]) => {
         const active = lists[type].filter((c) => !c.archived);
         const archived = lists[type].filter((c) => c.archived);
         return (
           <View key={type} style={styles.section}>
-            <Label index={n + 1}>{title}</Label>
+            <Label>{title}</Label>
             <Surface style={styles.list}>
               {active.map((c, i, list) => (
                 <View key={c.id} style={[styles.row, i > 0 && styles.divider]}>
                   <Pressable
-                    style={styles.rowMain}
+                    style={({ pressed }) => [styles.rowMain, pressed && PRESSED]}
                     onPress={() => router.push({ pathname: '/categories/edit', params: { id: c.id, type } })}
                     accessibilityRole="button"
                     accessibilityLabel={`Edit ${c.name}`}
@@ -65,7 +65,7 @@ export default function CategoriesScreen() {
                   <Pressable
                     onPress={() => move(list, i, i - 1)}
                     disabled={i === 0}
-                    style={[styles.arrow, i === 0 && styles.off]}
+                    style={({ pressed }) => [styles.arrow, i === 0 && styles.off, pressed && PRESSED]}
                     accessibilityRole="button"
                     accessibilityLabel={`Move ${c.name} up`}
                   >
@@ -74,7 +74,7 @@ export default function CategoriesScreen() {
                   <Pressable
                     onPress={() => move(list, i, i + 1)}
                     disabled={i === list.length - 1}
-                    style={[styles.arrow, i === list.length - 1 && styles.off]}
+                    style={({ pressed }) => [styles.arrow, i === list.length - 1 && styles.off, pressed && PRESSED]}
                     accessibilityRole="button"
                     accessibilityLabel={`Move ${c.name} down`}
                   >
@@ -87,7 +87,7 @@ export default function CategoriesScreen() {
 
             {archived.length > 0 && (
               <Pressable
-                style={styles.archivedToggle}
+                style={({ pressed }) => [styles.archivedToggle, pressed && PRESSED]}
                 onPress={() => setShowArchived((s) => ({ ...s, [type]: !s[type] }))}
                 accessibilityRole="button"
                 accessibilityState={{ expanded: showArchived[type] }}
@@ -106,7 +106,7 @@ export default function CategoriesScreen() {
                       </View>
                       <Text style={[t.type.body, styles.name]} numberOfLines={1}>{c.name}</Text>
                     </View>
-                    <Pressable onPress={() => unarchiveCategory(db, c.id).then(load)} accessibilityRole="button" accessibilityLabel={`Unarchive ${c.name}`} hitSlop={8}>
+                    <Pressable onPress={() => unarchiveCategory(db, c.id).then(load)} accessibilityRole="button" accessibilityLabel={`Unarchive ${c.name}`} hitSlop={8} style={({ pressed }) => pressed && PRESSED}>
                       <Text style={styles.link}>Unarchive</Text>
                     </Pressable>
                   </View>
@@ -130,7 +130,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   name: { flexShrink: 1 },
   tag: { ...t.type.label, fontSize: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.lineStrong, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   limit: { ...t.type.mono, marginLeft: 'auto', color: t.colors.muted },
-  arrow: { padding: 8 },
+  arrow: { padding: 14 }, // 20 px icon + 28 = the 48 dp Android tap size
   off: { opacity: 0.3 },
   archivedToggle: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 },
   link: { fontFamily: fonts.medium, fontSize: 15, color: t.colors.text, paddingLeft: 12 },

@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react-native';
-import { useState } from 'react';
-import { Animated, Pressable, type StyleProp, StyleSheet, Text, TextInput, type TextInputProps, View, type ViewStyle } from 'react-native';
+import { type LayoutChangeEvent, Pressable, type StyleProp, StyleSheet, Text, TextInput, type TextInputProps, View, type ViewStyle } from 'react-native';
+import Animated, { Easing, interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { fonts, radii, space, type Theme } from '../theme';
 import { useStyles, useTheme } from '../prefs';
@@ -16,33 +16,38 @@ export function Surface({ style, children }: { style?: StyleProp<ViewStyle>; chi
   );
 }
 
-/** Press feedback shared by Tile and Pill: border goes to lineStrong, the item springs to 0.97. */
+/** Instant pressed look for plain Pressables: no animation, since rows, chips and grid tiles are tapped many times a day. */
+export const PRESSED = { opacity: 0.6 };
+
+// Press in fast, let go a touch slower; strong ease-out so the response starts at once. Obeys the phone's Remove animations.
+const PRESS_IN = { duration: 100, easing: Easing.out(Easing.cubic) };
+const PRESS_OUT = { duration: 150, easing: Easing.out(Easing.cubic) };
+
+/** Press feedback shared by Tile and Pill, on the UI thread: border goes to lineStrong, the item shrinks about 3 px (0.97 at most). */
 function usePress() {
   const t = useTheme();
-  // Made once per component: the value and its interpolations never change.
-  const [press] = useState(() => {
-    const p = new Animated.Value(0);
-    // JS driver: borderColor can't run on the native driver, and one value drives both. bounciness 0 = no overshoot.
-    const to = (toValue: number) => Animated.spring(p, { toValue, speed: 40, bounciness: 0, useNativeDriver: false }).start();
-    return {
-      onPressIn: () => to(1),
-      onPressOut: () => to(0),
-      animated: {
-        transform: [{ scale: p.interpolate({ inputRange: [0, 1], outputRange: [1, 0.97] }) }],
-        borderColor: p.interpolate({ inputRange: [0, 1], outputRange: [t.colors.line, t.colors.lineStrong] }),
-      },
-    };
+  const p = useSharedValue(0);
+  const width = useSharedValue(0);
+  const animated = useAnimatedStyle(() => {
+    // A fixed shrink, so a full-width card moves as little as a small tile.
+    const scale = 1 - (1 - Math.max(0.97, 1 - 6 / Math.max(width.value, 1))) * p.value;
+    return { transform: [{ scale }], borderColor: interpolateColor(p.value, [0, 1], [t.colors.line, t.colors.lineStrong]) };
   });
-  return press;
+  return {
+    onPressIn: () => p.set(withTiming(1, PRESS_IN)),
+    onPressOut: () => p.set(withTiming(0, PRESS_OUT)),
+    onLayout: (e: LayoutChangeEvent) => width.set(e.nativeEvent.layout.width),
+    animated,
+  };
 }
 
 /** A pressable Surface. `grow` makes it share a row evenly with its siblings. */
 export function Tile({ onPress, style, children, accessibilityLabel, accessibilityHint, grow = false }: { onPress: () => void; style?: StyleProp<ViewStyle>; children: React.ReactNode; accessibilityLabel?: string; accessibilityHint?: string; grow?: boolean }) {
   const styles = useStyles(makeStyles);
-  const { onPressIn, onPressOut, animated } = usePress();
+  const { onPressIn, onPressOut, onLayout, animated } = usePress();
   return (
     <Pressable onPress={onPress} onPressIn={onPressIn} onPressOut={onPressOut} accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityHint={accessibilityHint} style={grow && styles.grow}>
-      <Animated.View style={[styles.surface, grow && styles.grow, style, animated]}>
+      <Animated.View onLayout={onLayout} style={[styles.surface, grow && styles.grow, style, animated]}>
         <View style={styles.highlight} />
         {children}
       </Animated.View>
@@ -50,10 +55,10 @@ export function Tile({ onPress, style, children, accessibilityLabel, accessibili
   );
 }
 
-/** The mono uppercase label, optionally numbered: `02 / CATEGORY`. */
-export function Label({ index, children }: { index?: number; children: string }) {
+/** The mono uppercase label: `CATEGORY`. Not numbered (decided 2026-12-04). */
+export function Label({ children }: { children: string }) {
   const t = useTheme();
-  return <Text style={t.type.label}>{index === undefined ? children : `${String(index).padStart(2, '0')} / ${children}`}</Text>;
+  return <Text style={t.type.label}>{children}</Text>;
 }
 
 /** A pill button: solid (off-white, optional arrow in a dark circle) or outline. */
@@ -62,11 +67,11 @@ export function Pill({ label, onPress, variant = 'solid', arrow = false, disable
 }) {
   const t = useTheme();
   const styles = useStyles(makeStyles);
-  const { onPressIn, onPressOut, animated } = usePress();
+  const { onPressIn, onPressOut, onLayout, animated } = usePress();
   const solid = variant === 'solid';
   return (
     <Pressable onPress={onPress} onPressIn={onPressIn} onPressOut={onPressOut} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} style={grow && styles.grow}>
-      <Animated.View style={[styles.pill, animated, solid && styles.pillSolid, arrow && styles.pillArrow, large && styles.pillLarge, disabled && styles.disabled]}>
+      <Animated.View onLayout={onLayout} style={[styles.pill, animated, solid && styles.pillSolid, arrow && styles.pillArrow, large && styles.pillLarge, disabled && styles.disabled]}>
         <Text style={[styles.pillText, solid && styles.pillTextSolid, large && styles.pillTextLarge]}>{label}</Text>
         {arrow && (
           <View style={[styles.arrow, large && styles.arrowLarge]}>

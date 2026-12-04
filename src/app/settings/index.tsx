@@ -21,11 +21,11 @@ export default function SettingsScreen() {
   const styles = useStyles(makeStyles);
   return (
     <Screen header={{ title: 'Settings', back: 'BACK' }}>
-      {LINKS.map((l, i) => (
+      {LINKS.map((l) => (
         <Tile key={l.title} onPress={() => router.push(l.href)} accessibilityLabel={l.title}>
           <View style={styles.row}>
             <View style={styles.text}>
-              <Label index={i + 1}>{l.title}</Label>
+              <Label>{l.title}</Label>
               <Text style={t.type.body}>{l.hint}</Text>
             </View>
             <MaterialIcons name="chevron-right" size={22} color={t.colors.muted} />

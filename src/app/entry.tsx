@@ -1,4 +1,5 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { AndroidHaptics, performAndroidHapticsAsync } from 'expo-haptics';
 import { router, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, X } from 'lucide-react-native';
@@ -9,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CategoryIcon } from '../components/CategoryIcon';
 import { Screen } from '../components/Screen';
-import { Input, Label, Pill, Surface } from '../components/ui';
+import { Input, Label, Pill, Surface, PRESSED } from '../components/ui';
 import { type Account, listAccounts } from '../db/accounts';
 import { monthSpending } from '../db/budget';
 import { type Category, listCategories } from '../db/categories';
@@ -125,7 +126,9 @@ export default function EntryScreen() {
     leave(warning ? `${message}. ${warning}.` : message, warning ? ToastAndroid.LONG : ToastAndroid.SHORT);
   }
 
+  // After a save or a delete went through. The haptic confirms it even when the keyboard hides the Save pill.
   function leave(message: string, duration: number = ToastAndroid.SHORT) {
+    performAndroidHapticsAsync(AndroidHaptics.Confirm).catch(() => {}); // no haptics engine: no buzz, nothing else changes
     setLeaving(true);
     ToastAndroid.show(text(message), duration); // Android only (spec)
     router.back();
@@ -153,12 +156,10 @@ export default function EntryScreen() {
 
   const isToday = form.date === today();
   const amount = parseAmount(form.amountText);
-  let n = 0;
-  const next = () => ++n; // section numbers follow what the kind shows
 
   const accountGrid = (selected: string | null, pick: (id: string) => void, label: string) => (
     <>
-      <Label index={next()}>{label}</Label>
+      <Label>{label}</Label>
       <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel={label}>
         {offered(accounts).map((a) => {
           const on = selected === a.id;
@@ -166,7 +167,7 @@ export default function EntryScreen() {
           return (
             <View key={a.id} style={styles.cell}>
               <Pressable
-                style={[styles.account, on && styles.accountOn, locked && styles.locked]}
+                style={({ pressed }) => [styles.account, on && styles.accountOn, locked && styles.locked, pressed && PRESSED]}
                 onPress={() => pick(a.id)}
                 disabled={locked}
                 accessibilityRole="radio"
@@ -196,7 +197,7 @@ export default function EntryScreen() {
       header={{
         crumb: id ? 'KEPLER / EDIT ENTRY' : 'KEPLER / NEW ENTRY',
         left: (
-          <Pressable onPress={() => router.back()} style={styles.close} accessibilityRole="button" accessibilityLabel="Close" hitSlop={8}>
+          <Pressable onPress={() => router.back()} style={({ pressed }) => [styles.close, pressed && PRESSED]} accessibilityRole="button" accessibilityLabel="Close" hitSlop={8}>
             <X size={16} color={t.colors.text} />
           </Pressable>
         ),
@@ -210,7 +211,7 @@ export default function EntryScreen() {
           return (
             <Pressable
               key={kind}
-              style={[styles.segmentItem, on && styles.segmentOn]}
+              style={({ pressed }) => [styles.segmentItem, on && styles.segmentOn, pressed && PRESSED]}
               onPress={() => setForm((f) => switchKind(f, kind))}
               disabled={locked}
               accessibilityRole="radio"
@@ -224,7 +225,7 @@ export default function EntryScreen() {
       {hint && <Text style={t.type.bodySmall}>{hint}</Text>}
 
       <View style={styles.amountBlock}>
-        <Label index={next()}>Amount · PHP</Label>
+        <Label>Amount · PHP</Label>
         <View style={styles.amountRow}>
           <Text style={styles.peso}>₱</Text>
           <TextInput
@@ -246,7 +247,6 @@ export default function EntryScreen() {
       </View>
 
       {form.kind !== 'transfer' && <CategoryPicker
-        index={next()}
         items={offered(categories[form.kind])}
         picked={form.categoryId}
         onPick={(categoryId) => set({ categoryId })}
@@ -260,19 +260,19 @@ export default function EntryScreen() {
         {form.kind === 'transfer' && (
           <>
             {accountGrid(form.toAccountId, (toAccountId) => set({ toAccountId }), 'To')}
-            <Label index={next()}>Fee · optional</Label>
+            <Label>Fee · optional</Label>
             <Input style={locked && styles.locked} editable={!locked} value={form.feeText} onChangeText={(feeText) => set({ feeText })} keyboardType="decimal-pad" placeholder="0" accessibilityLabel="Fee in pesos" />
           </>
         )}
 
         <Surface style={styles.dateNote}>
           <View style={styles.dateRow}>
-            <Label index={next()}>Date</Label>
+            <Label>Date</Label>
             <View style={styles.dateControls}>
-              <Pressable onPress={() => set({ date: addDays(form.date, -1) })} style={styles.chevron} accessibilityRole="button" accessibilityLabel="Day before">
+              <Pressable onPress={() => set({ date: addDays(form.date, -1) })} style={({ pressed }) => [styles.chevron, pressed && PRESSED]} accessibilityRole="button" accessibilityLabel="Day before">
                 <ChevronLeft size={16} color={t.colors.text} />
               </Pressable>
-              <Pressable style={styles.datePill} onPress={() => setPickingDate(true)} accessibilityRole="button" accessibilityHint="Opens a calendar">
+              <Pressable style={({ pressed }) => [styles.datePill, pressed && PRESSED]} hitSlop={{ top: 8, bottom: 8 }} onPress={() => setPickingDate(true)} accessibilityRole="button" accessibilityHint="Opens a calendar">
                 <Text style={styles.dateText}>
                   {isToday ? 'Today' : toLocalDate(form.date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
                 </Text>
@@ -280,7 +280,7 @@ export default function EntryScreen() {
               <Pressable
                 onPress={() => set({ date: addDays(form.date, 1) })}
                 disabled={isToday}
-                style={[styles.chevron, isToday && styles.off]}
+                style={({ pressed }) => [styles.chevron, isToday && styles.off, pressed && PRESSED]}
                 accessibilityRole="button"
                 accessibilityLabel="Day after"
                 accessibilityState={{ disabled: isToday }}
@@ -290,7 +290,7 @@ export default function EntryScreen() {
             </View>
           </View>
           <View style={styles.noteRow}>
-            <Label index={next()}>Note</Label>
+            <Label>Note</Label>
             <TextInput
               style={styles.noteInput}
               value={form.note}
@@ -324,21 +324,21 @@ export default function EntryScreen() {
 }
 
 /** 4-column icon grid: the first 7 plus More · N, expanding in place; see rules/picker. */
-function CategoryPicker({ index, items, picked, onPick, expanded, onToggle }: {
-  index: number; items: (Item & { icon: string | null })[]; picked: string | null; onPick: (id: string) => void; expanded: boolean; onToggle: () => void;
+function CategoryPicker({ items, picked, onPick, expanded, onToggle }: {
+  items: (Item & { icon: string | null })[]; picked: string | null; onPick: (id: string) => void; expanded: boolean; onToggle: () => void;
 }) {
   const t = useTheme();
   const styles = useStyles(makeStyles);
   const { shown, more } = categoryGrid(items, picked, expanded);
   return (
     <Animated.View layout={layout} style={styles.rest}>
-      <Label index={index}>Category</Label>
+      <Label>Category</Label>
       <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel="Category">
         {shown.map((c) => {
           const on = picked === c.id;
           return (
             <Animated.View key={c.id} style={styles.cell} entering={FadeIn.duration(200)} layout={layout}>
-              <Pressable style={[styles.category, on && styles.categoryOn]} onPress={() => onPick(c.id)} accessibilityRole="radio" accessibilityLabel={itemLabel(c)} accessibilityState={{ selected: on }}>
+              <Pressable style={({ pressed }) => [styles.category, on && styles.categoryOn, pressed && PRESSED]} onPress={() => onPick(c.id)} accessibilityRole="radio" accessibilityLabel={itemLabel(c)} accessibilityState={{ selected: on }}>
                 <CategoryIcon icon={c.icon} size={20} color={on ? t.colors.bg : t.colors.text} />
                 <Text style={[styles.categoryName, on && styles.categoryNameOn]} numberOfLines={2}>{itemLabel(c)}</Text>
               </Pressable>
@@ -347,7 +347,7 @@ function CategoryPicker({ index, items, picked, onPick, expanded, onToggle }: {
         })}
         {more !== null && (
           <Animated.View style={styles.cell} layout={layout}>
-            <Pressable style={[styles.category, styles.moreTile]} onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded }} accessibilityLabel={expanded ? 'Show fewer Categories' : `Show ${more} more Categories`}>
+            <Pressable style={({ pressed }) => [styles.category, styles.moreTile, pressed && PRESSED]} onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded }} accessibilityLabel={expanded ? 'Show fewer Categories' : `Show ${more} more Categories`}>
               {expanded ? <ChevronUp size={20} color={t.colors.muted} /> : <ChevronDown size={20} color={t.colors.muted} />}
               <Text style={[styles.categoryName, styles.muted]}>{expanded ? 'Less' : `More · ${more}`}</Text>
             </Pressable>
