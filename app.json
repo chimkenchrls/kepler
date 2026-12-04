@@ -31,6 +31,12 @@
       "expo-sharing",
       "@react-native-community/datetimepicker",
       [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow Kepler to use Face ID to unlock."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#09090B",

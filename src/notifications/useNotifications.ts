@@ -1,13 +1,26 @@
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
+import { useLocked } from '../components/LockGate';
 import { restoreQuickLog } from './quickLog';
 
 /** Puts the quick log notification back on open, and follows a tapped notification's data.url (the SDK 58 docs' Expo Router pattern). */
 export function useNotifications(): void {
   const db = useSQLiteContext();
+  const locked = useLocked();
+  const lockedRef = useRef(locked);
+  const held = useRef<string | null>(null);
+
+  // The lock comes first: a tap while locked waits here, so Add's keyboard doesn't pop up over the cover.
+  useEffect(() => {
+    lockedRef.current = locked;
+    if (!locked && held.current) {
+      router.push(held.current);
+      held.current = null;
+    }
+  }, [locked]);
 
   useEffect(() => {
     restoreQuickLog(db).catch(() => {}); // a failed re-post (e.g. Expo Go's channel bug) shouldn't stop the app; next open tries again
@@ -17,7 +30,8 @@ export function useNotifications(): void {
     function redirect(notification: Notifications.Notification) {
       const url = notification.request.content.data?.url;
       if (typeof url === 'string') {
-        router.push(url);
+        if (lockedRef.current) held.current = url;
+        else router.push(url);
         Notifications.clearLastNotificationResponse();
       }
     }

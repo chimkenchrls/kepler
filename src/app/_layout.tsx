@@ -13,6 +13,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 
+import { LockGate } from '../components/LockGate';
 import { migrate } from '../db/migrations';
 import { quietFor } from '../notifications/quickLog';
 import { PrefsProvider, useTheme } from '../prefs';
@@ -61,13 +62,15 @@ function ThemedStack() {
   return (
     <>
       <ThemeProvider value={navTheme}>
-        <Stack screenOptions={{ headerTitleStyle: { fontFamily: fonts.semibold }, contentStyle: { backgroundColor: colors.bg } }}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="entry" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
-          <Stack.Screen name="setup" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
-          <Stack.Screen name="accounts/edit" options={{ headerShown: false }} />
-          <Stack.Screen name="categories/edit" options={{ headerShown: false }} />
-        </Stack>
+        <LockGate>
+          <Stack screenOptions={{ headerTitleStyle: { fontFamily: fonts.semibold }, contentStyle: { backgroundColor: colors.bg } }}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="entry" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
+            <Stack.Screen name="setup" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
+            <Stack.Screen name="accounts/edit" options={{ headerShown: false }} />
+            <Stack.Screen name="categories/edit" options={{ headerShown: false }} />
+          </Stack>
+        </LockGate>
       </ThemeProvider>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
     </>

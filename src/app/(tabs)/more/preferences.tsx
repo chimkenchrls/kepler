@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { authenticateAsync } from 'expo-local-authentication';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { Chip, Chips } from '../../../components/Chip';
+import { hasScreenLock } from '../../../components/LockGate';
 import { Screen } from '../../../components/Screen';
 import { Input, Label, Surface } from '../../../components/ui';
 import { usePrefs, useStyles, useTheme } from '../../../prefs';
@@ -14,12 +16,24 @@ const LOOKS: { label: string; value: ThemeSetting }[] = [
   { label: 'Match phone', value: 'system' },
 ];
 
-/** More → Preferences: your name (shown on Home) and the look. */
+/** More → Preferences: your name (shown on Home), the look, app lock and hide balances. */
 export default function Preferences() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
   const prefs = usePrefs();
   const [name, setName] = useState(prefs.name ?? '');
+  const [canLock, setCanLock] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    hasScreenLock().then(setCanLock);
+  }, []);
+
+  // On only after one successful unlock, so the user proves the lock works before it can lock them out.
+  async function lockOn() {
+    if (prefs.appLock) return;
+    const result = await authenticateAsync({ promptMessage: 'Turn on app lock' }).catch(() => null);
+    if (result?.success) await prefs.setAppLock(true);
+  }
 
   return (
     <Screen header={{ title: 'Preferences', back: 'MORE' }}>
@@ -44,6 +58,16 @@ export default function Preferences() {
           ))}
         </Chips>
         <Text style={t.type.bodySmall}>Match phone follows your phone&apos;s light or dark setting.</Text>
+      </Surface>
+      <Surface style={styles.section}>
+        <Label index={3}>App lock</Label>
+        <Chips>
+          <Chip label="On" selected={prefs.appLock} disabled={!canLock} onPress={lockOn} />
+          <Chip label="Off" selected={!prefs.appLock} disabled={!canLock} onPress={() => prefs.setAppLock(false)} />
+        </Chips>
+        <Text style={t.type.bodySmall}>
+          {canLock === false ? 'Set a screen lock on your phone first.' : "Uses your phone's fingerprint or screen lock."}
+        </Text>
       </Surface>
       <Surface style={styles.section}>
         <Label index={4}>Hide balances</Label>
