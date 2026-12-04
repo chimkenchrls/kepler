@@ -100,11 +100,12 @@ export default function CategoriesScreen() {
               <Surface style={styles.list}>
                 {archived.map((c, i) => (
                   <View key={c.id} style={[styles.row, i > 0 && styles.divider]}>
-                    <View style={[styles.rowMain, styles.off]}>
+                    {/* Muted rather than faded, so the text keeps 4.5:1 contrast. */}
+                    <View style={styles.rowMain}>
                       <View style={styles.iconDisc}>
-                        <CategoryIcon icon={c.icon} size={18} />
+                        <CategoryIcon icon={c.icon} size={18} color={t.colors.muted} />
                       </View>
-                      <Text style={[t.type.body, styles.name]} numberOfLines={1}>{c.name}</Text>
+                      <Text style={[t.type.body, styles.name, styles.muted]} numberOfLines={1}>{c.name}</Text>
                     </View>
                     <Pressable onPress={() => unarchiveCategory(db, c.id).then(load)} accessibilityRole="button" accessibilityLabel={`Unarchive ${c.name}`} hitSlop={8} style={({ pressed }) => pressed && PRESSED}>
                       <Text style={styles.link}>Unarchive</Text>
@@ -128,10 +129,11 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   iconDisc: { width: 36, height: 36, borderRadius: radii.pill, backgroundColor: t.colors.raised, alignItems: 'center', justifyContent: 'center' },
   name: { flexShrink: 1 },
-  tag: { ...t.type.label, fontSize: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.lineStrong, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  tag: { ...t.type.label, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.lineStrong, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   limit: { ...t.type.mono, marginLeft: 'auto', color: t.colors.muted },
   arrow: { padding: 14 }, // 20 px icon + 28 = the 48 dp Android tap size
   off: { opacity: 0.3 },
+  muted: { color: t.colors.muted },
   archivedToggle: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 },
   link: { fontFamily: fonts.medium, fontSize: 15, color: t.colors.text, paddingLeft: 12 },
 });

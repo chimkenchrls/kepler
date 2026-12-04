@@ -18,28 +18,36 @@ export default function EntriesScreen() {
   const db = useSQLiteContext();
   const [month, setMonth] = useState(() => monthOf(today()));
   const [todayDate, setTodayDate] = useState(today);
-  const [entries, setEntries] = useState<EntryRow[]>([]);
+  // Rows remember their month: nothing shows until the picked month's rows are in, never a false "none" or last month's rows.
+  const [loaded, setLoaded] = useState<{ month: string; entries: EntryRow[] } | null>(null);
 
   // Reload on coming back into view (e.g. after logging an Entry) and on a month change.
   useFocusEffect(
     useCallback(() => {
+      let live = true; // a slower, older load must not land after a newer one
       setTodayDate(today());
-      listEntries(db, monthRange(month)).then(setEntries);
+      listEntries(db, monthRange(month)).then((entries) => live && setLoaded({ month, entries }));
+      return () => {
+        live = false;
+      };
     }, [db, month]),
   );
 
   // Rows arrive newest day first, so a new section starts whenever the date changes.
   const sections: { date: string; data: EntryRow[] }[] = [];
-  for (const e of entries) {
+  const entries = loaded?.month === month ? loaded.entries : null;
+  for (const e of entries ?? []) {
     if (sections.at(-1)?.date !== e.date) sections.push({ date: e.date, data: [] });
     sections.at(-1)!.data.push(e);
   }
 
   return (
     <Screen header={{ title: monthName(month), right: <MonthSwitcher month={month} currentMonth={monthOf(todayDate)} onChange={setMonth} /> }}>
-      {sections.length === 0 && (
+      {entries?.length === 0 && (
         <Surface>
-          <Text style={t.type.bodySmall}>No Entries in {monthLabel(month)}.</Text>
+          <Text style={t.type.bodySmall}>
+            {month === monthOf(todayDate) ? 'Nothing logged yet this month. Tap + to add one.' : `No Entries in ${monthLabel(month)}.`}
+          </Text>
         </Surface>
       )}
       {sections.map((s) => {

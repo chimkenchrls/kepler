@@ -260,7 +260,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   stats: { flexDirection: 'row', paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.colors.line },
   stat: { flex: 1, gap: 4 },
   statDivider: { paddingLeft: 12, borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: t.colors.line },
-  statLabel: { fontFamily: fonts.mono, fontSize: 10, letterSpacing: 0.8, color: t.colors.muted },
+  statLabel: { fontFamily: fonts.mono, fontSize: 11, letterSpacing: 0.88, color: t.colors.muted },
   tile: { gap: 10, paddingVertical: 14 },
   tileTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   tileBottom: { flexDirection: 'row', alignItems: 'center', gap: 12 },

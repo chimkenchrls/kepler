@@ -178,8 +178,8 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   dot: { position: 'absolute', top: 11, right: 11, width: 8, height: 8, borderRadius: radii.pill, backgroundColor: t.colors.danger, borderWidth: 1.5, borderColor: t.colors.bg },
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: t.colors.scrim },
   centre: { flex: 1, justifyContent: 'center', padding: space.gutter },
-  // A fixed-size card: the same size however many alerts there are; a long list scrolls inside it.
-  card: { height: '60%', gap: space.gap, padding: space.gutter, backgroundColor: t.colors.surface, borderRadius: radii.hero, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.line },
+  // As tall as its alerts, up to 60% of the screen; a long list scrolls inside it.
+  card: { maxHeight: '60%', gap: space.gap, padding: space.gutter, backgroundColor: t.colors.surface, borderRadius: radii.hero, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.line },
   cardList: { gap: space.gap },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 32 },
   alertRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },

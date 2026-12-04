@@ -21,6 +21,7 @@ export function EntryItem({ entry: e, divider = false }: { entry: EntryRow; divi
   const styles = useStyles(makeStyles);
   const { amount } = useAmounts();
   const transfer = e.kind === 'transfer';
+  const detail = [transfer ? e.fee && `Fee ${amount(e.fee)}` : e.accountName, e.note].filter(Boolean).join(' · ');
   return (
     <Pressable style={({ pressed }) => [styles.row, divider && styles.divider, pressed && PRESSED]} onPress={() => router.push({ pathname: '/entry', params: { id: e.id } })} accessibilityRole="button">
       <View style={styles.disc}>
@@ -28,9 +29,8 @@ export function EntryItem({ entry: e, divider = false }: { entry: EntryRow; divi
       </View>
       <View style={styles.text}>
         <Text style={styles.title} numberOfLines={1}>{transfer ? `${e.accountName} → ${e.toAccountName}` : e.categoryName}</Text>
-        <Text style={styles.detail} numberOfLines={1}>
-          {[transfer ? e.fee && `Fee ${amount(e.fee)}` : e.accountName, e.note].filter(Boolean).join(' · ')}
-        </Text>
+        {/* No detail (a Transfer with no fee or note): no empty line, so the name centres on the icon. */}
+        {detail !== '' && <Text style={styles.detail} numberOfLines={1}>{detail}</Text>}
       </View>
       <Text style={t.type.mono}>{signedAmount(e, amount)}</Text>
     </Pressable>

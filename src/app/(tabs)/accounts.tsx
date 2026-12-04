@@ -19,12 +19,15 @@ export default function AccountsScreen() {
   const styles = useStyles(makeStyles);
   const { amount, label } = useAmounts();
   const db = useSQLiteContext();
-  const [rows, setRows] = useState<Row[]>([]);
+  const [rows, setRows] = useState<Row[] | null>(null);
   const [showArchived, setShowArchived] = useState(false);
   const load = useCallback(() => listAccounts(db).then(setRows), [db]);
 
   // Reload every time the screen comes back into view, e.g. after saving the form.
   useFocusEffect(useCallback(() => { load(); }, [load]));
+
+  // Nothing but the header until the data is in, so the total never flashes ₱0.
+  if (!rows) return <Screen header={{ title: 'Accounts' }}>{null}</Screen>;
 
   const accounts = rows.filter((a) => !a.archived);
   const archived = rows.filter((a) => a.archived);
@@ -33,7 +36,7 @@ export default function AccountsScreen() {
   return (
     <Screen header={{ title: 'Accounts' }}>
         <Surface style={styles.hero}>
-          <Label>Net worth</Label>
+          <Label>Total</Label>
           <Text style={[t.type.heroAmount, styles.heroAmount, total < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={label(total)}>
             {amount(total)}
           </Text>

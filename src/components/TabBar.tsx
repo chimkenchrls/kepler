@@ -2,7 +2,7 @@ import { BlurView } from 'expo-blur';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { createContext, type RefObject, useEffect, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radii, space, type Theme } from '../theme';
@@ -34,8 +34,8 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, target }: B
   const x = useSharedValue(0);
 
   useEffect(() => {
-    // Critically damped: glides in about 250 ms with no bounce.
-    if (slot) x.set(withSpring(state.index * slot, { duration: 250, dampingRatio: 1 }));
+    // Critically damped, about 160 ms: the screen swaps at once, so the highlight must not trail it.
+    if (slot) x.set(withSpring(state.index * slot, { duration: 160, dampingRatio: 1 }));
   }, [state.index, slot, x]);
   const highlight = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
 
@@ -85,7 +85,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, target }: B
 
 /** Two copies of the icon, cross-faded, so the colour fades from muted to text. */
 function TabIcon({ focused, idle, active }: { focused: boolean; idle: React.ReactNode; active: React.ReactNode }) {
-  const on = useAnimatedStyle(() => ({ opacity: withTiming(focused ? 1 : 0, { duration: 200 }) }));
+  const on = useAnimatedStyle(() => ({ opacity: withTiming(focused ? 1 : 0, { duration: 150, easing: Easing.out(Easing.cubic) }) }));
   return (
     <View>
       {idle}

@@ -169,7 +169,7 @@ No pure `#000` or `#FFF` anywhere.
 
 - **The bar:** floating, frosted, pill-shaped, 16 from the screen edges and 20 from the bottom.
 - **Slots:** 5 **equal fixed slots** (Home, Entries, +, Budget, More). Icons never move.
-- **Active tab:** one `track`-coloured circle behind the active icon **slides** to the tapped slot (Reanimated spring, about 250 ms). The icon colour fades from `muted` to `text`.
+- **Active tab:** one `track`-coloured circle behind the active icon **slides** to the tapped slot (Reanimated spring, critically damped, about 160 ms; it was 250 ms until 2026-12-04, which trailed the instant screen swap). The icon colour fades from `muted` to `text` in 150 ms, ease-out.
 - **The + button** is an off-white circle that never takes the highlight; it opens the add form, as today.
 - **Labels:** no visible labels. Each tab has an accessibility label.
 - **Build:** a custom `tabBar` for Expo Router's `Tabs`. Keep `backBehavior="firstRoute"`.
