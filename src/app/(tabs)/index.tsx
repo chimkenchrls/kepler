@@ -1,8 +1,8 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { ArrowUpRight } from 'lucide-react-native';
+import { ChevronRight } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, type StyleProp, StyleSheet, Text, type TextStyle, View } from 'react-native';
 
 import { CategoryIcon } from '../../components/CategoryIcon';
 import { EntryItem } from '../../components/EntryItem';
@@ -32,10 +32,11 @@ type Home = {
 
 const ACCOUNTS_SHOWN = 4;
 
+// In these states the big number is all the money in counted Accounts, not today's amount, so the hero says so.
 const HERO_TEXT = {
-  due: (kind: CycleKind) => `Your ${kind} is due today. Log it when it comes.`,
-  late: (kind: CycleKind) => `Your ${kind} is late. Go easy.`,
-  empty: (kind: CycleKind) => `Nothing to spread until your ${kind}.`,
+  due: (kind: CycleKind) => `Your ${kind} is due today. Log it when it comes to get today's amount.`,
+  late: (kind: CycleKind) => `Your ${kind} is late. Log it when it comes to get today's amount.`,
+  empty: (kind: CycleKind) => `Nothing left to split into days until your ${kind}.`,
 };
 
 /** The bento: the key number first, then what's over, the Accounts, the fastest way to log, and this month. */
@@ -66,12 +67,21 @@ export default function HomeScreen() {
     }, [db]),
   );
 
-  if (!home) return null;
-  const { spending } = home;
-
+  // The header and greeting draw at once; the tiles join them when the data is in, so the screen never flashes blank.
   return (
-    <Screen header={{ title: 'Today', right: <Text style={styles.date}>{dateStamp(home.date)}</Text> }}>
+    <Screen header={{ title: 'Today', right: <Text style={styles.date}>{dateStamp(home?.date ?? today())}</Text> }}>
       {name && <Text style={t.type.bodySmall}>{`Hi, ${name}`}</Text>}
+      {home && <HomeTiles home={home} />}
+    </Screen>
+  );
+}
+
+function HomeTiles({ home }: { home: Home }) {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
+  const { spending } = home;
+  return (
+    <>
       <Hero daily={home.daily} kind={home.kind} spending={spending} />
 
       <View style={styles.halves}>
@@ -80,10 +90,7 @@ export default function HomeScreen() {
       </View>
 
       <Surface style={styles.stack}>
-        <View style={styles.between}>
-          <Label>Quick log</Label>
-          <Text style={styles.small}>TAP · TYPE · SAVE</Text>
-        </View>
+        <Label>Quick log</Label>
         <View style={styles.quickRow}>
           {home.quickLog.map((c) => (
             <Tile
@@ -102,24 +109,36 @@ export default function HomeScreen() {
       </Surface>
 
       <Surface style={styles.month}>
-        <View style={[styles.between, styles.monthHead]}>
+        <View style={styles.between}>
           <Label>This month</Label>
           <Pressable onPress={() => router.navigate('/entries')} accessibilityRole="button" accessibilityLabel="See all Entries" hitSlop={12} style={({ pressed }) => [styles.seeAll, pressed && PRESSED]}>
             <Text style={styles.seeAllText}>SEE ALL</Text>
-            <ArrowUpRight size={12} color={t.colors.text} />
+            <ChevronRight size={14} color={t.colors.text} />
           </Pressable>
         </View>
         {home.entries.length === 0 ? (
-          <Text style={[t.type.bodySmall, styles.empty]}>No Entries yet this month.</Text>
+          <Text style={[t.type.bodySmall, styles.empty]}>Nothing logged yet. Tap a Quick log tile or + to add your first.</Text>
         ) : (
           home.entries.map((e) => <EntryItem key={e.id} entry={e} divider />)
         )}
       </Surface>
-    </Screen>
+    </>
   );
 }
 
-/** 01: today's number (or why there isn't one), then this month's budget line. Opens Budget, or the fix for setup / noPool. */
+/** Words that lead somewhere, with a chevron after them. */
+function GoText({ style, size, children }: { style: StyleProp<TextStyle>; size: number; children: string }) {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
+  return (
+    <View style={styles.go}>
+      <Text style={[style, styles.goText]}>{children}</Text>
+      <ChevronRight size={size} color={t.colors.muted} />
+    </View>
+  );
+}
+
+/** Today's number (or why there isn't one), then this month's budget line. Opens Budget, or the fix for setup / noPool. */
 function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind: CycleKind; spending: MonthSpending }) {
   const t = useTheme();
   const styles = useStyles(makeStyles);
@@ -135,7 +154,7 @@ function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind
         <Label>Today</Label>
         {daily.state === 'ok' && <Tag>{`${daily.daysLeft} DAY${daily.daysLeft === 1 ? '' : 'S'} TO ${WORD}`}</Tag>}
         {daily.state === 'due' && <Tag>{`${WORD} DUE TODAY`}</Tag>}
-        {daily.state === 'late' && <Tag tone="danger">{`${WORD} LATE`}</Tag>}
+        {daily.state === 'late' && <Tag>{`${WORD} LATE`}</Tag>}
       </View>
 
       {daily.state === 'ok' && (
@@ -152,15 +171,16 @@ function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind
           <Text style={[t.type.heroAmount, styles.heroAmount]} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={label(daily.state === 'empty' ? 0 : daily.money)}>
             {amount(daily.state === 'empty' ? 0 : daily.money)}
           </Text>
+          <Text style={t.type.bodySmall}>in your counted Accounts</Text>
           <Text style={t.type.bodySmall}>{HERO_TEXT[daily.state](kind)}</Text>
         </View>
       )}
-      {daily.state === 'setup' && <Text style={t.type.title}>{`When did your last ${kind} come? ›`}</Text>}
-      {daily.state === 'noPool' && <Text style={t.type.title}>Pick which Accounts count ›</Text>}
+      {daily.state === 'setup' && <GoText style={t.type.title} size={28}>{`When did your last ${kind} come?`}</GoText>}
+      {daily.state === 'noPool' && <GoText style={t.type.title} size={28}>Pick which Accounts count</GoText>}
 
       <View style={[styles.between, styles.monthLine]}>
         {budget === null ? (
-          <Text style={styles.small}>No monthly budget ›</Text>
+          <GoText style={styles.small} size={14}>No monthly budget</GoText>
         ) : (
           <>
             <Text style={styles.small}>{`MONTH  ${amount(spent)} / ${amount(budget)}`}</Text>
@@ -172,7 +192,7 @@ function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind
   );
 }
 
-/** 02: each line over its limit with a red dot, or the no-limits / all-on-track states. Opens Budget. */
+/** The limits: each line over its limit with a red dot, or the no-limits / all-on-track states. Opens Budget. */
 function OverTile({ spending }: { spending: MonthSpending }) {
   const styles = useStyles(makeStyles);
   const { amount } = useAmounts();
@@ -180,11 +200,11 @@ function OverTile({ spending }: { spending: MonthSpending }) {
   const lines = spending.limits.length + (everythingElse(spending) ? 1 : 0);
   return (
     <Tile grow onPress={() => router.navigate('/budget')} style={styles.half} accessibilityHint="Opens Budget">
-      <Label>Over</Label>
+      <Label>Limits</Label>
       {lines === 0 ? (
-        <Text style={styles.halfText}>No limits set ›</Text>
+        <GoText style={styles.halfText} size={18}>No limits set</GoText>
       ) : over.length === 0 ? (
-        <Text style={styles.halfText}>All limits on track</Text>
+        <Text style={styles.halfText}>{lines === 1 ? 'On track' : `All ${lines} on track`}</Text>
       ) : (
         <View style={styles.overList}>
           {over.map((l) => (
@@ -198,12 +218,12 @@ function OverTile({ spending }: { spending: MonthSpending }) {
           ))}
         </View>
       )}
-      {lines > 0 && <Text style={styles.small}>{`${over.length} OF ${lines} LIMITS`}</Text>}
+      {over.length > 0 && <Text style={styles.small}>{`${over.length} OF ${lines} OVER`}</Text>}
     </Tile>
   );
 }
 
-/** 03: the total and up to 4 active Accounts, then +N more. Opens Accounts. */
+/** The total and up to 4 active Accounts, then +N more. Opens Accounts. */
 function AccountsTile({ accounts }: { accounts: (Account & AccountTotals)[] }) {
   const t = useTheme();
   const styles = useStyles(makeStyles);
@@ -214,7 +234,7 @@ function AccountsTile({ accounts }: { accounts: (Account & AccountTotals)[] }) {
     <Tile grow onPress={() => router.navigate('/accounts')} style={styles.half} accessibilityHint="Opens Accounts">
       <View style={styles.between}>
         <Label>Accounts</Label>
-        <ArrowUpRight size={14} color={t.colors.muted} />
+        <ChevronRight size={16} color={t.colors.muted} />
       </View>
       <Text style={[styles.total, total < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={label(total)}>{amount(total)}</Text>
       <View style={styles.accountList}>
@@ -241,7 +261,9 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   heroAmount: { lineHeight: 64 },
   trackBlock: { gap: 10 },
   monthLine: { paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.colors.line },
-  small: { fontFamily: fonts.mono, fontSize: 10, letterSpacing: 0.8, color: t.colors.muted },
+  small: { fontFamily: fonts.mono, fontSize: 11, letterSpacing: 0.88, color: t.colors.muted },
+  go: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  goText: { flexShrink: 1 },
   monoSmall: { fontFamily: fonts.mono, fontSize: 12, fontVariant: ['tabular-nums'], color: t.colors.text },
   muted: { color: t.colors.muted },
   danger: { color: t.colors.danger },
@@ -258,7 +280,6 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   quick: { height: 84, padding: 4, borderRadius: radii.small, backgroundColor: t.colors.raised, alignItems: 'center', justifyContent: 'center', gap: 8 },
   quickName: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 14, color: t.colors.muted, textAlign: 'center' },
   month: { paddingBottom: 4 },
-  monthHead: { paddingBottom: 0 },
   seeAll: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 48 }, // Android's 48 dp tap size
   seeAllText: { fontFamily: fonts.mono, fontSize: 11, letterSpacing: 0.88, color: t.colors.text },
   empty: { paddingVertical: 12 },

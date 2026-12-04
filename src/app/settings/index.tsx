@@ -1,5 +1,5 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { type Href, router } from 'expo-router';
+import { ChevronRight } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '../../components/Screen';
@@ -28,7 +28,7 @@ export default function SettingsScreen() {
               <Label>{l.title}</Label>
               <Text style={t.type.body}>{l.hint}</Text>
             </View>
-            <MaterialIcons name="chevron-right" size={22} color={t.colors.muted} />
+            <ChevronRight size={20} color={t.colors.muted} />
           </View>
         </Tile>
       ))}

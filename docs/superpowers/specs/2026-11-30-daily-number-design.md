@@ -77,7 +77,7 @@ Results:
 | `ok` | normal | `{ today, spent, left, daysLeft, next }` |
 | `due` | today = next allowance | `{ money: pool balance now, next }` (no division) |
 | `late` | today > next allowance | `{ money: pool balance now, next }` (no division) |
-| `empty` | start of today ≤ 0 | `{ money, daysLeft }` ("Nothing to spread until your allowance") |
+| `empty` | start of today ≤ 0 | `{ money, daysLeft }` ("Nothing left to split into days until your allowance") |
 | `setup` | no allowance logged and no `allowance_since` | a prompt |
 | `noPool` | no Account counts | a prompt to pick Accounts |
 
@@ -118,14 +118,15 @@ Tests cover:
   - The Tag reads `N DAYS TO ALLOWANCE` (`1 DAY…`) or `N DAYS TO SALARY` when the setting is Salary.
   - The track shows spent ÷ today's number, red when over.
   - When over: the big amount is red `₱80 over today`.
-  - The month line shows the Monthly budget's spent / budget and % used, or `No monthly budget ›` when none is set.
+  - The month line shows the Monthly budget's spent / budget and % used, or `No monthly budget` with a chevron icon when none is set.
   - Tapping the hero opens Budget, as before.
   - **States:**
-    - `due`: Tag `ALLOWANCE DUE TODAY` (not red), big amount = the money you have, and the text "Your allowance is due today. Log it when it comes."
-    - `late`: Tag `ALLOWANCE LATE`, big amount = the money you have, and the text "Your allowance is late. Go easy."
-    - `empty`: big ₱0, and the text "Nothing to spread until your allowance."
-    - `setup`: the text "When did your last allowance come? ›". It opens the setup.
-    - `noPool`: the text "Pick which Accounts count ›". It opens Accounts.
+    - `due`: Tag `ALLOWANCE DUE TODAY` (not red), big amount = the money you have, then "in your counted Accounts" and "Your allowance is due today. Log it when it comes to get today's amount."
+    - `late`: Tag `ALLOWANCE LATE` (not red: red is only for over and negative), big amount = the money you have, then "in your counted Accounts" and "Your allowance is late. Log it when it comes to get today's amount."
+    - `empty`: big ₱0, then "in your counted Accounts" and "Nothing left to split into days until your allowance."
+    - Why the extra line (2026-12-04): without it, the big number under TODAY read as money to spend today.
+    - `setup`: the text "When did your last allowance come?" with a chevron icon. It opens the setup.
+    - `noPool`: the text "Pick which Accounts count" with a chevron icon. It opens Accounts.
 - **More → Today's number** (a new screen, in the house style):
   - **Money comes in as:** Allowance / Salary. Chips that set `cycle_kind` and `cycle_category` (see Data).
   - **Which Income starts a new cycle:** the active Income Categories as chips, preselected from `cycle_category`, for users who renamed or replaced the default.

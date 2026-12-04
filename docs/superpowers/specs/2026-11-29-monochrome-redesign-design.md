@@ -138,7 +138,7 @@ No pure `#000` or `#FFF` anywhere.
   - **Header:** a glass header with `KEPLER` and the date.
   - **Hero tile:** `LEFT THIS MONTH`, a "% used" pill, the big amount, a track, then spent and budget in mono. Tapping it opens Budget. With no budget set, the hero says "Set a monthly budget ›".
   - **Two half tiles side by side:**
-    - **Over:** each over line, with a red dot. When nothing is over: "All limits on track". With no limits set: "No limits set ›", which opens Budget.
+    - **Limits** (was "Over"; renamed 2026-12-04): each over line, with a red dot, then `N OF M OVER`. When nothing is over: "All 3 on track" ("On track" for one). With no limits set: "No limits set" with a chevron, which opens Budget.
     - **Accounts:** the total and up to 4 Accounts with balances, then "+N more". Tapping it opens Accounts.
     - The Accounts tile replaces the sideways balance strip from #22 (a deliberate spec change).
   - **Quick log:** a 5-tile row, each tile an icon over the full name.
