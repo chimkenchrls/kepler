@@ -10,11 +10,13 @@ import { Screen } from '../../../components/Screen';
 import { Label, Pill, Surface } from '../../../components/ui';
 import { getBackupStatus, openBackup, restoreBackup, summarize, writeBackup } from '../../../db/backup';
 import { SCHEMA_VERSION } from '../../../db/migrations';
+import { usePrefs } from '../../../prefs';
 import { checkRestore, lastBackupLabel } from '../../../rules/backup';
 import { colors, type } from '../../../theme';
 
 export default function BackupScreen() {
   const db = useSQLiteContext();
+  const { reload } = usePrefs();
   const [lastBackup, setLastBackup] = useState<string | null>(null);
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -73,6 +75,7 @@ export default function BackupScreen() {
       const backup = opened.db!; // a file that didn't open has no tables, so it was rejected above
       if (await confirmReplace(db, backup)) {
         await restoreBackup(db, backup);
+        await reload(); // the look, lock and hidden amounts come from the Backup's settings now
         setMessage({ text: 'Restored. Your data is now the Backup’s.' });
       } else {
         await backup.closeAsync();
