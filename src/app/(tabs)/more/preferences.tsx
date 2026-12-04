@@ -43,6 +43,7 @@ export default function Preferences() {
             <Chip key={l.value} label={l.label} selected={prefs.themeSetting === l.value} onPress={() => prefs.setThemeSetting(l.value)} />
           ))}
         </Chips>
+        <Text style={t.type.bodySmall}>Match phone follows your phone&apos;s light or dark setting.</Text>
       </Surface>
     </Screen>
   );
