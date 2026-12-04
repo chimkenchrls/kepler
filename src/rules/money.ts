@@ -26,3 +26,10 @@ export function formatAmount(centavos: number): string {
   const cents = abs % 100;
   return `${sign}₱${pesos}${cents === 0 ? '' : '.' + String(cents).padStart(2, '0')}`;
 }
+
+export const HIDDEN_AMOUNT = '₱••••';
+
+/** Hides every amount in a message ("Food is ₱200 over" → "Food is ₱•••• over"), sign included. */
+export function maskAmounts(text: string): string {
+  return text.replace(/[+−-]?₱[\d,]+(?:\.\d+)?/g, HIDDEN_AMOUNT);
+}

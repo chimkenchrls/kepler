@@ -13,7 +13,7 @@ import { budgetRefusal, everythingElse, lineFill, limitRefusal, type MonthSpendi
 import { monthLabel, monthName, monthOf, today } from '../../rules/dates';
 import { formatAmount, parseAmount } from '../../rules/money';
 import { fonts, radii, space, type Theme } from '../../theme';
-import { useStyles, useTheme } from '../../prefs';
+import { useAmounts, useStyles, useTheme } from '../../prefs';
 
 /** Which form is open: the Monthly budget's, or a Category limit's (adding one, or changing an existing one). */
 type Form = { kind: 'budget' } | { kind: 'limit'; categoryId: string | null; adding: boolean } | null;
@@ -23,6 +23,7 @@ const amountText = (centavos: number) => formatAmount(centavos).slice(1); // dro
 export default function BudgetScreen() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
+  const { text } = useAmounts();
   const db = useSQLiteContext();
   const [currentMonth, setCurrentMonth] = useState(() => monthOf(today()));
   const [month, setMonth] = useState(currentMonth);
@@ -153,7 +154,7 @@ export default function BudgetScreen() {
               <Label index={openForm.kind === 'limit' && openForm.adding ? 2 : 1}>Amount (₱)</Label>
               <Input value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="e.g. 10,000" accessibilityLabel="Amount in pesos" />
             </View>
-            {error && <Text style={[t.type.body, styles.danger]}>{error}</Text>}
+            {error && <Text style={[t.type.body, styles.danger]}>{text(error)}</Text>}
           </Surface>
           <View style={styles.row}>
             {budget !== null && <Pill label="Cancel" variant="outline" grow onPress={() => open(null, null)} />}
@@ -173,6 +174,7 @@ export default function BudgetScreen() {
 function Hero({ spending, budget }: { spending: MonthSpending; budget: number }) {
   const t = useTheme();
   const styles = useStyles(makeStyles);
+  const { amount, label } = useAmounts();
   const left = budget - spending.spent;
   const over = left < 0;
   const bar = splitBar(spending);
@@ -180,8 +182,8 @@ function Hero({ spending, budget }: { spending: MonthSpending; budget: number })
       <Surface style={styles.hero}>
         <Label index={1}>Monthly budget</Label>
         <View style={styles.amountRow}>
-          <Text style={[t.type.budgetAmount, styles.heroAmount, over && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>
-            {formatAmount(Math.abs(left))}
+          <Text style={[t.type.budgetAmount, styles.heroAmount, over && styles.danger]} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={label(Math.abs(left))}>
+            {amount(Math.abs(left))}
           </Text>
           <Text style={[t.type.bodySmall, over && styles.danger]}>{over ? 'over' : 'left'}</Text>
         </View>
@@ -198,8 +200,8 @@ function Hero({ spending, budget }: { spending: MonthSpending; budget: number })
           ))}
         </View>
         <View style={styles.stats}>
-          <Stat label="BUDGET" value={formatAmount(budget)} />
-          <Stat label="SPENT" value={formatAmount(spending.spent)} divider />
+          <Stat label="BUDGET" value={amount(budget)} />
+          <Stat label="SPENT" value={amount(spending.spent)} divider />
           <Stat label="USED" value={`${Math.round((spending.spent / budget) * 100)}%`} divider />
         </View>
       </Surface>
@@ -220,19 +222,20 @@ function Stat({ label, value, divider = false }: { label: string; value: string;
 /** A limit (or Everything else): index, name, `₱X LEFT` or red `₱X OVER`, a track and spent / limit. Tappable when it can be changed. */
 function LimitTile({ index, name, line, onPress }: { index: number; name: string; line: { limit: number; spent: number }; onPress?: () => void }) {
   const styles = useStyles(makeStyles);
+  const { amount } = useAmounts();
   const over = line.spent > line.limit;
   const content = (
     <>
       <View style={styles.tileTop}>
         <Text style={styles.monoSmall}>{String(index).padStart(2, '0')}</Text>
         <Text style={styles.name} numberOfLines={1}>{name}</Text>
-        <Tag tone={over ? 'danger' : 'muted'}>{over ? `${formatAmount(line.spent - line.limit)} OVER` : `${formatAmount(line.limit - line.spent)} LEFT`}</Tag>
+        <Tag tone={over ? 'danger' : 'muted'}>{over ? `${amount(line.spent - line.limit)} OVER` : `${amount(line.limit - line.spent)} LEFT`}</Tag>
       </View>
       <View style={styles.tileBottom}>
         <View style={styles.grow}>
           <ProgressTrack fraction={lineFill(line)} over={over} height={4} />
         </View>
-        <Text style={styles.monoSmall}>{formatAmount(line.spent)} / {formatAmount(line.limit)}</Text>
+        <Text style={styles.monoSmall}>{amount(line.spent)} / {amount(line.limit)}</Text>
       </View>
     </>
   );

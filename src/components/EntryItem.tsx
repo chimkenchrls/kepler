@@ -2,21 +2,23 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { EntryRow } from '../db/entries';
-import { formatAmount } from '../rules/money';
+import { HIDDEN_AMOUNT } from '../rules/money';
 import { fonts, radii, type Theme } from '../theme';
-import { useStyles, useTheme } from '../prefs';
+import { useAmounts, useStyles, useTheme } from '../prefs';
 import { CategoryIcon } from './CategoryIcon';
 
 /** − for an Expense, + for an Income, no sign for a Transfer: its money stays in the user's Accounts. */
-function signedAmount({ kind, amount }: EntryRow) {
-  if (kind === 'expense') return formatAmount(-amount);
-  return kind === 'income' ? `+${formatAmount(amount)}` : formatAmount(amount);
+function signedAmount({ kind, amount }: EntryRow, show: (centavos: number) => string) {
+  if (kind === 'expense') return show(-amount);
+  const shown = show(amount);
+  return kind === 'income' && shown !== HIDDEN_AMOUNT ? `+${shown}` : shown;
 }
 
 /** One Entry in a card: round icon, name, detail and amount. Tapping it opens its edit form. `divider` draws the hairline above it. */
 export function EntryItem({ entry: e, divider = false }: { entry: EntryRow; divider?: boolean }) {
   const t = useTheme();
   const styles = useStyles(makeStyles);
+  const { amount } = useAmounts();
   const transfer = e.kind === 'transfer';
   return (
     <Pressable style={[styles.row, divider && styles.divider]} onPress={() => router.push({ pathname: '/entry', params: { id: e.id } })} accessibilityRole="button">
@@ -26,10 +28,10 @@ export function EntryItem({ entry: e, divider = false }: { entry: EntryRow; divi
       <View style={styles.text}>
         <Text style={styles.title} numberOfLines={1}>{transfer ? `${e.accountName} → ${e.toAccountName}` : e.categoryName}</Text>
         <Text style={styles.detail} numberOfLines={1}>
-          {[transfer ? e.fee && `Fee ${formatAmount(e.fee)}` : e.accountName, e.note].filter(Boolean).join(' · ')}
+          {[transfer ? e.fee && `Fee ${amount(e.fee)}` : e.accountName, e.note].filter(Boolean).join(' · ')}
         </Text>
       </View>
-      <Text style={t.type.mono}>{signedAmount(e)}</Text>
+      <Text style={t.type.mono}>{signedAmount(e, amount)}</Text>
     </Pressable>
   );
 }

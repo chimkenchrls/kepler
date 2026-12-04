@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { loadAlerts } from '../db/alerts';
 import type { Alert } from '../rules/alerts';
 import { fonts, radii, space, type Theme } from '../theme';
-import { useStyles, useTheme } from '../prefs';
+import { useAmounts, useStyles, useTheme } from '../prefs';
 import { Logo } from './Logo';
 import { TabBarContext } from './TabBar';
 import { Label, Tile } from './ui';
@@ -100,6 +100,7 @@ function BellButton() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
   const db = useSQLiteContext();
+  const { text } = useAmounts();
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [open, setOpen] = useState(false);
   useFocusEffect(useCallback(() => void loadAlerts(db).then(setAlerts), [db]));
@@ -131,9 +132,9 @@ function BellButton() {
             <ScrollView contentContainerStyle={styles.cardList}>
               {count === 0 && <Text style={t.type.body}>Nothing needs you right now.</Text>}
               {alerts.map((a) => (
-                <Tile key={a.key} onPress={() => go(a.href)} accessibilityLabel={a.text}>
+                <Tile key={a.key} onPress={() => go(a.href)} accessibilityLabel={text(a.text)}>
                   <View style={styles.alertRow}>
-                    <Text style={[t.type.body, styles.alertText]}>{a.text}</Text>
+                    <Text style={[t.type.body, styles.alertText]}>{text(a.text)}</Text>
                     <ChevronRight size={20} color={t.colors.muted} />
                   </View>
                 </Tile>

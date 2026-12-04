@@ -12,12 +12,13 @@ import { currentBalance } from '../../rules/balance';
 import { removal } from '../../rules/lifecycle';
 import { formatAmount, parseAmount } from '../../rules/money';
 import { type Theme } from '../../theme';
-import { useStyles, useTheme } from '../../prefs';
+import { useAmounts, useStyles, useTheme } from '../../prefs';
 
 /** Adds an Account, or edits one when opened with ?id=… */
 export default function AccountForm() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
+  const { text } = useAmounts();
   const db = useSQLiteContext();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const [name, setName] = useState('');
@@ -111,7 +112,7 @@ export default function AccountForm() {
           <Text style={t.type.bodySmall}>Say No for money you don&apos;t spend day to day, like savings.</Text>
         </View>
 
-        {error && <Text style={[t.type.body, styles.error]}>{error}</Text>}
+        {error && <Text style={[t.type.body, styles.error]}>{text(error)}</Text>}
       </Surface>
 
       <Pill label="Save" onPress={save} arrow />

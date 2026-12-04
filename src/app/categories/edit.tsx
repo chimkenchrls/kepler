@@ -10,12 +10,13 @@ import { addCategory, archiveCategory, type CategoryType, deleteCategory, listCa
 import { ICON_KEYS, iconKey } from '../../rules/icons';
 import { removal } from '../../rules/lifecycle';
 import { radii, type Theme } from '../../theme';
-import { useStyles, useTheme } from '../../prefs';
+import { useAmounts, useStyles, useTheme } from '../../prefs';
 
 /** Adds a Category to the ?type=… list, or renames, re-icons, archives or deletes the ?id=… one in it. */
 export default function CategoryForm() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
+  const { text } = useAmounts();
   const db = useSQLiteContext();
   const { id, type } = useLocalSearchParams<{ id?: string; type?: CategoryType }>();
   const [name, setName] = useState('');
@@ -106,7 +107,7 @@ export default function CategoryForm() {
         </View>
       </Surface>
 
-      {error && <Text style={[t.type.body, styles.error]}>{error}</Text>}
+      {error && <Text style={[t.type.body, styles.error]}>{text(error)}</Text>}
 
       <Pill label="Save" onPress={save} arrow />
       {removable && <Pill label={removable.action === 'archive' ? 'Archive' : 'Delete'} onPress={confirmRemove} variant="outline" />}

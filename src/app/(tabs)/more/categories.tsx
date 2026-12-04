@@ -10,15 +10,15 @@ import { Label, Pill, Surface } from '../../../components/ui';
 import { categoryLimits } from '../../../db/budget';
 import { type Category, type CategoryType, listCategories, swapCategories, unarchiveCategory } from '../../../db/categories';
 import { monthOf, today } from '../../../rules/dates';
-import { formatAmount } from '../../../rules/money';
 import { fonts, radii, type Theme } from '../../../theme';
-import { useStyles, useTheme } from '../../../prefs';
+import { useAmounts, useStyles, useTheme } from '../../../prefs';
 
 const LISTS: [CategoryType, string][] = [['expense', 'Expense'], ['income', 'Income']];
 
 export default function CategoriesScreen() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
+  const { amount } = useAmounts();
   const db = useSQLiteContext();
   const [lists, setLists] = useState<Record<CategoryType, Category[]>>({ expense: [], income: [] });
   const [limits, setLimits] = useState<Map<string, number>>(new Map());
@@ -60,7 +60,7 @@ export default function CategoriesScreen() {
                     </View>
                     <Text style={[t.type.body, styles.name]} numberOfLines={1}>{c.name}</Text>
                     {c.builtIn === 1 && <Text style={styles.tag}>BUILT-IN</Text>}
-                    {limits.has(c.id) && <Text style={styles.limit}>{formatAmount(limits.get(c.id)!)}</Text>}
+                    {limits.has(c.id) && <Text style={styles.limit}>{amount(limits.get(c.id)!)}</Text>}
                   </Pressable>
                   <Pressable
                     onPress={() => move(list, i, i - 1)}

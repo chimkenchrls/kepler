@@ -5,6 +5,7 @@ import { createContext, type ReactNode, useContext, useEffect, useMemo, useState
 import { Appearance, useColorScheme } from 'react-native';
 
 import { getSetting, type SettingKey, setSetting } from './db/settings';
+import { formatAmount, HIDDEN_AMOUNT, maskAmounts } from './rules/money';
 import { cleanName, resolveScheme, type ThemeSetting } from './rules/prefs';
 import { type Theme, THEMES } from './theme';
 
@@ -84,4 +85,14 @@ export function useTheme(): Theme {
 export function useStyles<T>(make: (t: Theme) => T): T {
   const theme = useTheme();
   return useMemo(() => make(theme), [make, theme]);
+}
+
+/** Amounts as shown on screen: masked as ₱•••• when Hide balances is on. */
+export function useAmounts() {
+  const hidden = usePrefs().hideBalances;
+  return {
+    amount: (centavos: number) => (hidden ? HIDDEN_AMOUNT : formatAmount(centavos)),
+    text: (s: string) => (hidden ? maskAmounts(s) : s),
+    label: (centavos: number) => (hidden ? 'amount hidden' : formatAmount(centavos)),
+  };
 }

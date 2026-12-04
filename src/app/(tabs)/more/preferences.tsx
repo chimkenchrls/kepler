@@ -45,6 +45,14 @@ export default function Preferences() {
         </Chips>
         <Text style={t.type.bodySmall}>Match phone follows your phone&apos;s light or dark setting.</Text>
       </Surface>
+      <Surface style={styles.section}>
+        <Label index={4}>Hide balances</Label>
+        <Chips>
+          <Chip label="On" selected={prefs.hideBalances} onPress={() => prefs.setHideBalances(true)} />
+          <Chip label="Off" selected={!prefs.hideBalances} onPress={() => prefs.setHideBalances(false)} />
+        </Chips>
+        <Text style={t.type.bodySmall}>Shows ₱•••• instead of amounts.</Text>
+      </Surface>
     </Screen>
   );
 }

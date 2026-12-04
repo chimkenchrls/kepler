@@ -9,15 +9,15 @@ import { Screen } from '../../../components/Screen';
 import { Label, Pill, Surface, Tag, Tile } from '../../../components/ui';
 import { listAccounts, unarchiveAccount } from '../../../db/accounts';
 import { currentBalance } from '../../../rules/balance';
-import { formatAmount } from '../../../rules/money';
 import { fonts, radii, space, type Theme } from '../../../theme';
-import { useStyles, useTheme } from '../../../prefs';
+import { useAmounts, useStyles, useTheme } from '../../../prefs';
 
 type Row = Awaited<ReturnType<typeof listAccounts>>[number];
 
 export default function AccountsScreen() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
+  const { amount, label } = useAmounts();
   const db = useSQLiteContext();
   const [rows, setRows] = useState<Row[]>([]);
   const [showArchived, setShowArchived] = useState(false);
@@ -34,8 +34,8 @@ export default function AccountsScreen() {
     <Screen header={{ title: 'Accounts', back: 'MORE' }}>
         <Surface style={styles.hero}>
           <Label index={1}>Net worth</Label>
-          <Text style={[t.type.heroAmount, styles.heroAmount, total < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>
-            {formatAmount(total)}
+          <Text style={[t.type.heroAmount, styles.heroAmount, total < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={label(total)}>
+            {amount(total)}
           </Text>
         </Surface>
 
@@ -46,7 +46,7 @@ export default function AccountsScreen() {
             key={a.id}
             style={styles.tile}
             onPress={() => router.push({ pathname: '/accounts/edit', params: { id: a.id } })}
-            accessibilityLabel={`${a.name}, ${ACCOUNT_KINDS[a.kind].label}, ${formatAmount(balance)}${a.inDaily === 0 ? ', not in today’s number' : ''}`}
+            accessibilityLabel={`${a.name}, ${ACCOUNT_KINDS[a.kind].label}, ${label(balance)}${a.inDaily === 0 ? ', not in today’s number' : ''}`}
             accessibilityHint="Edits this Account"
           >
             <View style={styles.tileText}>
@@ -54,7 +54,7 @@ export default function AccountsScreen() {
               <Text style={styles.name} numberOfLines={1}>{a.name}</Text>
               {a.inDaily === 0 && <View style={styles.tag}><Tag tone="muted">NOT IN TODAY&apos;S NUMBER</Tag></View>}
             </View>
-            <Text style={[styles.amount, balance < 0 && styles.danger]}>{formatAmount(balance)}</Text>
+            <Text style={[styles.amount, balance < 0 && styles.danger]}>{amount(balance)}</Text>
           </Tile>
         );
       })}

@@ -17,9 +17,8 @@ import { type AccountTotals, currentBalance } from '../../rules/balance';
 import { everythingElse, type MonthSpending, overLines } from '../../rules/budget';
 import type { Daily } from '../../rules/daily';
 import { dateStamp, monthOf, monthRange, today } from '../../rules/dates';
-import { formatAmount } from '../../rules/money';
 import { fonts, radii, space, type Theme } from '../../theme';
-import { usePrefs, useStyles, useTheme } from '../../prefs';
+import { useAmounts, usePrefs, useStyles, useTheme } from '../../prefs';
 
 type Home = {
   date: string;
@@ -124,6 +123,7 @@ export default function HomeScreen() {
 function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind: CycleKind; spending: MonthSpending }) {
   const t = useTheme();
   const styles = useStyles(makeStyles);
+  const { amount, label } = useAmounts();
   const WORD = kind.toUpperCase();
   const open =
     daily.state === 'setup' ? { go: () => router.navigate('/more/daily', { withAnchor: true }), hint: "Opens Today's number" }
@@ -140,17 +140,17 @@ function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind
 
       {daily.state === 'ok' && (
         <View style={styles.trackBlock}>
-          <Text style={[t.type.heroAmount, styles.heroAmount, daily.left < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>
-            {daily.left < 0 ? `${formatAmount(-daily.left)} over today` : formatAmount(daily.left)}
+          <Text style={[t.type.heroAmount, styles.heroAmount, daily.left < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={daily.left < 0 ? `${label(-daily.left)} over today` : label(daily.left)}>
+            {daily.left < 0 ? `${amount(-daily.left)} over today` : amount(daily.left)}
           </Text>
-          <Text style={t.type.bodySmall}>{`left of ${formatAmount(daily.today)} today`}</Text>
+          <Text style={t.type.bodySmall}>{`left of ${amount(daily.today)} today`}</Text>
           <ProgressTrack fraction={daily.today === 0 ? 1 : daily.spent / daily.today} over={daily.left < 0} />
         </View>
       )}
       {(daily.state === 'due' || daily.state === 'late' || daily.state === 'empty') && (
         <View style={styles.trackBlock}>
-          <Text style={[t.type.heroAmount, styles.heroAmount]} numberOfLines={1} adjustsFontSizeToFit>
-            {formatAmount(daily.state === 'empty' ? 0 : daily.money)}
+          <Text style={[t.type.heroAmount, styles.heroAmount]} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={label(daily.state === 'empty' ? 0 : daily.money)}>
+            {amount(daily.state === 'empty' ? 0 : daily.money)}
           </Text>
           <Text style={t.type.bodySmall}>{HERO_TEXT[daily.state](kind)}</Text>
         </View>
@@ -163,7 +163,7 @@ function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind
           <Text style={styles.small}>No monthly budget ›</Text>
         ) : (
           <>
-            <Text style={styles.small}>{`MONTH  ${formatAmount(spent)} / ${formatAmount(budget)}`}</Text>
+            <Text style={styles.small}>{`MONTH  ${amount(spent)} / ${amount(budget)}`}</Text>
             <Text style={[styles.small, spent > budget && styles.danger]}>{`${Math.round((spent / budget) * 100)}%`}</Text>
           </>
         )}
@@ -175,6 +175,7 @@ function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind
 /** 02: each line over its limit with a red dot, or the no-limits / all-on-track states. Opens Budget. */
 function OverTile({ spending }: { spending: MonthSpending }) {
   const styles = useStyles(makeStyles);
+  const { amount } = useAmounts();
   const over = overLines(spending);
   const lines = spending.limits.length + (everythingElse(spending) ? 1 : 0);
   return (
@@ -192,7 +193,7 @@ function OverTile({ spending }: { spending: MonthSpending }) {
                 <View style={styles.dot} />
                 <Text style={styles.halfText} numberOfLines={1}>{l.name}</Text>
               </View>
-              <Text style={[styles.monoSmall, styles.danger]}>{formatAmount(l.over)} over</Text>
+              <Text style={[styles.monoSmall, styles.danger]}>{amount(l.over)} over</Text>
             </View>
           ))}
         </View>
@@ -206,6 +207,7 @@ function OverTile({ spending }: { spending: MonthSpending }) {
 function AccountsTile({ accounts }: { accounts: (Account & AccountTotals)[] }) {
   const t = useTheme();
   const styles = useStyles(makeStyles);
+  const { amount, label } = useAmounts();
   const total = accounts.reduce((sum, a) => sum + currentBalance(a), 0);
   const more = accounts.length - ACCOUNTS_SHOWN;
   return (
@@ -214,14 +216,14 @@ function AccountsTile({ accounts }: { accounts: (Account & AccountTotals)[] }) {
         <Label index={3}>Accounts</Label>
         <ArrowUpRight size={14} color={t.colors.muted} />
       </View>
-      <Text style={[styles.total, total < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit>{formatAmount(total)}</Text>
+      <Text style={[styles.total, total < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={label(total)}>{amount(total)}</Text>
       <View style={styles.accountList}>
         {accounts.slice(0, ACCOUNTS_SHOWN).map((a) => {
           const balance = currentBalance(a);
           return (
             <View key={a.id} style={styles.between}>
               <Text style={[styles.monoSmall, styles.muted, styles.accountName]} numberOfLines={1}>{a.name.toUpperCase()}</Text>
-              <Text style={[styles.monoSmall, balance < 0 && styles.danger]}>{formatAmount(balance)}</Text>
+              <Text style={[styles.monoSmall, balance < 0 && styles.danger]}>{amount(balance)}</Text>
             </View>
           );
         })}

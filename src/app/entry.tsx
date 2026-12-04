@@ -23,7 +23,7 @@ import { lockHint } from '../rules/lifecycle';
 import { formatAmount, parseAmount } from '../rules/money';
 import { categoryGrid } from '../rules/picker';
 import { fonts, radii, space, type Theme } from '../theme';
-import { useStyles, useTheme } from '../prefs';
+import { useAmounts, useStyles, useTheme } from '../prefs';
 
 const KINDS = [['expense', 'Expense'], ['income', 'Income'], ['transfer', 'Transfer']] as const;
 
@@ -38,6 +38,7 @@ const layout = LinearTransition.springify().damping(26).stiffness(220);
 export default function EntryScreen() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
+  const { amount: shown, text } = useAmounts();
   const db = useSQLiteContext();
   const { id, categoryId } = useLocalSearchParams<{ id?: string; categoryId?: string }>();
   const [categories, setCategories] = useState<Record<'expense' | 'income', Category[]>>({ expense: [], income: [] });
@@ -120,19 +121,19 @@ export default function EntryScreen() {
     // Saved already, so a failed re-read only skips the warning.
     const after = await monthSpending(db, month).catch(() => null);
     const warning = after && newlyOver(month, before, after, monthOf(today()));
-    const message = `Saved ${formatAmount(result.entry.amount)}`;
+    const message = `Saved ${shown(result.entry.amount)}`;
     leave(warning ? `${message}. ${warning}.` : message, warning ? ToastAndroid.LONG : ToastAndroid.SHORT);
   }
 
   function leave(message: string, duration: number = ToastAndroid.SHORT) {
     setLeaving(true);
-    ToastAndroid.show(message, duration); // Android only (spec)
+    ToastAndroid.show(text(message), duration); // Android only (spec)
     router.back();
   }
 
   function confirmDelete() {
     if (!id || !saved) return;
-    const what = `${formatAmount(saved.amount)} ${saved.kind === 'transfer' ? `${saved.accountName} → ${saved.toAccountName}` : saved.categoryName}`;
+    const what = `${shown(saved.amount)} ${saved.kind === 'transfer' ? `${saved.accountName} → ${saved.toAccountName}` : saved.categoryName}`;
     Alert.alert(`Delete ${what} on ${shortDate(saved.date)}?`, undefined, [
       { text: 'Cancel', style: 'cancel' },
       {
@@ -173,7 +174,7 @@ export default function EntryScreen() {
                 accessibilityState={{ selected: on, disabled: locked }}
               >
                 <Text style={styles.accountName} numberOfLines={1}>{itemLabel(a)}</Text>
-                <Text style={[styles.accountBalance, balance < 0 && styles.danger]} numberOfLines={1}>{formatAmount(balance)}</Text>
+                <Text style={[styles.accountBalance, balance < 0 && styles.danger]} numberOfLines={1}>{shown(balance)}</Text>
               </Pressable>
             </View>
           );
@@ -314,7 +315,7 @@ export default function EntryScreen() {
           />
         )}
 
-        {error && <Text style={[t.type.body, styles.danger]}>{error}</Text>}
+        {error && <Text style={[t.type.body, styles.danger]}>{text(error)}</Text>}
 
         {id && <Pill label="Delete" variant="outline" onPress={confirmDelete} disabled={locked} />}
       </Animated.View>

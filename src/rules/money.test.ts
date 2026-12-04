@@ -1,4 +1,4 @@
-import { formatAmount, parseAmount } from './money';
+import { formatAmount, maskAmounts, parseAmount } from './money';
 
 describe('parseAmount', () => {
   test('reads whole pesos as centavos', () => {
@@ -76,4 +76,12 @@ describe('formatAmount negatives', () => {
     expect(formatAmount(-4050)).toBe('−₱40.50');
     expect(formatAmount(-125_000)).toBe('−₱1,250');
   });
+});
+
+test('maskAmounts hides every amount and its sign', () => {
+  expect(maskAmounts('−₱1,250.50')).toBe('₱••••');
+  expect(maskAmounts('+₱40')).toBe('₱••••');
+  expect(maskAmounts('Food is ₱200 over its limit. Only ₱1,000 room left.'))
+    .toBe('Food is ₱•••• over its limit. Only ₱•••• room left.');
+  expect(maskAmounts('No amounts here')).toBe('No amounts here');
 });
