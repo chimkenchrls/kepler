@@ -13,9 +13,9 @@ import { setSetting } from '../db/settings';
 import { parseAmount } from '../rules/money';
 import { toLocalDate, today } from '../rules/dates';
 import { space, type Theme } from '../theme';
-import { useStyles, useTheme } from '../prefs';
+import { usePrefs, useStyles, useTheme } from '../prefs';
 
-/** First open on a fresh install: three skippable questions that set up today's number, then Home. */
+/** First open on a fresh install: four skippable questions that set up today's number, then Home. */
 export default function Setup() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
@@ -24,6 +24,8 @@ export default function Setup() {
   const [kind, setKind] = useState<CycleKind>('allowance');
   const [picking, setPicking] = useState(false);
   const [cash, setCash] = useState('');
+  const [name, setName] = useState('');
+  const { setName: saveName } = usePrefs();
   const [error, setError] = useState<string | null>(null);
 
   // Runs one step's saving; on success moves on, on failure stays and says why.
@@ -66,13 +68,21 @@ export default function Setup() {
     }, () => router.back());
   }
 
-  const skip = step < 2 ? () => setStep(step + 1) : finish;
+  const skip = step < 3 ? () => setStep(step + 1) : finish;
 
   return (
     <Screen header={{ crumb: 'KEPLER / SETUP' }}>
-      <Label index={step + 1}>{`Step ${step + 1} of 3`}</Label>
+      <Label index={step + 1}>{`Step ${step + 1} of 4`}</Label>
 
       {step === 0 && (
+        <>
+          <Text style={t.type.title}>What should we call you?</Text>
+          <Input value={name} onChangeText={setName} placeholder="Your name" maxLength={30} autoFocus accessibilityLabel="Your name" />
+          <Pill label="Next" onPress={() => save(() => saveName(name))} arrow />
+        </>
+      )}
+
+      {step === 1 && (
         <>
           <Text style={t.type.title}>Student or working?</Text>
           <Tile onPress={() => choose('allowance', 'Allowance')} accessibilityLabel="Student, I get an allowance">
@@ -87,7 +97,7 @@ export default function Setup() {
         </>
       )}
 
-      {step === 1 && (
+      {step === 2 && (
         <>
           <Text style={t.type.title}>{`When did your last ${kind} come?`}</Text>
           <Pill label="Pick a date" onPress={() => setPicking(true)} arrow />
@@ -106,7 +116,7 @@ export default function Setup() {
         </>
       )}
 
-      {step === 2 && (
+      {step === 3 && (
         <>
           <Text style={t.type.title}>How much cash do you have right now?</Text>
           <Input value={cash} onChangeText={setCash} placeholder="₱0" keyboardType="decimal-pad" autoFocus accessibilityLabel="Cash in pesos" />

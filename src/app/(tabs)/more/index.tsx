@@ -8,6 +8,7 @@ import { type Theme } from '../../../theme';
 import { useStyles, useTheme } from '../../../prefs';
 
 const LINKS: { title: string; hint: string; href: Href }[] = [
+  { title: 'Preferences', hint: 'Name, look, app lock, hide balances', href: '/more/preferences' },
   { title: 'Accounts', hint: 'Cash, GCash, Maya and banks', href: '/more/accounts' },
   { title: 'Categories', hint: 'What your money goes to and comes from', href: '/more/categories' },
   { title: "Today's number", hint: 'Allowance or salary, and when it last came', href: '/more/daily' },

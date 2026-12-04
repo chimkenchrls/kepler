@@ -19,7 +19,7 @@ import type { Daily } from '../../rules/daily';
 import { dateStamp, monthOf, monthRange, today } from '../../rules/dates';
 import { formatAmount } from '../../rules/money';
 import { fonts, radii, space, type Theme } from '../../theme';
-import { useStyles, useTheme } from '../../prefs';
+import { usePrefs, useStyles, useTheme } from '../../prefs';
 
 type Home = {
   date: string;
@@ -44,6 +44,7 @@ export default function HomeScreen() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
   const db = useSQLiteContext();
+  const { name } = usePrefs();
   const [home, setHome] = useState<Home | null>(null);
 
   // Reload on coming back into view, so every save, edit or delete shows here at once.
@@ -71,6 +72,7 @@ export default function HomeScreen() {
 
   return (
     <Screen header={{ title: 'Today', right: <Text style={styles.date}>{dateStamp(home.date)}</Text> }}>
+      {name && <Text style={t.type.bodySmall}>{`Hi, ${name}`}</Text>}
       <Hero daily={home.daily} kind={home.kind} spending={spending} />
 
       <View style={styles.halves}>
