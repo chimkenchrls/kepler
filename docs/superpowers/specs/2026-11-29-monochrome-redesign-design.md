@@ -13,7 +13,7 @@ Phase 1 works, but it looks like a blank template: hard-coded blue, red and grey
   - hairline borders with a faint lighter top edge;
   - bold, tightly spaced Geist for headings and amounts;
   - Geist Mono for small labels and numbers;
-  - frosted glass on the floating header and tab bar;
+  - frosted glass on the tab bar, and on the header once content scrolls under it (at the top of a screen the header blends into the page; changed 2026-12-04, when the always-on band read as a grey slab lighter than the cards);
   - a barely visible film grain.
 - **Lines up on a grid:** Home is a bento grid (tiles of different sizes); the other screens are stacks of cards that share the same edges.
 - **Small, calm motion:**
@@ -48,6 +48,7 @@ Phase 1 works, but it looks like a blank template: hard-coded blue, red and grey
 - **Blur on Android:**
   - `BlurView` needs `blurMethod="dimezisBlurViewSdk31Plus"` and a `BlurTargetView` wrapping the content behind it (passed through the `blurTarget` ref).
   - Below Android 12 it falls back to a plain see-through tint. That's acceptable.
+- **Android nav bar strip:** with 3-button navigation, Android lays a contrast backing behind its buttons (pure white in Light). Only the `expo-navigation-bar` plugin's `enforceContrast: false` turns it off, and that is build-time: do it with the first development build, not in Expo Go.
   - Render the `BlurView` after list content, or its blur won't update.
 - **Gradients:** use React Native's own `backgroundImage: 'linear-gradient(...)' / 'radial-gradient(...)'` style; no gradient library.
 - **Data safety:** the icon column arrives as **migration 2**.
@@ -123,7 +124,7 @@ No pure `#000` or `#FFF` anywhere.
 | Component | What it is |
 |---|---|
 | `Screen` | the background with its glow, the grain overlay, the `BlurTargetView` and safe areas |
-| `GlassHeader` | the frosted header: a mono breadcrumb (`KEPLER / BUDGET`) and a title, with an optional right side (the month switcher) |
+| `GlassHeader` | the frosted header, whose band and hairline fade in over the first 24 px of scroll (scroll-linked, opacity only): a mono breadcrumb (`KEPLER / BUDGET`) and a title, with an optional right side (the month switcher) |
 | `Surface` / `Tile` | a card with a hairline border and top highlight; `Tile` is pressable, with the press state |
 | `Label` | the mono uppercase label (`CATEGORY`) |
 | `Pill` | a pill button. Solid (off-white with dark text and an optional arrow in a dark circle, like `Save ₱40 →`) or outline |

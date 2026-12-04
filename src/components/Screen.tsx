@@ -4,6 +4,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { ArrowLeft, Bell, ChevronRight, Settings, X } from 'lucide-react-native';
 import { type RefObject, useCallback, useContext, useRef, useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { Extrapolation, interpolate, type SharedValue, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { loadAlerts } from '../db/alerts';
@@ -31,6 +32,8 @@ export function Screen({ header, children, overlay, bottom = 0 }: { header: Head
   const insets = useSafeAreaInsets();
   const target = useRef<React.ComponentRef<typeof View>>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => scrollY.set(e.contentOffset.y));
   // Inside the tabs: leave room for the floating bar, and let it blur this screen while it's focused.
   const tabBar = useContext(TabBarContext);
   const { setBlurTarget } = tabBar;
@@ -40,15 +43,17 @@ export function Screen({ header, children, overlay, bottom = 0 }: { header: Head
       {/* The BlurView must sit outside the view it blurs, so the header comes after the target. */}
       <BlurTargetView ref={target} style={styles.root}>
         <View style={styles.glow} />
-        <ScrollView
+        <Animated.ScrollView
+          onScroll={onScroll}
+          scrollEventThrottle={16}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[styles.content, { paddingTop: headerHeight + space.gutter, paddingBottom: Math.max(tabBar.space, insets.bottom + 32) + bottom }]}
         >
           {'title' in header && <ScreenHeader {...header} />}
           {children}
-        </ScrollView>
+        </Animated.ScrollView>
       </BlurTargetView>
-      <GlassHeader header={header} target={target} onHeight={setHeaderHeight} />
+      <GlassHeader header={header} target={target} onHeight={setHeaderHeight} scrollY={scrollY} />
       {overlay}
       {/* The wrapper lets taps through: Android's Image ignores pointerEvents, a View honours it. */}
       <View style={styles.grain}>
@@ -58,20 +63,23 @@ export function Screen({ header, children, overlay, bottom = 0 }: { header: Head
   );
 }
 
-/** The frosted header. Below Android 12 the blur falls back to a tint. */
-function GlassHeader({ header, target, onHeight }: { header: Header; target: RefObject<React.ComponentRef<typeof View> | null>; onHeight: (h: number) => void }) {
+/** Scroll distance over which the frosted band fades in. */
+const BAND_IN = 24;
+
+/**
+ * The header. At the top of a screen it blends into the page; as content scrolls under it, the frosted band and hairline
+ * fade in, following the finger (no timed animation). Below Android 12 the blur falls back to a tint.
+ */
+function GlassHeader({ header, target, onHeight, scrollY }: { header: Header; target: RefObject<React.ComponentRef<typeof View> | null>; onHeight: (h: number) => void; scrollY: SharedValue<number> }) {
   const t = useTheme();
   const styles = useStyles(makeStyles);
   const insets = useSafeAreaInsets();
+  const band = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.value, [0, BAND_IN], [0, 1], Extrapolation.CLAMP) }));
   return (
-    <BlurView
-      blurTarget={target}
-      blurMethod="dimezisBlurViewSdk31Plus"
-      tint={t.scheme}
-      intensity={60}
-      style={[styles.header, { paddingTop: insets.top + 8 }]}
-      onLayout={(e) => onHeight(e.nativeEvent.layout.height)}
-    >
+    <View style={[styles.header, { paddingTop: insets.top + 8 }]} onLayout={(e) => onHeight(e.nativeEvent.layout.height)}>
+      <Animated.View style={[styles.band, band]}>
+        <BlurView blurTarget={target} blurMethod="dimezisBlurViewSdk31Plus" tint={t.scheme} intensity={60} style={StyleSheet.absoluteFill} />
+      </Animated.View>
       {'title' in header ? (
         <View style={styles.compactRow}>
           <Logo height={18} />
@@ -91,7 +99,7 @@ function GlassHeader({ header, target, onHeight }: { header: Header; target: Ref
           <Text style={styles.brand} numberOfLines={1} accessibilityRole="header">{header.crumb}</Text>
         </View>
       )}
-    </BlurView>
+    </View>
   );
 }
 
@@ -171,7 +179,8 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   root: { flex: 1, backgroundColor: t.colors.bg },
   glow: { ...StyleSheet.absoluteFill, backgroundImage: `radial-gradient(ellipse 120% 45% at 50% 0%, ${t.colors.raised} 0%, ${t.colors.bg} 100%)` },
   content: { paddingHorizontal: space.gutter, gap: space.gap },
-  header: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: space.gutter, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.colors.line, overflow: 'hidden' },
+  header: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: space.gutter, paddingBottom: 12 },
+  band: { ...StyleSheet.absoluteFill, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.colors.line, overflow: 'hidden' },
   compactRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   // On the bell's top-right shoulder: the 20 px bell sits centred in the 44 px box.
