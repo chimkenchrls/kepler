@@ -3,7 +3,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-KEY=$(grep '^GEMINI_API_KEY=' server/.env | head -n1 | cut -d= -f2- | tr -d '\r"'"'" || true)
+KEY=$(grep '^GEMINI_API_KEY=' server/.env | head -n1 | cut -d= -f2- | tr -d '\r' || true)
+# Strip one pair of surrounding quotes, if present.
+case "$KEY" in
+  \"*\") KEY=${KEY#\"}; KEY=${KEY%\"} ;;
+  \'*\') KEY=${KEY#\'}; KEY=${KEY%\'} ;;
+esac
 if [ -z "$KEY" ]; then
   echo "No GEMINI_API_KEY found in server/.env." >&2
   exit 1
