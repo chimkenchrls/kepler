@@ -13,3 +13,17 @@ export function shouldRefresh(cached: CachedLine | null, key: string, today: str
   if (cached.key === key) return false;
   return cached.day !== today || cached.count < DAILY_CAP;
 }
+
+const MOODS: Mood[] = ['happy', 'cheeky', 'thinking', 'celebrating', 'worried', 'surprised'];
+
+/** The cache can be anything (a restored Backup, an old build), so check its shape before trusting it. */
+export function parseCachedLine(raw: string | null): CachedLine | null {
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw);
+    const ok = v && typeof v.text === 'string' && typeof v.key === 'string' && typeof v.day === 'string' && typeof v.count === 'number' && MOODS.includes(v.mood);
+    return ok ? (v as CachedLine) : null;
+  } catch {
+    return null;
+  }
+}

@@ -7,7 +7,7 @@ import { StyleSheet, Text } from 'react-native';
 import { getInstallId, loadSummary } from '../db/orbi';
 import { getSetting, setSetting } from '../db/settings';
 import { makePost } from '../orbi/client';
-import { type CachedLine, shouldRefresh, summaryKey } from '../orbi/homeLine';
+import { type CachedLine, parseCachedLine, shouldRefresh, summaryKey } from '../orbi/homeLine';
 import type { HomeLineResponse } from '../orbi/protocol';
 import { today } from '../rules/dates';
 import { space, type Theme } from '../theme';
@@ -28,8 +28,7 @@ export function OrbiCard() {
       let live = true;
       (async () => {
         const raw = await getSetting(db, 'orbi_line');
-        let cached: CachedLine | null = null;
-        try { cached = raw ? (JSON.parse(raw) as CachedLine) : null; } catch { /* a bad cache just means fetch again */ }
+        const cached = parseCachedLine(raw);
         if (live) setLine(cached);
         const date = today();
         const summary = await loadSummary(db, date);
