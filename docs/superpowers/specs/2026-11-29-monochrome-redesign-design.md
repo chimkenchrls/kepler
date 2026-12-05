@@ -13,7 +13,7 @@ Phase 1 works, but it looks like a blank template: hard-coded blue, red and grey
   - hairline borders with a faint lighter top edge;
   - bold, tightly spaced Geist for headings and amounts;
   - Geist Mono for small labels and numbers;
-  - frosted glass on the tab bar, and on the header once content scrolls under it (at the top of a screen the header blends into the page; changed 2026-12-04, when the always-on band read as a grey slab lighter than the cards);
+  - frosted glass on the tab bar; the top bar is solid page colour with a hairline (changed 2026-12-05: the frosted header read as a grey slab lighter than the cards, and a scroll-linked fade was tried and dropped for a plain solid bar);
   - a barely visible film grain.
 - **Lines up on a grid:** Home is a bento grid (tiles of different sizes); the other screens are stacks of cards that share the same edges.
 - **Small, calm motion:**
@@ -124,7 +124,7 @@ No pure `#000` or `#FFF` anywhere.
 | Component | What it is |
 |---|---|
 | `Screen` | the background with its glow, the grain overlay, the `BlurTargetView` and safe areas |
-| `GlassHeader` | the frosted header, whose band and hairline fade in over the first 24 px of scroll (scroll-linked, opacity only): a mono breadcrumb (`KEPLER / BUDGET`) and a title, with an optional right side (the month switcher) |
+| `TopBar` (was `GlassHeader`) | the top bar, solid `bg` with a hairline under it; the page glow starts below it: a mono breadcrumb (`KEPLER / BUDGET`) and a title, with an optional right side (the month switcher) |
 | `Surface` / `Tile` | a card with a hairline border and top highlight; `Tile` is pressable, with the press state |
 | `Label` | the mono uppercase label (`CATEGORY`) |
 | `Pill` | a pill button. Solid (off-white with dark text and an optional arrow in a dark circle, like `Save ₱40 →`) or outline |
