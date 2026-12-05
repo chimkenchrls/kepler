@@ -66,6 +66,24 @@ test('unknown function: model called twice', async () => {
   assert.equal(r.turn.type, 'reply');
 });
 
+test('lookup mixed with an unknown call: history answers the unknown one', async () => {
+  const args = { from: '2026-12-01', to: '2026-12-05' };
+  const r = await chatTurn(fake([call('f1', 'totals', args), call('u1', 'nope', {})]).model, { history: [], summary, message: 'x' });
+  assert.equal(r.turn.type, 'lookup');
+  assert.deepEqual(r.history.at(-1), {
+    type: 'function_result', name: 'nope', call_id: 'u1', result: [{ type: 'text', text: '{"error":"unknown function"}' }],
+  });
+});
+
+test('unknown calls twice: history still answers the last unknown call', async () => {
+  const { model } = fake([call('u1', 'nope', {})], [call('u2', 'nope', {})]);
+  const r = await chatTurn(model, { history: [], summary, message: 'x' });
+  assert.equal(r.turn.type, 'reply');
+  assert.deepEqual(r.history.at(-1), {
+    type: 'function_result', name: 'nope', call_id: 'u2', result: [{ type: 'text', text: '{"error":"unknown function"}' }],
+  });
+});
+
 test('plain text becomes a reply; empty gets the fallback', async () => {
   let r = await chatTurn(fake([{ type: 'model_output', content: [{ type: 'text', text: 'a' }] }, { type: 'model_output', content: [{ type: 'text', text: 'b' }] }]).model, { history: [], summary, message: 'x' });
   assert.deepEqual(r.turn, { type: 'reply', text: 'ab', mood: 'happy' });

@@ -15,6 +15,7 @@ type Call = { id: string; name: string; arguments: Record<string, unknown> };
 const result = (name: string, callId: string, text: string): Step => ({
   type: 'function_result', name, call_id: callId, result: [{ type: 'text', text }],
 });
+const unknownResult = (c: Call) => result(c.name, c.id, '{"error":"unknown function"}');
 const mood = (m: unknown): Mood => (MOODS.includes(m as Mood) ? (m as Mood) : 'happy');
 
 export async function chatTurn(model: Model, req: ChatRequest): Promise<ChatResponse> {
@@ -48,11 +49,13 @@ export async function chatTurn(model: Model, req: ChatRequest): Promise<ChatResp
         type: 'lookup',
         calls: lookups.map((c): LookupCall => ({ callId: c.id, name: c.name as LookupCall['name'], args: c.arguments ?? {} })),
       };
-      return { history: next, turn };
+      // Every call needs an answer in history; the app only answers the lookups.
+      const unknown = calls.filter((c) => !LOOKUPS.has(c.name)).map(unknownResult);
+      return { history: [...next, ...unknown], turn };
     }
 
     if (calls.length > 0 && attempt === 0) {
-      input = [...next, ...calls.map((c) => result(c.name, c.id, '{"error":"unknown function"}'))];
+      input = [...next, ...calls.map(unknownResult)];
       continue;
     }
 
@@ -61,7 +64,7 @@ export async function chatTurn(model: Model, req: ChatRequest): Promise<ChatResp
       .flatMap((s) => (s.content as { text?: string }[]) ?? [])
       .map((c) => c.text ?? '')
       .join('');
-    return { history: next, turn: { type: 'reply', text: text || 'Sorry, I lost my train of thought.', mood: 'happy' } };
+    return { history: [...next, ...calls.map(unknownResult)], turn: { type: 'reply', text: text || 'Sorry, I lost my train of thought.', mood: 'happy' } };
   }
 }
 
