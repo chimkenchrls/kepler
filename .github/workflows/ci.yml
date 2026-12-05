@@ -28,3 +28,11 @@ jobs:
       - name: Expo doctor
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npx expo-doctor
+      - id: server-install
+        run: npm --prefix server ci
+      - name: Server typecheck
+        if: ${{ !cancelled() && steps.server-install.outcome == 'success' }}
+        run: npm --prefix server run typecheck
+      - name: Server tests
+        if: ${{ !cancelled() && steps.server-install.outcome == 'success' }}
+        run: npm --prefix server test

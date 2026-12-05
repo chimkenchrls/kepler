@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { createApp } from './app.ts';
+import type { Model } from './turn.ts';
+import type { Summary } from '../../src/orbi/protocol.ts';
+
+const summary = { date: '2026-12-05', name: null, cycle: 'allowance' } as unknown as Summary;
+const id = '123e4567-e89b-42d3-a456-426614174000';
+const reply: Model = async () => ({
+  steps: [{ type: 'function_call', id: 'c1', name: 'reply', arguments: { text: 'Hi', mood: 'cheeky' } }],
+});
+const make = (model: Model = reply, verdict: 'ok' | 'month' | 'minute' | 'day' = 'ok') =>
+  createApp({ model, limits: { check: async () => verdict } });
+const post = (app: ReturnType<typeof make>, path: string, body: unknown, headers: Record<string, string> = { 'x-install-id': id }) =>
+  app.request(path, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
+const chat = { history: [], summary, message: 'hello' };
+
+test('health is ok', async () => {
+  const r = await make().request('/health');
+  assert.equal(r.status, 200);
+  assert.equal(await r.text(), 'ok');
+});
+
+test('missing or non-UUID install id is 400', async () => {
+  assert.equal((await post(make(), '/chat', chat, {})).status, 400);
+  assert.equal((await post(make(), '/chat', chat, { 'x-install-id': 'nope' })).status, 400);
+});
+
+test('body checks are 400', async () => {
+  const app = make();
+  assert.equal((await post(app, '/chat', { ...chat, message: 'x'.repeat(2001) })).status, 400);
+  assert.equal((await post(app, '/chat', { ...chat, history: new Array(201).fill({}) })).status, 400);
+  assert.equal((await post(app, '/chat', { ...chat, results: new Array(11).fill({}) })).status, 400);
+  assert.equal((await post(app, '/chat', { ...chat, history: ['x'.repeat(200_001)] })).status, 400);
+  assert.equal((await post(app, '/chat', { message: 'no summary' })).status, 400);
+  assert.equal((await post(app, '/home-line', {})).status, 400);
+});
+
+test('valid chat returns the turn', async () => {
+  const r = await post(make(), '/chat', chat);
+  assert.equal(r.status, 200);
+  assert.deepEqual((await r.json() as { turn: unknown }).turn, { type: 'reply', text: 'Hi', mood: 'cheeky' });
+});
+
+test('home-line returns a line', async () => {
+  const r = await post(make(), '/home-line', { summary });
+  assert.deepEqual(await r.json(), { text: 'Hi', mood: 'cheeky' });
+});
+
+test('limits answer 429 with their text', async () => {
+  const texts = { month: "That's all my chats for this month. I'll be back on the 1st!", minute: 'Whoa, slow down a little. Try again in a minute.', day: "I'm resting for today. Try again tomorrow." };
+  for (const [v, text] of Object.entries(texts)) {
+    const r = await post(make(reply, v as 'month'), '/chat', chat);
+    assert.equal(r.status, 429);
+    assert.deepEqual(await r.json(), { text });
+  }
+});
+
+test('a throwing model is 502', async () => {
+  const r = await post(make(async () => { throw new Error('boom'); }), '/chat', chat);
+  assert.equal(r.status, 502);
+  assert.deepEqual(await r.json(), { text: "I can't think right now. Try again in a bit." });
+});
+
+test('main refuses to start without a key', () => {
+  const env = { ...process.env, GEMINI_API_KEY: '' };
+  const r = spawnSync(process.execPath, ['src/main.ts'], { env, encoding: 'utf8' });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /GEMINI_API_KEY/);
+});
