@@ -1,9 +1,10 @@
 // What the app tells Orbi's server about the user's money (spec: docs/superpowers/specs/2026-12-05-orbi-design.md).
-import type { Summary } from '../orbi/protocol';
+import type { ProposedEntry, Summary } from '../orbi/protocol';
 import type { CycleKind } from '../db/daily';
 import type { EntryRow } from '../db/entries';
 import { everythingElse, spentOn, type MonthSpending } from './budget';
 import type { Daily } from './daily';
+import type { EntryForm } from './entries';
 import { addDays, monthOf } from './dates';
 
 /** Centavos as pesos, exact to the centavo. */
@@ -16,7 +17,7 @@ export type SummaryInput = {
   daily: Daily;
   spending: MonthSpending;
   accounts: { name: string; kind: string; balance: number; archived: number }[];
-  expenseCategories: { id: string; name: string; archived: number }[];
+  expenseCategories: { id: string; name: string; archived: number; builtIn: number }[];
   incomeCategories: { name: string; archived: number }[];
   recent: EntryRow[]; // Entries dated in the 35 days up to today
 };
@@ -36,7 +37,7 @@ function todayLine(d: Daily): Summary['today'] {
 
 export function buildSummary(i: SummaryInput): Summary {
   const rest = everythingElse(i.spending);
-  const fees = i.expenseCategories.find((c) => c.name === 'Fees')?.id ?? ''; // Transfer Fees count under the built-in Fees Category
+  const fees = i.expenseCategories.find((c) => c.builtIn === 1)?.id ?? ''; // Transfer Fees count under the built-in Fees Category
   const within = (from: string, to: string) => i.recent.filter((e) => e.date >= from && e.date <= to);
   const month = i.recent.filter((e) => monthOf(e.date) === monthOf(i.today));
   const last7 = within(addDays(i.today, -6), i.today);
@@ -62,5 +63,66 @@ export function buildSummary(i: SummaryInput): Summary {
       })),
     incomeCategories: i.incomeCategories.filter((c) => !c.archived).map((c) => c.name),
     accounts: i.accounts.filter((a) => !a.archived).map((a) => ({ name: a.name, kind: a.kind, balance: toPesos(a.balance) })),
+  };
+}
+
+const isDay = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
+
+/** The date range of a look-up, checked: valid days, in order, at most a year apart. */
+export function lookupRange(args: Record<string, unknown>): { from: string; to: string } | { error: string } {
+  const { from, to } = args;
+  if (!isDay(from) || !isDay(to)) return { error: 'from and to must be dates like 2026-12-05.' };
+  if (from > to) return { error: 'from must not be after to.' };
+  if ((Date.parse(to) - Date.parse(from)) / 86400000 > 366) return { error: 'The range can be at most 366 days.' };
+  return { from, to };
+}
+
+const has = (value: string | null, wanted: unknown) => typeof wanted !== 'string' || (value ?? '').toLowerCase().includes(wanted.toLowerCase());
+const is = (value: string | null, wanted: unknown) => typeof wanted !== 'string' || (value ?? '').toLowerCase() === wanted.toLowerCase();
+
+export function findEntries(rows: EntryRow[], args: Record<string, unknown>) {
+  const hits = rows
+    .filter((e) => (typeof args.kind !== 'string' || e.kind === args.kind) && is(e.categoryName, args.category))
+    .filter((e) => is(e.accountName, args.account) || is(e.toAccountName, args.account))
+    .filter((e) => typeof args.text !== 'string' || has(e.note, args.text) || has(e.categoryName, args.text))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  return {
+    count: hits.length,
+    total: toPesos(hits.reduce((sum, e) => sum + e.amount, 0)),
+    entries: hits.slice(0, 30).map((e) => ({
+      date: e.date, kind: e.kind, amount: toPesos(e.amount), category: e.categoryName, account: e.accountName, toAccount: e.toAccountName, note: e.note,
+    })),
+  };
+}
+
+/** Sums Expenses (default) or Incomes by Category, Account or day; a Transfer's Fee is an Expense under the Fees Category's current name. */
+export function totals(rows: EntryRow[], args: Record<string, unknown>, feesName = 'Fees') {
+  const kind = args.kind === 'income' ? 'income' : 'expense';
+  const by = args.by === 'account' || args.by === 'day' ? args.by : 'category';
+  const sums = new Map<string, number>();
+  const add = (key: string | null, amount: number) => sums.set(key ?? '', (sums.get(key ?? '') ?? 0) + amount);
+  const keyOf = (e: EntryRow, category: string | null) => (by === 'day' ? e.date : by === 'account' ? e.accountName : category);
+  for (const e of rows) {
+    if (e.kind === kind) add(keyOf(e, e.categoryName), e.amount);
+    else if (kind === 'expense' && e.kind === 'transfer' && e.fee) add(keyOf(e, feesName), e.fee);
+  }
+  const groups = [...sums].map(([key, amount]) => ({ key, amount: toPesos(amount) })).sort((a, b) => b.amount - a.amount);
+  return { total: toPesos([...sums.values()].reduce((a, b) => a + b, 0)), groups };
+}
+
+type Named = { id: string; name: string }[];
+
+/** A proposal as the add form would hold it. `names` lists only active items; anything else gets no id and fails validation. */
+export function proposalToForm(p: ProposedEntry, names: { expense: Named; income: Named; accounts: Named }): EntryForm {
+  const find = (list: Named, name?: string) => list.find((x) => x.name.toLowerCase() === name?.toLowerCase())?.id ?? null;
+  return {
+    kind: p.kind,
+    amountText: p.amount.toFixed(2),
+    date: p.date,
+    categoryId: p.kind === 'transfer' ? null : find(p.kind === 'income' ? names.income : names.expense, p.category),
+    accountId: find(names.accounts, p.account),
+    toAccountId: find(names.accounts, p.toAccount),
+    feeText: p.fee === undefined ? '' : p.fee.toFixed(2),
+    note: p.note ?? '',
   };
 }

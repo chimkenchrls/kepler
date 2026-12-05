@@ -1,5 +1,6 @@
 import type { EntryRow } from '../db/entries';
-import { buildSummary, toPesos, type SummaryInput } from './orbi';
+import { validateEntry } from './entries';
+import { buildSummary, findEntries, lookupRange, proposalToForm, toPesos, totals, type SummaryInput } from './orbi';
 
 const entry = (o: Partial<EntryRow>): EntryRow => ({
   id: 'e', kind: 'expense', amount: 10000, date: '2026-12-05', note: null, fee: null, accountId: 'cash', accountName: 'Cash',
@@ -10,7 +11,7 @@ const input = (o: Partial<SummaryInput> = {}): SummaryInput => ({
   today: '2026-12-05', name: null, kind: 'allowance',
   daily: { state: 'ok', today: 45000, spent: 13000, left: 32000, daysLeft: 12, next: '2026-12-17' },
   spending: { budget: null, spent: 0, limits: [] },
-  accounts: [], expenseCategories: [{ id: 'food', name: 'Food', archived: 0 }, { id: 'fees', name: 'Fees', archived: 0 }],
+  accounts: [], expenseCategories: [{ id: 'food', name: 'Food', archived: 0, builtIn: 0 }, { id: 'fees', name: 'Fees', archived: 0, builtIn: 1 }],
   incomeCategories: [], recent: [], ...o,
 });
 
@@ -34,7 +35,7 @@ describe('buildSummary', () => {
   test('leaves out archived Accounts and Categories and gives balances in pesos', () => {
     const s = buildSummary(input({
       accounts: [{ name: 'GCash', kind: 'ewallet', balance: 150050, archived: 0 }, { name: 'Old', kind: 'bank', balance: 1, archived: 1 }],
-      expenseCategories: [{ id: 'food', name: 'Food', archived: 0 }, { id: 'x', name: 'Gone', archived: 1 }],
+      expenseCategories: [{ id: 'food', name: 'Food', archived: 0, builtIn: 0 }, { id: 'x', name: 'Gone', archived: 1, builtIn: 0 }],
       incomeCategories: [{ name: 'Salary', archived: 0 }, { name: 'Old', archived: 1 }],
     }));
     expect(s.accounts).toEqual([{ name: 'GCash', kind: 'ewallet', balance: 1500.5 }]);
@@ -65,5 +66,72 @@ describe('buildSummary', () => {
       { name: 'Food', thisMonth: 100, last7: 300, usualWeek: 175 }, // (400 + 300.01) / 4, to the centavo
       { name: 'Fees', thisMonth: 25, last7: 25, usualWeek: 0 },
     ]);
+  });
+});
+
+describe('lookupRange', () => {
+  test('accepts a sane range', () => {
+    expect(lookupRange({ from: '2026-11-01', to: '2026-11-30' })).toEqual({ from: '2026-11-01', to: '2026-11-30' });
+  });
+  test('rejects bad ranges', () => {
+    expect(lookupRange({ from: '2026-01-01', to: '2027-01-03' })).toHaveProperty('error');
+    expect(lookupRange({ from: '11/01/2026', to: '2026-11-30' })).toHaveProperty('error');
+    expect(lookupRange({ from: '2026-11-30', to: '2026-11-01' })).toHaveProperty('error');
+    expect(lookupRange({})).toHaveProperty('error');
+  });
+});
+
+describe('findEntries', () => {
+  test('caps the list at 30 but counts and totals every match, newest first', () => {
+    const rows = Array.from({ length: 100 }, (_, i) => entry({ id: `e${i}`, amount: 1000, date: `2026-12-${String((i % 28) + 1).padStart(2, '0')}` }));
+    const r = findEntries(rows, {});
+    expect(r.count).toBe(100);
+    expect(r.total).toBe(1000);
+    expect(r.entries).toHaveLength(30);
+    expect(r.entries[0].date >= r.entries[29].date).toBe(true);
+  });
+  test('matches text in the note case-insensitively, and an Account on either side', () => {
+    const rows = [
+      entry({ note: '7-Eleven snacks' }),
+      entry({ kind: 'transfer', accountName: 'Cash', toAccountName: 'GCash', categoryName: null, categoryId: null }),
+      entry({ note: 'jeep' }),
+    ];
+    expect(findEntries(rows, { text: '7-eleven' }).count).toBe(1);
+    expect(findEntries(rows, { account: 'GCash' }).entries[0].kind).toBe('transfer');
+    expect(findEntries(rows, { kind: 'expense', category: 'food' }).count).toBe(2);
+  });
+});
+
+describe('totals', () => {
+  const rows = [
+    entry({ amount: 10000 }),
+    entry({ amount: 5000, categoryName: 'Rent' }),
+    entry({ kind: 'transfer', amount: 100000, fee: 1500, categoryId: null, categoryName: null }),
+    entry({ kind: 'income', amount: 900000, categoryName: 'Salary' }),
+  ];
+  test('groups Expenses by Category, with Transfer Fees under the Fees Category, ignoring Income', () => {
+    const t = totals(rows, { by: 'category' }, 'Charges');
+    expect(t.total).toBe(165);
+    expect(t.groups).toEqual([{ key: 'Food', amount: 100 }, { key: 'Rent', amount: 50 }, { key: 'Charges', amount: 15 }]);
+  });
+  test('can total Income by day', () => {
+    expect(totals(rows, { kind: 'income', by: 'day' })).toEqual({ total: 9000, groups: [{ key: '2026-12-05', amount: 9000 }] });
+  });
+});
+
+describe('proposalToForm', () => {
+  const names = {
+    expense: [{ id: 'food', name: 'Food' }],
+    income: [{ id: 'salary', name: 'Salary' }],
+    accounts: [{ id: 'gcash', name: 'GCash' }],
+  };
+  const p = { kind: 'expense' as const, amount: 85.5, date: '2026-12-05', account: 'gcash', category: 'FOOD' };
+  test('matches names case-insensitively and formats the amount', () => {
+    expect(proposalToForm(p, names)).toMatchObject({ accountId: 'gcash', categoryId: 'food', amountText: '85.50', note: '' });
+  });
+  test('an unknown or archived Category gets no id, so it cannot be saved', () => {
+    const form = proposalToForm({ ...p, category: 'Gone' }, names);
+    expect(form.categoryId).toBeNull();
+    expect(validateEntry(form, '2026-12-05').ok).toBe(false);
   });
 });
