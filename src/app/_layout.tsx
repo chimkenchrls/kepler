@@ -11,8 +11,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
+import { Intro } from '../components/Intro';
 import { LockGate } from '../components/LockGate';
 import { migrate } from '../db/migrations';
 import { quietFor } from '../notifications/quickLog';
@@ -48,6 +49,8 @@ export default function RootLayout() {
 
 function ThemedStack() {
   const { scheme, colors } = useTheme();
+  const [intro, setIntro] = useState(true); // every cold start
+  const endIntro = useCallback(() => setIntro(false), []);
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(colors.bg);
   }, [colors.bg]);
@@ -62,7 +65,7 @@ function ThemedStack() {
   return (
     <>
       <ThemeProvider value={navTheme}>
-        <LockGate>
+        <LockGate hold={intro}>
           <Stack screenOptions={{ headerTitleStyle: { fontFamily: fonts.semibold }, contentStyle: { backgroundColor: colors.bg } }}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="entry" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
@@ -72,6 +75,8 @@ function ThemedStack() {
             <Stack.Screen name="categories/edit" options={{ headerShown: false }} />
           </Stack>
         </LockGate>
+        {/* shortcut: on iOS the setup's fullScreenModal would show over this; Android draws it underneath. Fine while Kepler is Android-only. */}
+        {intro && <Intro onDone={endIntro} />}
       </ThemeProvider>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
     </>

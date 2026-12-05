@@ -39,6 +39,7 @@ See `CLAUDE.md` for the phase list and the current phase.
 - **Preferences** (2026-12-04): a Settings → Preferences screen with four settings. Name is asked as the first, skippable setup step and greets the user on Home. Look is Dark, Light or Match phone, and switches every screen instantly. App lock uses the phone's own fingerprint or screen lock, on every cold start and after 60 seconds away, and never applies when the phone has no screen lock. Hide balances shows ₱•••• instead of amounts, except in boxes the user types into. Login waits for the backend. Full design: `docs/superpowers/specs/2026-12-04-preferences-design.md`.
 - **Accounts tab and Settings** (2026-12-04): the bottom bar's last slot is Accounts (balances get checked often). The gear icon opens Settings (Preferences, Categories, Today's number, Reminders, Backup & restore) over the tabs, with the bottom bar hidden.
 - **Payday mode** (2026-12-05): dropped. The user judged it unnecessary: setting money aside for bills, savings and padala isn't needed on top of today's number. This finishes Phase 3.
+- **Intro** (2026-12-05): every cold start opens on the Kepler mark animating (the planet orbits the sun, Kepler's second law), then the name, for 2.2 s before the app or the app lock. A tap skips it. First open still goes on to the setup. Mockups: https://claude.ai/artifact/7zdmx3QJuMNWNnkkZe7aY4 (version C).
 
 ## Open questions
 

@@ -21,8 +21,11 @@ export function useLocked(): boolean {
   return useContext(LockedContext);
 }
 
-/** Covers the app on a cold start and after 60 s away, until the phone's fingerprint or screen lock says it's the user. */
-export function LockGate({ children }: { children: ReactNode }) {
+/**
+ * Covers the app on a cold start and after 60 s away, until the phone's fingerprint or screen lock says it's the user.
+ * `hold` puts off the cover and its prompt (while the intro plays); the screens still wait for the unlock.
+ */
+export function LockGate({ children, hold }: { children: ReactNode; hold: boolean }) {
   const t = useTheme();
   const styles = useStyles(makeStyles);
   const { appLock } = usePrefs();
@@ -80,15 +83,16 @@ export function LockGate({ children }: { children: ReactNode }) {
     return () => subscription.remove();
   }, [open]);
 
-  const cover = locked && appLock; // turning the lock off (e.g. a restored Backup) lifts the cover
+  const shut = locked && appLock; // turning the lock off (e.g. a restored Backup) lifts the cover
+  const cover = shut && !hold;
 
   useEffect(() => {
     if (cover) unlock();
   }, [cover, unlock]);
 
   return (
-    <LockedContext.Provider value={cover || away}>
-      {!(cover && cold) && children}
+    <LockedContext.Provider value={shut || away}>
+      {!(shut && cold) && children}
       <Modal visible={cover} statusBarTranslucent navigationBarTranslucent onRequestClose={() => {}}>
         <View style={styles.cover}>
           <Logo height={40} />
