@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { listAccounts } from '../db/accounts';
@@ -9,7 +9,7 @@ import { addEntry } from '../db/entries';
 import type { ProposedEntry } from '../orbi/protocol';
 import { useAmounts, useStyles, useTheme } from '../prefs';
 import { shortDate, today } from '../rules/dates';
-import { proposalCards } from '../rules/orbi';
+import { proposalCards, singleFlight } from '../rules/orbi';
 import { space, type Theme } from '../theme';
 import { CategoryIcon } from './CategoryIcon';
 import { Pill, Surface } from './ui';
@@ -26,6 +26,9 @@ export function ProposalCards({ entries, onSaved }: { entries: ProposedEntry[]; 
   const [lists, setLists] = useState<{ expense: Active; income: Active; accounts: Active } | null>(null);
   const [status, setStatus] = useState<Status[]>(() => entries.map(() => 'new'));
   const [problem, setProblem] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const done = useRef(new Map<number, 'saved' | 'opened'>()); // rows handled, readable mid-loop
+  const guard = useRef<(() => Promise<void>) | null>(null); // a ref, not state: a same-frame double tap is blocked too
 
   useEffect(() => {
     void Promise.all([listCategories(db, 'expense'), listCategories(db, 'income'), listAccounts(db)]).then(([expense, income, accounts]) =>
@@ -45,26 +48,30 @@ export function ProposalCards({ entries, onSaved }: { entries: ProposedEntry[]; 
   const open = status.some((s) => s === 'new');
 
   async function saveAll() {
+    setSaving(true);
     let count = 0;
-    const next = [...status];
-    for (const [i, c] of cards.entries()) {
-      if (next[i] !== 'new' || !c.result.ok) continue;
-      try {
-        await addEntry(db, c.result.entry);
-      } catch (e) {
-        setStatus(next);
-        const saved = entries.filter((_, j) => next[j] === 'saved').map((p) => amount(Math.round(p.amount * 100)));
-        return setProblem(`Couldn't save one${e instanceof Error ? ` (${e.message})` : ''}. ${saved.length ? `Saved: ${saved.join(', ')}.` : 'Nothing was saved.'}`);
+    try {
+      for (const [i, c] of cards.entries()) {
+        if (done.current.has(i) || !c.result.ok) continue;
+        try {
+          await addEntry(db, c.result.entry);
+        } catch (e) {
+          const saved = entries.filter((_, j) => done.current.get(j) === 'saved').map((p) => amount(Math.round(p.amount * 100)));
+          return setProblem(`Couldn't save one${e instanceof Error ? ` (${e.message})` : ''}. ${saved.length ? `Saved: ${saved.join(', ')}.` : 'Nothing was saved.'}`);
+        }
+        done.current.set(i, 'saved');
+        setStatus((s) => s.map((x, j) => (j === i ? 'saved' : x)));
+        count++;
       }
-      next[i] = 'saved';
-      count++;
+      setProblem(null);
+      onSaved(count);
+    } finally {
+      setSaving(false);
     }
-    setStatus(next);
-    setProblem(null);
-    onSaved(count);
   }
 
   function edit(i: number) {
+    done.current.set(i, 'opened');
     setStatus((s) => s.map((x, j) => (j === i ? 'opened' : x)));
     router.push({ pathname: '/entry', params: { draft: JSON.stringify(cards[i].form) } });
   }
@@ -91,7 +98,7 @@ export function ProposalCards({ entries, onSaved }: { entries: ProposedEntry[]; 
         );
       })}
       {problem && <Text style={[t.type.bodySmall, styles.danger]}>{problem}</Text>}
-      {open && savable && <Pill label="Save all" onPress={saveAll} />}
+      {open && savable && <Pill label="Save all" onPress={() => void (guard.current ??= singleFlight(saveAll))()} disabled={saving} />}
     </Surface>
   );
 }

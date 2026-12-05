@@ -135,3 +135,17 @@ export function proposalCards(entries: ProposedEntry[], names: Parameters<typeof
     return { form, result: validateEntry(form, todayDate) };
   });
 }
+
+/** Wraps an async action so a call made while it is still running is ignored (a double tap must not save twice). */
+export function singleFlight(fn: () => Promise<void>): () => Promise<void> {
+  let running = false;
+  return async () => {
+    if (running) return;
+    running = true;
+    try {
+      await fn();
+    } finally {
+      running = false;
+    }
+  };
+}

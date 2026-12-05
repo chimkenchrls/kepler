@@ -1,6 +1,6 @@
 import type { EntryRow } from '../db/entries';
 import { validateEntry } from './entries';
-import { buildSummary, findEntries, lookupRange, proposalCards, proposalToForm, toPesos, totals, type SummaryInput } from './orbi';
+import { buildSummary, findEntries, lookupRange, proposalCards, proposalToForm, singleFlight, toPesos, totals, type SummaryInput } from './orbi';
 
 const entry = (o: Partial<EntryRow>): EntryRow => ({
   id: 'e', kind: 'expense', amount: 10000, date: '2026-12-05', note: null, fee: null, accountId: 'cash', accountName: 'Cash',
@@ -166,5 +166,22 @@ describe('proposalCards', () => {
   test('keeps order and a future date fails', () => {
     const out = cards(p, { ...p, date: '2026-12-06' });
     expect(out.map((c) => c.result.ok)).toEqual([true, false]);
+  });
+});
+
+describe('singleFlight', () => {
+  test('overlapping calls run the action once, a later call runs again', async () => {
+    let writes = 0;
+    const save = singleFlight(async () => { await Promise.resolve(); writes++; });
+    await Promise.all([save(), save()]);
+    expect(writes).toBe(1);
+    await save();
+    expect(writes).toBe(2);
+  });
+  test('an action that throws releases the guard', async () => {
+    let n = 0;
+    const save = singleFlight(async () => { if (n++ === 0) throw new Error('x'); });
+    await expect(save()).rejects.toThrow();
+    await expect(save()).resolves.toBeUndefined();
   });
 });
