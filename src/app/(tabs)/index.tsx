@@ -41,7 +41,6 @@ const HERO_TEXT = {
 
 /** The bento: the key number first, then what's over, the Accounts, the fastest way to log, and this month. */
 export default function HomeScreen() {
-  const t = useTheme();
   const styles = useStyles(makeStyles);
   const db = useSQLiteContext();
   const { name } = usePrefs();
@@ -67,10 +66,10 @@ export default function HomeScreen() {
     }, [db]),
   );
 
-  // The header and greeting draw at once; the tiles join them when the data is in, so the screen never flashes blank.
+  // The greeting is the title (the hero already says TODAY). It draws at once; the tiles join it when the data is in,
+  // so the screen never flashes blank.
   return (
-    <Screen header={{ title: 'Today', right: <Text style={styles.date}>{dateStamp(home?.date ?? today())}</Text> }}>
-      {name && <Text style={t.type.bodySmall}>{`Hi, ${name}`}</Text>}
+    <Screen header={{ title: name ? `Hi, ${name}` : 'Hi there', right: <Text style={styles.date}>{dateStamp(home?.date ?? today())}</Text> }}>
       {home && <HomeTiles home={home} />}
     </Screen>
   );

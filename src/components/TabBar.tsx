@@ -1,6 +1,5 @@
-import { BlurView } from 'expo-blur';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { createContext, type RefObject, useEffect, useState } from 'react';
+import { createContext, useEffect, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,14 +7,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radii, space, type Theme } from '../theme';
 import { useStyles, useTheme } from '../prefs';
 
-export type Target = RefObject<React.ComponentRef<typeof View> | null>;
-
 const BAR_HEIGHT = 64;
 const BAR_BOTTOM = 20;
 const DOT = 44;
 
-/** What the tab layout shares with its screens: the room to leave at the bottom, and where the bar's blur reads from. */
-export const TabBarContext = createContext<{ space: number; setBlurTarget: (t: Target) => void }>({ space: 0, setBlurTarget: () => {} });
+/** What the tab layout shares with its screens: the room to leave at the bottom for the floating bar. */
+export const TabBarContext = createContext({ space: 0 });
 
 /** Room the floating bar takes from the bottom of the screen, plus a little breathing space. */
 export function useTabBarRoom() {
@@ -23,10 +20,10 @@ export function useTabBarRoom() {
 }
 
 /**
- * The floating, frosted tab bar: 5 equal fixed slots, and one highlight circle that slides to the active tab.
+ * The floating tab bar, solid card colour (frosted glass until 2026-12-05): 5 equal fixed slots, and one highlight circle that slides to the active tab.
  * The + route never takes the highlight; its tabPress listener opens the add form.
  */
-export function TabBar({ state, descriptors, emitter, navigateToTab, target }: BottomTabBarProps & { target: Target | null }) {
+export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const t = useTheme();
   const styles = useStyles(makeStyles);
   const insets = useSafeAreaInsets();
@@ -47,13 +44,6 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, target }: B
 
   return (
     <View style={[styles.bar, { bottom: insets.bottom + BAR_BOTTOM }]}>
-      <BlurView
-        blurTarget={target ?? undefined}
-        blurMethod={target ? 'dimezisBlurViewSdk31Plus' : 'none'}
-        tint={t.scheme}
-        intensity={60}
-        style={StyleSheet.absoluteFill}
-      />
       <View style={styles.row} onLayout={onLayout} accessibilityRole="tablist">
         {slot > 0 && <Animated.View style={[styles.highlight, { left: (slot - DOT) / 2 }, highlight]} />}
         {state.routes.map((route, i) => {
@@ -101,6 +91,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     right: space.gutter,
     height: BAR_HEIGHT,
     borderRadius: radii.pill,
+    backgroundColor: t.colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: t.colors.line,
     overflow: 'hidden',

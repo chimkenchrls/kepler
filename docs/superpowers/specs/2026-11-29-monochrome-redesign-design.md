@@ -13,7 +13,7 @@ Phase 1 works, but it looks like a blank template: hard-coded blue, red and grey
   - hairline borders with a faint lighter top edge;
   - bold, tightly spaced Geist for headings and amounts;
   - Geist Mono for small labels and numbers;
-  - frosted glass on the tab bar; the top bar is solid page colour with a hairline (changed 2026-12-05: the frosted header read as a grey slab lighter than the cards, and a scroll-linked fade was tried and dropped for a plain solid bar);
+  - no frosted glass (2026-12-05): the top bar is solid page colour with a hairline, and the tab bar a solid `surface` pill. The frosted bars read as grey slabs lighter than the cards, and a scroll-linked fade was tried and dropped;
   - a barely visible film grain.
 - **Lines up on a grid:** Home is a bento grid (tiles of different sizes); the other screens are stacks of cards that share the same edges.
 - **Small, calm motion:**
@@ -39,17 +39,17 @@ Phase 1 works, but it looks like a blank template: hard-coded blue, red and grey
 ## Constraints
 
 - Android, tested in **Expo Go** (SDK 58, RN 0.88). Every library used must be "Included in Expo Go":
-  - `expo-blur` (`~58.0.6`)
+  - `expo-blur` (`~58.0.6`), no longer used since both bars went solid (2026-12-05)
   - `react-native-svg` (`15.16.x`)
   - `react-native-reanimated` (+ `react-native-worklets`)
   - `@expo-google-fonts/geist`, `@expo-google-fonts/geist-mono`
   - `lucide-react-native` (needs `react-native-svg`)
 - **Fonts:** load with `useFonts` (works in Expo Go). The `expo-font` config plugin needs a dev build, so don't use it.
-- **Blur on Android:**
+- **Blur on Android** (history: nothing uses blur since 2026-12-05):
   - `BlurView` needs `blurMethod="dimezisBlurViewSdk31Plus"` and a `BlurTargetView` wrapping the content behind it (passed through the `blurTarget` ref).
   - Below Android 12 it falls back to a plain see-through tint. That's acceptable.
-- **Android nav bar strip:** with 3-button navigation, Android lays a contrast backing behind its buttons (pure white in Light). Only the `expo-navigation-bar` plugin's `enforceContrast: false` turns it off, and that is build-time: do it with the first development build, not in Expo Go.
   - Render the `BlurView` after list content, or its blur won't update.
+- **Android nav bar strip:** with 3-button navigation, Android lays a contrast backing behind its buttons (pure white in Light). Only the `expo-navigation-bar` plugin's `enforceContrast: false` turns it off, and that is build-time: do it with the first development build, not in Expo Go.
 - **Gradients:** use React Native's own `backgroundImage: 'linear-gradient(...)' / 'radial-gradient(...)'` style; no gradient library.
 - **Data safety:** the icon column arrives as **migration 2**.
   - Restore already runs `migrate` on older Backups, so old Backups keep restoring.
@@ -123,7 +123,7 @@ No pure `#000` or `#FFF` anywhere.
 
 | Component | What it is |
 |---|---|
-| `Screen` | the background with its glow, the grain overlay, the `BlurTargetView` and safe areas |
+| `Screen` | the background with its glow, the grain overlay and safe areas |
 | `TopBar` (was `GlassHeader`) | the top bar, solid `bg` with a hairline under it; the page glow starts below it: a mono breadcrumb (`KEPLER / BUDGET`) and a title, with an optional right side (the month switcher) |
 | `Surface` / `Tile` | a card with a hairline border and top highlight; `Tile` is pressable, with the press state |
 | `Label` | the mono uppercase label (`CATEGORY`) |
@@ -136,7 +136,7 @@ No pure `#000` or `#FFF` anywhere.
 ## Screens
 
 - **Home (bento):**
-  - **Header:** a glass header with `KEPLER` and the date.
+  - **Header:** the solid top bar with `KEPLER`; the screen title is the greeting "Hi, <name>" (or "Hi there"), with the date on the right (2026-12-05: replaced "Today", which the hero already says).
   - **Hero tile:** `LEFT THIS MONTH`, a "% used" pill, the big amount, a track, then spent and budget in mono. Tapping it opens Budget. With no budget set, the hero says "Set a monthly budget ›".
   - **Two half tiles side by side:**
     - **Limits** (was "Over"; renamed 2026-12-04): each over line, with a red dot, then `N OF M OVER`. When nothing is over: "All 3 on track" ("On track" for one). With no limits set: "No limits set" with a chevron, which opens Budget.
@@ -168,7 +168,7 @@ No pure `#000` or `#FFF` anywhere.
 
 ## Tab bar
 
-- **The bar:** floating, frosted, pill-shaped, 16 from the screen edges and 20 from the bottom.
+- **The bar:** floating, solid `surface` (frosted until 2026-12-05), pill-shaped, 16 from the screen edges and 20 from the bottom.
 - **Slots:** 5 **equal fixed slots** (Home, Entries, +, Budget, More). Icons never move.
 - **Active tab:** one `track`-coloured circle behind the active icon **slides** to the tapped slot (Reanimated spring, critically damped, about 160 ms; it was 250 ms until 2026-12-04, which trailed the instant screen swap). The icon colour fades from `muted` to `text` in 150 ms, ease-out.
 - **The + button** is an off-white circle that never takes the highlight; it opens the add form, as today.

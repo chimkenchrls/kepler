@@ -1,8 +1,7 @@
-import { BlurTargetView } from 'expo-blur';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { ArrowLeft, Bell, ChevronRight, Settings, X } from 'lucide-react-native';
-import { useCallback, useContext, useRef, useState } from 'react';
+import { useCallback, useContext, useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -29,16 +28,13 @@ type Header = { title: string; back?: string; right?: React.ReactNode } | { crum
 export function Screen({ header, children, overlay, bottom = 0 }: { header: Header; children: React.ReactNode; overlay?: React.ReactNode; bottom?: number }) {
   const styles = useStyles(makeStyles);
   const insets = useSafeAreaInsets();
-  const target = useRef<React.ComponentRef<typeof View>>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
-  // Inside the tabs: leave room for the floating bar, and let it blur this screen while it's focused.
+  // Inside the tabs: leave room for the floating bar.
   const tabBar = useContext(TabBarContext);
-  const { setBlurTarget } = tabBar;
-  useFocusEffect(useCallback(() => setBlurTarget(target), [setBlurTarget]));
   return (
     <View style={styles.root}>
-      {/* The tab bar blurs this view (its BlurView lives outside it). The glow starts under the top bar, so its brightest part shows. */}
-      <BlurTargetView ref={target} style={styles.root}>
+      {/* The glow starts under the top bar, so its brightest part shows. */}
+      <View style={styles.root}>
         <View style={[styles.glow, { top: headerHeight }]} />
         <ScrollView
           keyboardShouldPersistTaps="handled"
@@ -47,7 +43,7 @@ export function Screen({ header, children, overlay, bottom = 0 }: { header: Head
           {'title' in header && <ScreenHeader {...header} />}
           {children}
         </ScrollView>
-      </BlurTargetView>
+      </View>
       <TopBar header={header} onHeight={setHeaderHeight} />
       {overlay}
       {/* The wrapper lets taps through: Android's Image ignores pointerEvents, a View honours it. */}

@@ -2,9 +2,9 @@ import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { ChartPie, House, List, Plus, Wallet } from 'lucide-react-native';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 
-import { TabBar, TabBarContext, type Target, useTabBarRoom } from '../../components/TabBar';
+import { TabBar, TabBarContext, useTabBarRoom } from '../../components/TabBar';
 import { needsSetup } from '../../db/setup';
 import { useNotifications } from '../../notifications/useNotifications';
 
@@ -17,14 +17,12 @@ export default function TabLayout() {
   useEffect(() => {
     needsSetup(db).then((yes) => yes && router.push('/setup')).catch(() => {}); // a failed check just skips the setup
   }, [db]);
-  // The focused tab's Screen hands over its BlurTargetView, so the bar blurs whatever is behind it.
-  const [target, setBlurTarget] = useState<Target | null>(null);
-  const shared = useMemo(() => ({ space, setBlurTarget }), [space]);
+  const shared = useMemo(() => ({ space }), [space]);
 
   return (
     <TabBarContext.Provider value={shared}>
       {/* firstRoute: Android back from any tab goes to Home, and from Home leaves the app */}
-      <Tabs backBehavior="firstRoute" tabBar={(props) => <TabBar {...props} target={target} />}>
+      <Tabs backBehavior="firstRoute" tabBar={(props) => <TabBar {...props} />}>
         <Tabs.Screen name="index" options={{ title: 'Home', headerShown: false, tabBarIcon: ({ color, size }) => <House color={color} size={size} /> }} />
         <Tabs.Screen name="entries" options={{ title: 'Entries', headerShown: false, tabBarIcon: ({ color, size }) => <List color={color} size={size} /> }} />
         <Tabs.Screen

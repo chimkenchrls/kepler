@@ -78,7 +78,7 @@ Home is a bento grid; other screens are stacks of cards with shared edges. Gutte
 
 ## Elevation & Depth
 
-Flat by default: a hairline border and a 1px lighter top edge on every surface. Shadows only under floating things (tab bar, Save pill). Frosted glass on the tab bar only; the top bar is solid page colour with a hairline. Faint film grain on top.
+Flat by default: a hairline border and a 1px lighter top edge on every surface. Shadows only under floating things (tab bar, Save pill). No frosted glass: the top bar is solid page colour with a hairline, the tab bar a solid card-colour pill. Faint film grain on top.
 
 ## Components
 

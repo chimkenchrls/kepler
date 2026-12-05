@@ -89,7 +89,7 @@ MORE / PREFERENCES
 
 ### Home greeting
 
-When a name is set, Home shows "Hi, <name>" in the header area. The header title stays "Today". The exact spot (for example the header's `crumb`) is left to the builder.
+The greeting is Home's title: "Hi, <name>", or "Hi there" with no name, with the date on the right (changed 2026-12-05: the big "Today" title repeated the hero's TODAY label, so the greeting took its place).
 
 ### Look (theme)
 
@@ -135,5 +135,5 @@ When a name is set, Home shows "Hi, <name>" in the header area. The header title
 - The exact light colour values (under the 4.5:1 rule).
 - The style-rebuild pattern for the hook (one pattern, used everywhere).
 - How the hide flag reaches `formatAmount`.
-- Exactly where "Hi, <name>" sits on Home.
+- Exactly where "Hi, <name>" sits on Home (decided 2026-12-05: it is Home's title).
 - How the work splits into tickets (one commit per ticket, straight to main).
