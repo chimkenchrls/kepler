@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orbi redrawn</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&amp;family=Geist+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+.bob{animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(0.1)}}
+@media (prefers-reduced-motion: reduce){.bob,.blink{animation:none}}
+</style>
+</helmet>
+<div style="width: 1040px; box-sizing: border-box; background: #09090B; color: #F4F4F5; font-family: Geist, system-ui, sans-serif; padding: 40px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; align-items: center; gap: 40px">
+<div style="flex: none; width: 300px; display: flex; justify-content: center"><svg viewBox="0 0 200 200" width="260" height="260" role="img" aria-label="Orbi, happy" style="overflow: visible"><defs>
+<radialGradient id="bh" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="0.55" stop-color="#E4E4E7"></stop><stop offset="1" stop-color="#8E8E96"></stop></radialGradient>
+<clipPath id="ch"><circle cx="100" cy="102" r="60"></circle></clipPath></defs>
+<g class="bob">
+<ellipse cx="100" cy="108" rx="96" ry="22" transform="rotate(-14 100 108)" fill="none" stroke="#52525B" stroke-width="6"></ellipse>
+<circle cx="100" cy="102" r="60" fill="url(#bh)"></circle>
+<g clip-path="url(#ch)"><path d="M 30 70 Q 100 58 170 70" fill="none" stroke="#000000" stroke-opacity="0.06" stroke-width="9"></path><path d="M 30 136 Q 100 146 170 134" fill="none" stroke="#000000" stroke-opacity="0.07" stroke-width="12"></path><circle cx="128" cy="130" r="64" fill="none" stroke="#000000" stroke-opacity="0.10" stroke-width="22" transform="translate(14 14)"></circle></g>
+<ellipse cx="74" cy="112" rx="8" ry="5" fill="#B4B4BC" fill-opacity="0.7"></ellipse><ellipse cx="126" cy="112" rx="8" ry="5" fill="#B4B4BC" fill-opacity="0.7"></ellipse>
+<g class="blink"><ellipse cx="86" cy="98" rx="9" ry="12" fill="#18181B"></ellipse><circle cx="89" cy="94" r="3.6" fill="#FFFFFF"></circle><circle cx="83" cy="102" r="1.6" fill="#FFFFFF" fill-opacity="0.8"></circle></g><g class="blink"><ellipse cx="114" cy="98" rx="9" ry="12" fill="#18181B"></ellipse><circle cx="117" cy="94" r="3.6" fill="#FFFFFF"></circle><circle cx="111" cy="102" r="1.6" fill="#FFFFFF" fill-opacity="0.8"></circle></g><path d="M 91 113 Q 100 122 109 113" fill="none" stroke="#18181B" stroke-width="3.6" stroke-linecap="round"></path>
+<path d="M 6.9 131.2 A 96 22 -14 0 0 193.1 84.8" transform="rotate(0)" fill="none" stroke="#A1A1AA" stroke-width="6" stroke-linecap="round"></path>
+</g></svg></div>
+<div style="display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
+<p style="margin: 0; font-family: 'Geist Mono', monospace; font-size: 12px; letter-spacing: 0.9px; text-transform: uppercase; color: #A1A1AA">Kepler's money coach</p>
+<h1 style="margin: 0; font-size: 56px; font-weight: 600; letter-spacing: -2.6px; line-height: 1">Orbi</h1>
+<div style="background: #18181B; border: 1px solid #27272A; border-radius: 22px 22px 22px 6px; padding: 16px 18px; font-size: 18px; line-height: 1.45; max-width: 520px">Uy! ₱180 pa for today. Kaya pa ang milk tea, pero tipid sa dinner ha.</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #A1A1AA; max-width: 520px">The planet from the logo, with a ring so it reads as a planet at a glance. Soft grey shading, glossy eyes, blinks and floats. Cheerful, a bit cheeky.</p>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px"><div style="background: #18181B; border: 1px solid #27272A; border-radius: 20px; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px"><svg viewBox="0 0 200 200" width="112" height="112" role="img" aria-label="Orbi, happy" style="overflow: visible"><defs>
+<radialGradient id="b0" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="0.55" stop-color="#E4E4E7"></stop><stop offset="1" stop-color="#8E8E96"></stop></radialGradient>
+<clipPath id="c0"><circle cx="100" cy="102" r="60"></circle></clipPath></defs>
+<g class="">
+<ellipse cx="100" cy="108" rx="96" ry="22" transform="rotate(-14 100 108)" fill="none" stroke="#52525B" stroke-width="6"></ellipse>
+<circle cx="100" cy="102" r="60" fill="url(#b0)"></circle>
+<g clip-path="url(#c0)"><path d="M 30 70 Q 100 58 170 70" fill="none" stroke="#000000" stroke-opacity="0.06" stroke-width="9"></path><path d="M 30 136 Q 100 146 170 134" fill="none" stroke="#000000" stroke-opacity="0.07" stroke-width="12"></path><circle cx="128" cy="130" r="64" fill="none" stroke="#000000" stroke-opacity="0.10" stroke-width="22" transform="translate(14 14)"></circle></g>
+<ellipse cx="74" cy="112" rx="8" ry="5" fill="#B4B4BC" fill-opacity="0.7"></ellipse><ellipse cx="126" cy="112" rx="8" ry="5" fill="#B4B4BC" fill-opacity="0.7"></ellipse>
+<g class="blink"><ellipse cx="86" cy="98" rx="9" ry="12" fill="#18181B"></ellipse><circle cx="89" cy="94" r="3.6" fill="#FFFFFF"></circle><circle cx="83" cy="102" r="1.6" fill="#FFFFFF" fill-opacity="0.8"></circle></g><g class="blink"><ellipse cx="114" cy="98" rx="9" ry="12" fill="#18181B"></ellipse><circle cx="117" cy="94" r="3.6" fill="#FFFFFF"></circle><circle cx="111" cy="102" r="1.6" fill="#FFFFFF" fill-opacity="0.8"></circle></g><path d="M 91 113 Q 100 122 109 113" fill="none" stroke="#18181B" stroke-width="3.6" stroke-linecap="round"></path>
+<path d="M 6.9 131.2 A 96 22 -14 0 0 193.1 84.8" transform="rotate(0)" fill="none" stroke="#A1A1AA" stroke-width="6" stroke-linecap="round"></path>
+</g></svg><p style="margin: 0; font-weight: 600; font-size: 15px">Happy</p><p style="margin: 0; font-size: 13px; line-height: 1.35; color: #A1A1AA; text-align: center">Most of the time</p></div><div style="background: #18181B; border: 1px solid #27272A; border-radius: 20px; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px"><svg viewBox="0 0 200 200" width="112" height="112" role="img" aria-label="Orbi, wink" style="overflow: visible"><defs>
+<radialGradient id="b1" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="0.55" stop-color="#E4E4E7"></stop><stop offset="1" stop-color="#8E8E96"></stop></radialGradient>
+<clipPath id="c1"><circle cx="100" cy="102" r="60"></circle></clipPath></defs>
+<g class="">
+<ellipse cx="100" cy="108" rx="96" ry="22" transform="rotate(-14 100 108)" fill="none" stroke="#52525B" stroke-width="6"></ellipse>
+<circle cx="100" cy="102" r="60" fill="url(#b1)"></circle>
+<g clip-path="url(#c1)"><path d="M 30 70 Q 100 58 170 70" fill="none" stroke="#000000" stroke-opacity="0.06" stroke-width="9"></path><path d="M 30 136 Q 100 146 170 134" fill="none" stroke="#000000" stroke-opacity="0.07" stroke-width="12"></path><circle cx="128" cy="130" r="64" fill="none" stroke="#000000" stroke-opacity="0.10" stroke-width="22" transform="translate(14 14)"></circle></g>
+<ellipse cx="74" cy="112" rx="8" ry="5" fill="#B4B4BC" fill-opacity="0.7"></ellipse><ellipse cx="126" cy="112" rx="8" ry="5" fill="#B4B4BC" fill-opacity="0.7"></ellipse>
+<g class=""><ellipse cx="86" cy="98" rx="9" ry="12" fill="#18181B"></ellipse><circle cx="89" cy="94" r="3.6" fill="#FFFFFF"></circle><circle cx="83" cy="102" r="1.6" fill="#FFFFFF" fill-opacity="0.8"></circle></g><path d="M 107 99 Q 114 92 121 99" fill="none" stroke="#18181B" stroke-width="3.6" stroke-linecap="round"></path><path d="M 92 114 Q 102 120 110 111" fill="none" stroke="#18181B" stroke-width="3.6" stroke-linecap="round"></path>
+<path d="M 6.9 131.2 A 96 22 -14 0 0 193.1 84.8" transform="rotate(0)" fill="none" stroke="#A1A1AA" stroke-width="6" stroke-linecap="round"></path>
+</g></svg><p style="margin: 0; font-weight: 600; font-size: 15px">Cheeky</p><p style="margin: 0; font-size: 13px; line-height: 1.35; color: #A1A1AA; text-align: center">A tip you might not like</p></div><div style="background: #18181B; border: 1px solid #27272A; border-radius: 20px; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px"><svg viewBox="0 0 200 200" width="112" height="112" role="img" aria-label="Orbi, thinking" style="overflow: visible"><defs>
+<radialGradient id="b2" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="0.55" stop-color="#E4E4E7"></stop><stop offset="1" stop-color="#8E8E96"></stop></radialGradient>
+<clipPath id="c2"><circle cx="100" cy="102" r="60"></circle></clipPath></defs>
+<g class="">
+<ellipse cx="100" cy="108" rx="96" ry="22" transform="rotate(-14 100 108)" fill="none" stroke="#52525B" stroke-width="6"></ellipse>
+<circle cx="100" cy="102" r="60" fill="url(#b2)"></circle>
+<g clip-path="url(#c2)"><path d="M 30 70 Q 100 58 170 70" fill="none" stroke="#000000" stroke-opacity="0.06" stroke-width="9"></path><path d="M 30 136 Q 100 146 170 134" fill="none" stroke="#000000" stroke-opacity="0.07" stroke-width="12"></path><circle cx="128" cy="130" r="64" fill="none" stroke="#000000" stroke-opacity="0.10" stroke-width="22" transform="translate(14 14)"></circle></g>
+<ellipse cx="74" cy="112" rx="8" ry="5" fill="#B4B4BC" fill-opacity="0.7"></ellipse><ellipse cx="126" cy="112" rx="8" ry="5" fill="#B4B4BC" fill-opacity="0.7"></ellipse>
+<g class=""><ellipse cx="86" cy="98" rx="9" ry="12" fill="#18181B"></ellipse><circle cx="91" cy="90" r="3.6" fill="#FFFFFF"></circle><circle cx="85" cy="98" r="1.6" fill="#FFFFFF" fill-opacity="0.8"></circle></g><g class=""><ellipse cx="114" cy="98" rx="9" ry="12" fill="#18181B"></ellipse><circle cx="119" cy="90" r="3.6" fill="#FFFFFF"></circle><circle cx="113" cy="98" r="1.6" fill="#FFFFFF" fill-opacity="0.8"></circle></g><path d="M 94 116 L 107 113" fill="none" stroke="#18181B" stroke-width="3.6" stroke-linecap="round"></path><circle cx="150" cy="52" r="4" fill="#F4F4F5"></circle><circle cx="162" cy="40" r="5" fill="#F4F4F5"></circle><circle cx="177" cy="27" r="6.5" fill="#F4F4F5"></circle>
+<path d="M 6.9 131.2 A 96 22 -14 0 0 193.1 84.8" transform="rotate(0)" fill="none" stroke="#A1A1AA" stroke-width="6" stroke-linecap="round"></path>
+</g></svg><p style="margin: 0; font-weight: 600; font-size: 15px">Thinking</p><p style="margin: 0; font-size: 13px; line-height: 1.35; color: #A1A1AA; text-align: center">While it works out an answer</p></div><div style="background: #18181B; border: 1px solid #27272A; border-radius: 20px; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px"><svg viewBox="0 0 200 200" width="112" height="112" role="img" aria-label="Orbi, celebrating" style="overflow: visible"><defs>
+<radialGradient id="b3" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="0.55" stop-color="#E4E4E7"></stop><stop offset="1" stop-color="#8E8E96"></stop></radialGradient>
+<clipPath id="c3"><circle cx="100" cy="102" r="60"></circle></clipPath></defs>
+<g class="">
+<ellipse cx="100" cy="108" rx="96" ry="22" transform="rotate(-14 100 108)" fill="none" stroke="#52525B" stroke-width="6"></ellipse>
+<circle cx="100" cy="102" r="60" fill="url(#b3)"></circle>
+<g clip-path="url(#c3)"><path d="M 30 70 Q 100 58 170 70" fill="none" stroke="#000000" stroke-opacity="0.06" stroke-width="9"></path><path d="M 30 136 Q 100 146 170 134" fill="none" stroke="#000000" stroke-opacity="0.07" stroke-width="12"></path><circle cx="128" cy="130" r="64" fill="none" stroke="#000000" stroke-opacity="0.10" stroke-width="22" transform="translate(14 14)"></circle></g>
+<ellipse cx="74" cy="112" rx="8" ry="5" fill="#B4B4BC" fill-opacity="0.7"></ellipse><ellipse cx="126" cy="112" rx="8" ry="5" fill="#B4B4BC" fill-opacity="0.7"></ellipse>
+<path d="M 79 100 Q 86 91 93 100" fill="none" stroke="#18181B" stroke-width="3.6" stroke-linecap="round"></path><path d="M 107 100 Q 114 91 121 100" fill="none" stroke="#18181B" stroke-width="3.6" stroke-linecap="round"></path><path d="M 90 110 Q 100 126 110 110 Z" fill="#18181B" stroke="#18181B" stroke-width="2" stroke-linejoin="round"></path><path d="M 95 117 Q 100 113 105 117 Q 100 121 95 117 Z" fill="#A1A1AA"></path><path d="M 30 31 Q 30 40 39 40 Q 30 40 30 49 Q 30 40 21 40 Q 30 40 30 31 Z" fill="#F4F4F5"></path><path d="M 172 39 Q 172 46 179 46 Q 172 46 172 53 Q 172 46 165 46 Q 172 46 172 39 Z" fill="#F4F4F5"></path><path d="M 176 141 Q 176 150 185 150 Q 176 150 176 159 Q 176 150 167 150 Q 176 150 176 141 Z" fill="#F4F4F5"></path><path d="M 22 134 Q 22 140 28 140 Q 22 140 22 146 Q 22 140 16 140 Q 22 140 22 134 Z" fill="#F4F4F5"></path>
+<path d="M 6.9 131.2 A 96 22 -14 0 0 193.1 84.8" transform="rotate(0)" fill="none" stroke="#A1A1AA" stroke-width="6" stroke-linecap="round"></path>
+</g></svg><p style="margin: 0; font-weight: 600; font-size: 15px">Celebrating</p><p style="margin: 0; font-size: 13px; line-height: 1.35; color: #A1A1AA; text-align: center">Under budget, payday reached</p></div><div style="background: #18181B; border: 1px solid #27272A; border-radius: 20px; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px"><svg viewBox="0 0 200 200" width="112" height="112" role="img" aria-label="Orbi, worried" style="overflow: visible"><defs>
+<radialGradient id="b4" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="0.55" stop-color="#E4E4E7"></stop><stop offset="1" stop-color="#8E8E96"></stop></radialGradient>
+<clipPath id="c4"><circle cx="100" cy="102" r="60"></circle></clipPath></defs>
+<g class="">
+<ellipse cx="100" cy="108" rx="96" ry="22" transform="rotate(-14 100 108)" fill="none" stroke="#52525B" stroke-width="6"></ellipse>
+<circle cx="100" cy="102" r="60" fill="url(#b4)"></circle>
+<g clip-path="url(#c4)"><path d="M 30 70 Q 100 58 170 70" fill="none" stroke="#000000" stroke-opacity="0.06" stroke-width="9"></path><path d="M 30 136 Q 100 146 170 134" fill="none" stroke="#000000" stroke-opacity="0.07" stroke-width="12"></path><circle cx="128" cy="130" r="64" fill="none" stroke="#000000" stroke-opacity="0.10" stroke-width="22" transform="translate(14 14)"></circle></g>
+<ellipse cx="74" cy="112" rx="8" ry="5" fill="#B4B4BC" fill-opacity="0.7"></ellipse><ellipse cx="126" cy="112" rx="8" ry="5" fill="#B4B4BC" fill-opacity="0.7"></ellipse>
+<g class=""><ellipse cx="86" cy="99" rx="9" ry="10" fill="#18181B"></ellipse><circle cx="89" cy="95" r="3.6" fill="#FFFFFF"></circle><circle cx="83" cy="103" r="1.6" fill="#FFFFFF" fill-opacity="0.8"></circle></g><g class=""><ellipse cx="114" cy="99" rx="9" ry="10" fill="#18181B"></ellipse><circle cx="117" cy="95" r="3.6" fill="#FFFFFF"></circle><circle cx="111" cy="103" r="1.6" fill="#FFFFFF" fill-opacity="0.8"></circle></g><path d="M 77 87 L 91 82" fill="none" stroke="#18181B" stroke-width="3" stroke-linecap="round"></path><path d="M 109 82 L 123 87" fill="none" stroke="#18181B" stroke-width="3" stroke-linecap="round"></path><path d="M 92 117 Q 96 113 100 117 Q 104 121 108 117" fill="none" stroke="#18181B" stroke-width="3" stroke-linecap="round"></path><path d="M 140 66 Q 147 78 140 82 Q 133 78 140 66 Z" fill="#F4F4F5" stroke="#71717A" stroke-width="1.5"></path>
+<path d="M 6.9 131.2 A 96 22 -14 0 0 193.1 84.8" transform="rotate(0)" fill="none" stroke="#A1A1AA" stroke-width="6" stroke-linecap="round"></path>
+</g></svg><p style="margin: 0; font-weight: 600; font-size: 15px">Worried</p><p style="margin: 0; font-size: 13px; line-height: 1.35; color: #A1A1AA; text-align: center">A limit went over</p></div><div style="background: #18181B; border: 1px solid #27272A; border-radius: 20px; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px"><svg viewBox="0 0 200 200" width="112" height="112" role="img" aria-label="Orbi, surprised" style="overflow: visible"><defs>
+<radialGradient id="b5" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="0.55" stop-color="#E4E4E7"></stop><stop offset="1" stop-color="#8E8E96"></stop></radialGradient>
+<clipPath id="c5"><circle cx="100" cy="102" r="60"></circle></clipPath></defs>
+<g class="">
+<ellipse cx="100" cy="108" rx="96" ry="22" transform="rotate(-14 100 108)" fill="none" stroke="#52525B" stroke-width="6"></ellipse>
+<circle cx="100" cy="102" r="60" fill="url(#b5)"></circle>
+<g clip-path="url(#c5)"><path d="M 30 70 Q 100 58 170 70" fill="none" stroke="#000000" stroke-opacity="0.06" stroke-width="9"></path><path d="M 30 136 Q 100 146 170 134" fill="none" stroke="#000000" stroke-opacity="0.07" stroke-width="12"></path><circle cx="128" cy="130" r="64" fill="none" stroke="#000000" stroke-opacity="0.10" stroke-width="22" transform="translate(14 14)"></circle></g>
+<ellipse cx="74" cy="112" rx="8" ry="5" fill="#B4B4BC" fill-opacity="0.7"></ellipse><ellipse cx="126" cy="112" rx="8" ry="5" fill="#B4B4BC" fill-opacity="0.7"></ellipse>
+<g class=""><ellipse cx="86" cy="96" rx="9" ry="14" fill="#18181B"></ellipse><circle cx="89" cy="92" r="3.6" fill="#FFFFFF"></circle><circle cx="83" cy="100" r="1.6" fill="#FFFFFF" fill-opacity="0.8"></circle></g><g class=""><ellipse cx="114" cy="96" rx="9" ry="14" fill="#18181B"></ellipse><circle cx="117" cy="92" r="3.6" fill="#FFFFFF"></circle><circle cx="111" cy="100" r="1.6" fill="#FFFFFF" fill-opacity="0.8"></circle></g><path d="M 78 80 Q 85 75 92 79" fill="none" stroke="#18181B" stroke-width="3" stroke-linecap="round"></path><path d="M 108 79 Q 115 75 122 80" fill="none" stroke="#18181B" stroke-width="3" stroke-linecap="round"></path><ellipse cx="100" cy="118" rx="5" ry="6.5" fill="#18181B"></ellipse>
+<path d="M 6.9 131.2 A 96 22 -14 0 0 193.1 84.8" transform="rotate(0)" fill="none" stroke="#A1A1AA" stroke-width="6" stroke-linecap="round"></path>
+</g></svg><p style="margin: 0; font-weight: 600; font-size: 15px">Surprised</p><p style="margin: 0; font-size: 13px; line-height: 1.35; color: #A1A1AA; text-align: center">A big spend just got logged</p></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-family: 'Geist Mono', monospace; font-size: 12px; letter-spacing: 0.9px; text-transform: uppercase; color: #A1A1AA">On Home</p>
+<div style="width: 390px; box-sizing: border-box; background: #18181B; border: 1px solid #27272A; border-radius: 20px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+<div style="flex: none"><svg viewBox="0 0 200 200" width="52" height="52" role="img" aria-label="Orbi, worried" style="overflow: visible"><defs>
+<radialGradient id="bm" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="0.55" stop-color="#E4E4E7"></stop><stop offset="1" stop-color="#8E8E96"></stop></radialGradient>
+<clipPath id="cm"><circle cx="100" cy="102" r="60"></circle></clipPath></defs>
+<g class="">
+<ellipse cx="100" cy="108" rx="96" ry="22" transform="rotate(-14 100 108)" fill="none" stroke="#52525B" stroke-width="6"></ellipse>
+<circle cx="100" cy="102" r="60" fill="url(#bm)"></circle>
+<g clip-path="url(#cm)"><path d="M 30 70 Q 100 58 170 70" fill="none" stroke="#000000" stroke-opacity="0.06" stroke-width="9"></path><path d="M 30 136 Q 100 146 170 134" fill="none" stroke="#000000" stroke-opacity="0.07" stroke-width="12"></path><circle cx="128" cy="130" r="64" fill="none" stroke="#000000" stroke-opacity="0.10" stroke-width="22" transform="translate(14 14)"></circle></g>
+<ellipse cx="74" cy="112" rx="8" ry="5" fill="#B4B4BC" fill-opacity="0.7"></ellipse><ellipse cx="126" cy="112" rx="8" ry="5" fill="#B4B4BC" fill-opacity="0.7"></ellipse>
+<g class=""><ellipse cx="86" cy="99" rx="9" ry="10" fill="#18181B"></ellipse><circle cx="89" cy="95" r="3.6" fill="#FFFFFF"></circle><circle cx="83" cy="103" r="1.6" fill="#FFFFFF" fill-opacity="0.8"></circle></g><g class=""><ellipse cx="114" cy="99" rx="9" ry="10" fill="#18181B"></ellipse><circle cx="117" cy="95" r="3.6" fill="#FFFFFF"></circle><circle cx="111" cy="103" r="1.6" fill="#FFFFFF" fill-opacity="0.8"></circle></g><path d="M 77 87 L 91 82" fill="none" stroke="#18181B" stroke-width="3" stroke-linecap="round"></path><path d="M 109 82 L 123 87" fill="none" stroke="#18181B" stroke-width="3" stroke-linecap="round"></path><path d="M 92 117 Q 96 113 100 117 Q 104 121 108 117" fill="none" stroke="#18181B" stroke-width="3" stroke-linecap="round"></path><path d="M 140 66 Q 147 78 140 82 Q 133 78 140 66 Z" fill="#F4F4F5" stroke="#71717A" stroke-width="1.5"></path>
+<path d="M 6.9 131.2 A 96 22 -14 0 0 193.1 84.8" transform="rotate(0)" fill="none" stroke="#A1A1AA" stroke-width="6" stroke-linecap="round"></path>
+</g></svg></div>
+<p style="margin: 0; font-size: 15px; line-height: 1.4">₱900 on food this week, ₱300 more than usual. Want to look?</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1040,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
