@@ -26,7 +26,9 @@ Terraform is a tool where you describe cloud things in files, and it creates the
 
 ## Deploy
 
-`npm run deploy` from the repo root. It refuses if you have uncommitted changes, builds the image with Cloud Build, tags it with the git commit, and runs `terraform apply`. It prints the server URL at the end.
+`npm run deploy` from the repo root. It refuses if you have uncommitted changes, builds the image with Cloud Build, tags it with the git commit, and runs `terraform apply`, which shows what will change and waits for you to type `yes`. It prints the server URL at the end.
+
+The app finds the server through `EXPO_PUBLIC_ORBI_URL` in the git-ignored `.env.local` at the repo root: set it to that URL.
 
 ## Logs
 

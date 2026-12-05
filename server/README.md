@@ -13,6 +13,10 @@ A small server that sits between the Kepler app and Gemini. The Gemini key lives
 
 Check it works by opening `http://<that address>:8787/health` on your phone. It should say `ok`.
 
+## Running in the cloud
+
+The real server runs on Google Cloud Run. How it's set up and how to deploy a new version: `infra/README.md`.
+
 ## Checks
 
 `npm --prefix server run typecheck` and `npm --prefix server test`.

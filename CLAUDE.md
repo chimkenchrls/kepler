@@ -25,7 +25,7 @@ The Gemini API key lives only on the backend, loaded from Secret Manager (or a l
 
 ## Build phases
 
-Current phase: **2, Orbi.** Phase 1, the monochrome redesign (pulled forward from Phase 4; spec in `docs/superpowers/specs/2026-11-29-monochrome-redesign-design.md`) and Phase 3 are done. Orbi part 1 is built: chat, logging through Orbi, the Home line, and the server running locally (spec in `docs/superpowers/specs/2026-12-05-orbi-design.md`). Next, in the user's chosen order: Orbi part 2 (server on Cloud Run), voice and scanning, then Phase 4, then the development build.
+Current phase: **2, Orbi.** Phase 1, the monochrome redesign (pulled forward from Phase 4; spec in `docs/superpowers/specs/2026-11-29-monochrome-redesign-design.md`) and Phase 3 are done. Orbi part 1 is built: chat, logging through Orbi and the Home line (spec in `docs/superpowers/specs/2026-12-05-orbi-design.md`). Orbi's server runs on Cloud Run in project `kepler-app-5658`, set up with Terraform in `infra/` (spec in `docs/superpowers/specs/2026-12-05-orbi-cloud-design.md`; deploy with `npm run deploy`). Next, in the user's chosen order: voice and scanning, then Phase 4, then the development build.
 
 1. Foundation: manual entry, categories, accounts, monthly budget, transaction list
 2. AI: Orbi, a money coach that also logs (Taglish text, voice, receipts and screenshots)
