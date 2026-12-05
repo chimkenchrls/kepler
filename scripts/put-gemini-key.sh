@@ -14,5 +14,5 @@ if [ -z "$KEY" ]; then
   exit 1
 fi
 
-NAME=$(printf %s "$KEY" | gcloud secrets versions add gemini-api-key --project kepler-app --data-file=- --format='value(name)')
+NAME=$(printf %s "$KEY" | gcloud secrets versions add gemini-api-key --project kepler-app-5658 --data-file=- --format='value(name)')
 echo "Key added (version ${NAME##*/})."

@@ -1,6 +1,6 @@
 # Orbi infrastructure
 
-Terraform is a tool where you describe cloud things in files, and it creates them for you. These files describe everything Orbi's server needs on Google Cloud (project `kepler-app`, region `asia-southeast1`, which is Singapore).
+Terraform is a tool where you describe cloud things in files, and it creates them for you. These files describe everything Orbi's server needs on Google Cloud (project `kepler-app-5658`, region `asia-southeast1`, which is Singapore).
 
 ## What each resource is
 
@@ -16,8 +16,8 @@ Terraform is a tool where you describe cloud things in files, and it creates the
 ## One-time steps, in order
 
 1. Install `gcloud` and Terraform. Run `gcloud auth login` and `gcloud auth application-default login`.
-2. Create the project `kepler-app` and link a billing account to it.
-3. Create the bucket that holds Terraform's memory (the state): `gcloud storage buckets create gs://kepler-app-tfstate --project kepler-app --location asia-southeast1`.
+2. Create the project `kepler-app-5658` and link a billing account to it.
+3. Create the bucket that holds Terraform's memory (the state): `gcloud storage buckets create gs://kepler-app-5658-tfstate --project kepler-app-5658 --location asia-southeast1`.
 4. Find your billing account ID with `gcloud billing accounts list`, then `export TF_VAR_billing_account=XXXXXX-XXXXXX-XXXXXX` (or put it in `infra/terraform.tfvars`, which git ignores).
 5. `terraform -chdir=infra init`.
 6. Create just the secret box first (Cloud Run needs a key version to exist before it starts): `terraform -chdir=infra apply -target=google_secret_manager_secret.gemini -var image=unused`.
@@ -31,5 +31,5 @@ Terraform is a tool where you describe cloud things in files, and it creates the
 ## Logs
 
 ```
-gcloud run services logs read orbi --region asia-southeast1 --project kepler-app
+gcloud run services logs read orbi --region asia-southeast1 --project kepler-app-5658
 ```

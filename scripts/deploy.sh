@@ -8,10 +8,10 @@ if [ -n "$(git status --porcelain)" ]; then
   exit 1
 fi
 
-REPO=asia-southeast1-docker.pkg.dev/kepler-app/kepler
+REPO=asia-southeast1-docker.pkg.dev/kepler-app-5658/kepler
 TAG=$(git rev-parse --short HEAD)
 IMAGE="$REPO/orbi:$TAG"
 
-gcloud builds submit server --project kepler-app --region asia-southeast1 --tag "$IMAGE"
+gcloud builds submit server --project kepler-app-5658 --region asia-southeast1 --tag "$IMAGE"
 terraform -chdir=infra apply -var "image=$IMAGE"
 echo "Orbi is at: $(terraform -chdir=infra output -raw orbi_url)"

@@ -1,6 +1,6 @@
 variable "project_id" {
   type    = string
-  default = "kepler-app"
+  default = "kepler-app-5658"
 }
 
 variable "region" {
@@ -20,11 +20,11 @@ variable "image" {
 
 variable "budget_amount" {
   type        = number
-  default     = 300
-  description = "Monthly budget. 300 means 300 PHP if the billing account is in PHP; otherwise use the equivalent in its currency."
+  default     = 5
+  description = "Monthly budget, in the billing account's currency. The account bills in USD, so 5 USD is about the 300 PHP the user chose."
 }
 
 variable "budget_currency" {
   type    = string
-  default = "PHP"
+  default = "USD" # must match the billing account's currency
 }
