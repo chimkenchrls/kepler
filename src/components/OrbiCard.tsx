@@ -1,0 +1,61 @@
+import { router, useFocusEffect } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { ChevronRight } from 'lucide-react-native';
+import { useCallback, useState } from 'react';
+import { StyleSheet, Text } from 'react-native';
+
+import { getInstallId, loadSummary } from '../db/orbi';
+import { getSetting, setSetting } from '../db/settings';
+import { makePost } from '../orbi/client';
+import { type CachedLine, shouldRefresh, summaryKey } from '../orbi/homeLine';
+import type { HomeLineResponse } from '../orbi/protocol';
+import { today } from '../rules/dates';
+import { space, type Theme } from '../theme';
+import { useStyles, usePrefs, useTheme } from '../prefs';
+import { Orbi } from './Orbi';
+import { Tile } from './ui';
+
+/** Orbi's one line under today's number. Shows the saved line at once, then refreshes it in the background. */
+export function OrbiCard() {
+  const db = useSQLiteContext();
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
+  const { hideBalances } = usePrefs();
+  const [line, setLine] = useState<CachedLine | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      (async () => {
+        const raw = await getSetting(db, 'orbi_line');
+        let cached: CachedLine | null = null;
+        try { cached = raw ? (JSON.parse(raw) as CachedLine) : null; } catch { /* a bad cache just means fetch again */ }
+        if (live) setLine(cached);
+        const date = today();
+        const summary = await loadSummary(db, date);
+        const key = summaryKey(summary);
+        if (!shouldRefresh(cached, key, date)) return;
+        const res = await makePost(await getInstallId(db))<HomeLineResponse>('/home-line', { summary });
+        if (!res.ok) return;
+        const next: CachedLine = { text: res.data.text, mood: res.data.mood, key, day: date, count: cached?.day === date ? cached.count + 1 : 1 };
+        await setSetting(db, 'orbi_line', JSON.stringify(next));
+        if (live) setLine(next);
+      })().catch(() => {}); // the card is a nicety: any failure leaves the cached line
+      return () => { live = false; };
+    }, [db]),
+  );
+
+  if (!line) return null;
+  return (
+    <Tile onPress={() => router.push('/orbi')} style={styles.card} accessibilityHint="Opens Orbi">
+      <Orbi mood={line.mood} size={46} />
+      <Text style={[t.type.bodySmall, styles.text]}>{hideBalances ? 'Tap to talk' : line.text}</Text>
+      <ChevronRight size={16} color={t.colors.muted} />
+    </Tile>
+  );
+}
+
+const makeStyles = (_t: Theme) => StyleSheet.create({
+  card: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
+  text: { flex: 1 },
+});

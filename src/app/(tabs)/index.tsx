@@ -6,6 +6,7 @@ import { Pressable, type StyleProp, StyleSheet, Text, type TextStyle, View } fro
 
 import { CategoryIcon } from '../../components/CategoryIcon';
 import { EntryItem } from '../../components/EntryItem';
+import { OrbiCard } from '../../components/OrbiCard';
 import { Screen } from '../../components/Screen';
 import { Label, ProgressTrack, Surface, Tag, Tile, PRESSED } from '../../components/ui';
 import { type Account, listAccounts } from '../../db/accounts';
@@ -82,6 +83,8 @@ function HomeTiles({ home }: { home: Home }) {
   return (
     <>
       <Hero daily={home.daily} kind={home.kind} spending={spending} />
+
+      <OrbiCard />
 
       <View style={styles.halves}>
         <OverTile spending={spending} />
