@@ -1,6 +1,6 @@
 import type { EntryRow } from '../db/entries';
 import { validateEntry } from './entries';
-import { buildSummary, findEntries, lookupRange, proposalToForm, toPesos, totals, type SummaryInput } from './orbi';
+import { buildSummary, findEntries, lookupRange, proposalCards, proposalToForm, toPesos, totals, type SummaryInput } from './orbi';
 
 const entry = (o: Partial<EntryRow>): EntryRow => ({
   id: 'e', kind: 'expense', amount: 10000, date: '2026-12-05', note: null, fee: null, accountId: 'cash', accountName: 'Cash',
@@ -142,5 +142,29 @@ describe('proposalToForm', () => {
     const form = proposalToForm({ ...p, category: 'Gone' }, names);
     expect(form.categoryId).toBeNull();
     expect(validateEntry(form, '2026-12-05').ok).toBe(false);
+  });
+});
+
+describe('proposalCards', () => {
+  const names = { expense: [{ id: 'food', name: 'Food' }], income: [], accounts: [{ id: 'cash', name: 'Cash' }, { id: 'gcash', name: 'GCash' }] };
+  const p = { kind: 'expense' as const, amount: 40, date: '2026-12-05', account: 'Cash', category: 'Food' };
+  const cards = (...ps: (typeof p)[]) => proposalCards(ps, names, '2026-12-05');
+
+  test('a valid proposal is saveable at its own Account', () => {
+    const [c] = cards(p);
+    expect(c.result).toMatchObject({ ok: true, entry: { amount: 4000, accountId: 'cash', categoryId: 'food' } });
+  });
+  test('an unknown or archived Account or Category shows an error, never another Account', () => {
+    const [noAccount, noCategory] = cards({ ...p, account: 'Maya' }, { ...p, category: 'Archived one' });
+    expect(noAccount.result).toEqual({ ok: false, error: 'Pick an Account.' });
+    expect(noCategory.result).toEqual({ ok: false, error: 'Pick a Category.' });
+  });
+  test('a Transfer to an unknown To Account fails', () => {
+    const [c] = proposalCards([{ kind: 'transfer', amount: 100, date: '2026-12-05', account: 'Cash', toAccount: 'Nowhere' }], names, '2026-12-05');
+    expect(c.result.ok).toBe(false);
+  });
+  test('keeps order and a future date fails', () => {
+    const out = cards(p, { ...p, date: '2026-12-06' });
+    expect(out.map((c) => c.result.ok)).toEqual([true, false]);
   });
 });

@@ -1,0 +1,106 @@
+import { router } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useEffect, useMemo, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { listAccounts } from '../db/accounts';
+import { listCategories } from '../db/categories';
+import { addEntry } from '../db/entries';
+import type { ProposedEntry } from '../orbi/protocol';
+import { useAmounts, useStyles, useTheme } from '../prefs';
+import { shortDate, today } from '../rules/dates';
+import { proposalCards } from '../rules/orbi';
+import { space, type Theme } from '../theme';
+import { CategoryIcon } from './CategoryIcon';
+import { Pill, Surface } from './ui';
+
+type Status = 'new' | 'saved' | 'opened';
+type Active = { id: string; name: string; icon?: string | null; archived: number }[];
+
+/** What Orbi proposes, one row each. Nothing is saved until Save all, and a row that can't be saved shows why. */
+export function ProposalCards({ entries, onSaved }: { entries: ProposedEntry[]; onSaved: (count: number) => void }) {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
+  const { amount } = useAmounts();
+  const db = useSQLiteContext();
+  const [lists, setLists] = useState<{ expense: Active; income: Active; accounts: Active } | null>(null);
+  const [status, setStatus] = useState<Status[]>(() => entries.map(() => 'new'));
+  const [problem, setProblem] = useState<string | null>(null);
+
+  useEffect(() => {
+    void Promise.all([listCategories(db, 'expense'), listCategories(db, 'income'), listAccounts(db)]).then(([expense, income, accounts]) =>
+      setLists({ expense, income, accounts }),
+    );
+  }, [db]);
+
+  const cards = useMemo(() => {
+    if (!lists) return [];
+    const active = (a: Active) => a.filter((x) => !x.archived);
+    return proposalCards(entries, { expense: active(lists.expense), income: active(lists.income), accounts: active(lists.accounts) }, today());
+  }, [entries, lists]);
+  if (!lists) return null;
+
+  const icon = (p: ProposedEntry) => (p.kind === 'transfer' ? 'transfer' : (lists[p.kind].find((c) => c.name.toLowerCase() === p.category?.toLowerCase())?.icon ?? null));
+  const savable = cards.some((c, i) => status[i] === 'new' && c.result.ok);
+  const open = status.some((s) => s === 'new');
+
+  async function saveAll() {
+    let count = 0;
+    const next = [...status];
+    for (const [i, c] of cards.entries()) {
+      if (next[i] !== 'new' || !c.result.ok) continue;
+      try {
+        await addEntry(db, c.result.entry);
+      } catch (e) {
+        setStatus(next);
+        const saved = entries.filter((_, j) => next[j] === 'saved').map((p) => amount(Math.round(p.amount * 100)));
+        return setProblem(`Couldn't save one${e instanceof Error ? ` (${e.message})` : ''}. ${saved.length ? `Saved: ${saved.join(', ')}.` : 'Nothing was saved.'}`);
+      }
+      next[i] = 'saved';
+      count++;
+    }
+    setStatus(next);
+    setProblem(null);
+    onSaved(count);
+  }
+
+  function edit(i: number) {
+    setStatus((s) => s.map((x, j) => (j === i ? 'opened' : x)));
+    router.push({ pathname: '/entry', params: { draft: JSON.stringify(cards[i].form) } });
+  }
+
+  return (
+    <Surface style={styles.card}>
+      {entries.map((p, i) => {
+        const c = cards[i];
+        const done = status[i] !== 'new';
+        const detail = [p.kind === 'transfer' ? null : p.account, p.date === today() ? null : shortDate(p.date), p.note].filter(Boolean).join(' · ');
+        return (
+          <View key={i} style={[styles.row, i > 0 && styles.divider]}>
+            <CategoryIcon icon={icon(p)} size={17} />
+            <View style={styles.text}>
+              <Text style={t.type.body} numberOfLines={1}>{p.kind === 'transfer' ? `${p.account} → ${p.toAccount}` : p.category}</Text>
+              {detail !== '' && <Text style={t.type.bodySmall} numberOfLines={1}>{detail}</Text>}
+              {status[i] === 'new' && !c.result.ok && <Text style={[t.type.bodySmall, styles.danger]}>{c.result.error}</Text>}
+              {status[i] === 'saved' && <Text style={t.type.bodySmall}>Saved</Text>}
+              {status[i] === 'opened' && <Text style={t.type.bodySmall}>Opened in the form</Text>}
+            </View>
+            <Text style={[t.type.mono, done && styles.done]}>{amount(Math.round(p.amount * 100))}</Text>
+            {!done && <Pill label="Edit" variant="outline" onPress={() => edit(i)} />}
+          </View>
+        );
+      })}
+      {problem && <Text style={[t.type.bodySmall, styles.danger]}>{problem}</Text>}
+      {open && savable && <Pill label="Save all" onPress={saveAll} />}
+    </Surface>
+  );
+}
+
+const makeStyles = (t: Theme) => StyleSheet.create({
+  card: { gap: space.gap, padding: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.colors.line, paddingTop: 8 },
+  text: { flex: 1 },
+  danger: { color: t.colors.danger },
+  done: { opacity: 0.5 },
+});

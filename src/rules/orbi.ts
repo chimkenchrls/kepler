@@ -4,7 +4,7 @@ import type { CycleKind } from '../db/daily';
 import type { EntryRow } from '../db/entries';
 import { everythingElse, spentOn, type MonthSpending } from './budget';
 import type { Daily } from './daily';
-import type { EntryForm } from './entries';
+import { validateEntry, type EntryForm } from './entries';
 import { addDays, monthOf } from './dates';
 
 /** Centavos as pesos, exact to the centavo. */
@@ -126,4 +126,12 @@ export function proposalToForm(p: ProposedEntry, names: { expense: Named; income
     feeText: p.fee === undefined ? '' : p.fee.toFixed(2),
     note: p.note ?? '',
   };
+}
+
+/** Each proposal as its form plus whether it can be saved today; a name that isn't active has no id, so it errors instead of landing elsewhere. */
+export function proposalCards(entries: ProposedEntry[], names: Parameters<typeof proposalToForm>[1], todayDate: string) {
+  return entries.map((p) => {
+    const form = proposalToForm(p, names);
+    return { form, result: validateEntry(form, todayDate) };
+  });
 }

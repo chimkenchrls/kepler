@@ -41,12 +41,12 @@ export default function EntryScreen() {
   const styles = useStyles(makeStyles);
   const { amount: shown, text } = useAmounts();
   const db = useSQLiteContext();
-  const { id, categoryId } = useLocalSearchParams<{ id?: string; categoryId?: string }>();
+  const { id, categoryId, draft } = useLocalSearchParams<{ id?: string; categoryId?: string; draft?: string }>();
   const [categories, setCategories] = useState<Record<'expense' | 'income', Category[]>>({ expense: [], income: [] });
   const [accounts, setAccounts] = useState<AccountRow[]>([]);
   const [saved, setSaved] = useState<EntryRow | null>(null); // the Entry being edited, as stored
   // The form's starting values, to tell whether anything changed.
-  const [start, setStart] = useState<EntryForm>(() => ({
+  const [start, setStart] = useState<EntryForm>(() => (draft && !id ? (JSON.parse(draft) as EntryForm) : {
     kind: 'expense', amountText: '', date: today(), categoryId: categoryId ?? null, accountId: null, toAccountId: null, feeText: '', note: '',
   }));
   const [form, setForm] = useState<EntryForm>(start);
@@ -64,7 +64,7 @@ export default function EntryScreen() {
       ([expense, income, accountRows, lastUsed]) => {
         setCategories({ expense, income });
         setAccounts(accountRows);
-        if (id) return;
+        if (id || draft) return; // a draft already names its Account
         // The last-used Account, unless it has since been archived.
         const active = accountRows.filter((a) => !a.archived);
         const accountId = active.find((a) => a.id === lastUsed)?.id ?? active[0]?.id ?? null;
@@ -84,7 +84,7 @@ export default function EntryScreen() {
       setStart(loaded);
       setForm(loaded);
     });
-  }, [db, id]);
+  }, [db, id, draft]);
 
   // Motion is switched on or off a frame before the grid changes: a layout animation set in the same render as the change can miss it.
   function toggleGrid() {

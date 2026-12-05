@@ -4,13 +4,15 @@ import { KeyboardAvoidingView, StyleSheet, Text, View, type ScrollViewInstance }
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Orbi } from '../components/Orbi';
+import { ProposalCards } from '../components/ProposalCards';
 import { Screen } from '../components/Screen';
 import { Input, Pill } from '../components/ui';
+import { loadDaily } from '../db/daily';
 import { getInstallId, loadSummary, runLookup } from '../db/orbi';
 import { getSetting, setSetting } from '../db/settings';
 import { sendToOrbi, toMessage, type ChatMessage } from '../orbi/chat';
 import { makePost } from '../orbi/client';
-import { useStyles, useTheme } from '../prefs';
+import { useAmounts, useStyles, useTheme } from '../prefs';
 import { today } from '../rules/dates';
 import { radii, space, type Theme } from '../theme';
 
@@ -21,6 +23,7 @@ const BAR = 84; // room the pinned text box needs at the end of the scroll
 export default function OrbiScreen() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
+  const { amount } = useAmounts();
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const scroll = useRef<ScrollViewInstance>(null);
@@ -60,6 +63,13 @@ export default function OrbiScreen() {
     }
   }
 
+  async function saved(count: number) {
+    if (count === 0) return;
+    const { daily } = await loadDaily(db, today()).catch(() => ({ daily: null }));
+    const left = daily?.state === 'ok' ? ` ${amount(daily.left)} left for today.` : '';
+    setMessages((m) => [...m, { from: 'orbi', mood: 'celebrating', text: `Saved ${count}.${left}` }]);
+  }
+
   const lastOrbi = messages.findLastIndex((m) => m.from === 'orbi');
   const bar = (
     <KeyboardAvoidingView behavior="padding" style={styles.bar}>
@@ -79,6 +89,7 @@ export default function OrbiScreen() {
           )}
           <View style={[styles.bubble, m.from === 'you' && styles.bubbleYou]}>
             <Text style={[t.type.body, m.from === 'you' && styles.textYou]}>{m.text}</Text>
+            {m.entries && <ProposalCards entries={m.entries} onSaved={saved} />}
           </View>
         </View>
       ))}
