@@ -24,7 +24,7 @@ These are the features most budget apps have.
 - **Taglish multi-item logging with Gemini.** Typing or saying "pamasahe 40, ulam 85, load 50" creates 3 categorized entries.
 - **Receipt and GCash/Maya screenshot scanning with Gemini.** Only the extracted data is stored. Images are not kept.
 - **Nightly wallet count.** Enter the actual cash on hand. The difference from logged spending shows up as "untracked cash".
-- **Payday mode.** Split the salary into bills, savings and padala (money sent to family), then spread the rest into daily amounts.
+- ~~**Payday mode.**~~ Dropped (see Decided).
 - **AI accuracy test suite.** 100+ real Taglish inputs with expected results, run in CI, with the accuracy score shown in the README.
 
 ## Build phases
@@ -38,6 +38,7 @@ See `CLAUDE.md` for the phase list and the current phase.
 - **Quick log from outside the app** (2026-12-02): a pinned, silent "Tap to log" notification that opens the Add form, turned on in Settings → Reminders. It works in Expo Go. A text box in the notification or a home-screen widget would need a development build, so they wait until this proves too slow. Full design: `docs/superpowers/specs/2026-12-02-quick-log-notification-design.md`. Expo Go 58 can't create Android notification channels (expo/expo#53907), so this notification and the 9 PM reminder only work on the phone once the first development build exists. Test both then.
 - **Preferences** (2026-12-04): a Settings → Preferences screen with four settings. Name is asked as the first, skippable setup step and greets the user on Home. Look is Dark, Light or Match phone, and switches every screen instantly. App lock uses the phone's own fingerprint or screen lock, on every cold start and after 60 seconds away, and never applies when the phone has no screen lock. Hide balances shows ₱•••• instead of amounts, except in boxes the user types into. Login waits for the backend. Full design: `docs/superpowers/specs/2026-12-04-preferences-design.md`.
 - **Accounts tab and Settings** (2026-12-04): the bottom bar's last slot is Accounts (balances get checked often). The gear icon opens Settings (Preferences, Categories, Today's number, Reminders, Backup & restore) over the tabs, with the bottom bar hidden.
+- **Payday mode** (2026-12-05): dropped. The user judged it unnecessary: setting money aside for bills, savings and padala isn't needed on top of today's number. This finishes Phase 3.
 
 ## Open questions
 
