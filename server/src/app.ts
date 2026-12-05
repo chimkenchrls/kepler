@@ -32,7 +32,13 @@ export function createApp(deps: { model: Model; limits: ReturnType<typeof create
       if (!isObj(body)) return bad(c, 'That request was not valid.');
       const problem = check(body);
       if (problem) return bad(c, problem);
-      const verdict = await deps.limits.check(id);
+      let verdict;
+      try {
+        verdict = await deps.limits.check(id);
+      } catch (err) {
+        console.error('counting failed:', err instanceof Error ? err.message : String(err));
+        return c.json({ text: "I can't count right now. Try again in a bit." }, 503);
+      }
       if (verdict !== 'ok') return c.json({ text: LIMIT_TEXT[verdict] }, 429);
       try {
         return c.json(await run(body) as object);

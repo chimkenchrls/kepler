@@ -69,3 +69,15 @@ test('main refuses to start without a key', () => {
   assert.equal(r.status, 1);
   assert.match(r.stderr, /GEMINI_API_KEY/);
 });
+
+test('a counting error is 503 and the model is not called', async () => {
+  let called = false;
+  const app = createApp({
+    model: async () => { called = true; return reply({} as never); },
+    limits: { check: async () => { throw new Error('store down'); } },
+  });
+  const r = await post(app as ReturnType<typeof make>, '/chat', chat);
+  assert.equal(r.status, 503);
+  assert.deepEqual(await r.json(), { text: "I can't count right now. Try again in a bit." });
+  assert.equal(called, false);
+});

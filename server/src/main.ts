@@ -1,6 +1,8 @@
+import { Firestore } from '@google-cloud/firestore';
 import { serve } from '@hono/node-server';
 import { createApp } from './app.ts';
 import { geminiModel } from './gemini.ts';
+import { firestoreStore } from './firestoreStore.ts';
 import { createLimits, memoryStore } from './limits.ts';
 
 if (!process.env.GEMINI_API_KEY) {
@@ -8,8 +10,9 @@ if (!process.env.GEMINI_API_KEY) {
   process.exit(1);
 }
 
-// shortcut: counts live in memory and reset on restart; swap in a shared store before running several instances.
-const app = createApp({ model: geminiModel(), limits: createLimits(memoryStore(), () => new Date()) });
+// On Cloud Run (K_SERVICE is set) counts are shared in Firestore; locally they live in memory and reset on restart.
+const store = process.env.K_SERVICE ? firestoreStore(new Firestore(), () => new Date()) : memoryStore();
+const app = createApp({ model: geminiModel(), limits: createLimits(store, () => new Date()) });
 const port = Number(process.env.PORT ?? 8787);
 serve({ fetch: app.fetch, port, hostname: '0.0.0.0' });
 console.log(`Orbi server listening on port ${port}`);
