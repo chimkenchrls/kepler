@@ -41,6 +41,7 @@ See `CLAUDE.md` for the phase list and the current phase.
 - **Payday mode** (2026-12-05): dropped. The user judged it unnecessary: setting money aside for bills, savings and padala isn't needed on top of today's number. This finishes Phase 3.
 - **Intro** (2026-12-05): every cold start opens on the Kepler mark animating (the planet orbits the sun, Kepler's second law), then the name, for 2.2 s before the app or the app lock. A tap skips it. First open still goes on to the setup. Mockups: https://claude.ai/artifact/7zdmx3QJuMNWNnkkZe7aY4 (version C).
 - **About, no T&C** (2026-12-05): Settings → About has the tagline ("Keep your money in orbit."), why the name (Kepler's second law), a one-line privacy promise (everything stays on the phone), links to the source code and GitHub's licence list, and the version. Terms and conditions wait for a Play Store release; a privacy policy waits for that or Phase 2, when text starts going to Gemini.
+- **Orbi** (2026-12-05): Phase 2 becomes Orbi, a mascot (the logo's planet) that coaches and logs, powered by Gemini through a TypeScript server on Cloud Run. Gemini gets exact summaries plus the Entries it looks up; logging and voice and scanning go through Orbi's chat, confirmed with a tap. Answers several open questions below: backend language (TypeScript), safety without login (install ID, usage counts and caps), Gemini privacy (paid tier, summaries plus look-ups), voice (audio sent to Gemini). Subscriptions are designed for a public release. Full design: `docs/superpowers/specs/2026-12-05-orbi-design.md`.
 
 ## Open questions
 
@@ -52,12 +53,8 @@ These decisions have not been made yet. Each has some context and the options se
 
 ### Backend and security
 
-- **Backend language and framework?** For example: TypeScript (Node, sharing types with the app) or Python. It runs on Cloud Run.
-- **How does the app talk to the backend safely without login?** Anything stored in the app can be extracted, so a shared secret in the app is not real protection. Options include Firebase App Check (device attestation), a per-install device token, rate limits and budget caps on the backend, or adding simple login after all. Login is wanted later, so friends can use Kepler and open it on other devices.
 - **Which Gemini model?** This is a trade-off between cost, speed and Taglish accuracy. The accuracy test suite can decide it with measurements instead of guesses.
-- **How is the privacy of financial data handled?** What gets sent to Gemini (only the text or image being parsed?), whether Gemini API data is used for training under the chosen plan, what the backend logs, encryption on the device and in the cloud, and how to delete everything.
 
 ### Kepler features
 
-- **How does voice input work?** On-device speech-to-text with the text sent to Gemini, or audio sent to Gemini directly?
 - **How does the AI test suite run in CI?** It needs a key from CI secrets, has a per-run cost, and needs a decision on whether it runs on every push or on a schedule.
