@@ -14,7 +14,7 @@ import { type Category, listCategories } from '../../db/categories';
 import { type CycleKind, loadDaily } from '../../db/daily';
 import { type EntryRow, listEntries } from '../../db/entries';
 import { type AccountTotals, currentBalance } from '../../rules/balance';
-import { everythingElse, type MonthSpending, overLines } from '../../rules/budget';
+import { everythingElse, lineFill, type MonthSpending, overLines } from '../../rules/budget';
 import type { Daily } from '../../rules/daily';
 import { dateStamp, monthOf, monthRange, today } from '../../rules/dates';
 import { fonts, radii, space, type Theme } from '../../theme';
@@ -191,19 +191,32 @@ function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind
   );
 }
 
-/** The limits: each line over its limit with a red dot, or the no-limits / all-on-track states. Opens Budget. */
+/** The limits: each line over its limit with a red dot, every line's % used when none is over, or no limits. Opens Budget. */
 function OverTile({ spending }: { spending: MonthSpending }) {
   const styles = useStyles(makeStyles);
   const { amount } = useAmounts();
   const over = overLines(spending);
-  const lines = spending.limits.length + (everythingElse(spending) ? 1 : 0);
+  const rest = everythingElse(spending);
+  const all = [...spending.limits, ...(rest ? [{ name: 'Everything else', ...rest }] : [])];
+  const lines = all.length;
   return (
     <Tile grow onPress={() => router.navigate('/budget')} style={styles.half} accessibilityHint="Opens Budget">
       <Label>Limits</Label>
       {lines === 0 ? (
         <GoText style={styles.halfText} size={18}>No limits set</GoText>
       ) : over.length === 0 ? (
-        <Text style={styles.halfText}>{lines === 1 ? 'On track' : `All ${lines} on track`}</Text>
+        <>
+          <Text style={styles.halfText}>{lines === 1 ? 'On track' : `All ${lines} on track`}</Text>
+          <View style={styles.accountList}>
+            {all.slice(0, ACCOUNTS_SHOWN).map((l) => (
+              <View key={l.name} style={styles.between}>
+                <Text style={[styles.monoSmall, styles.muted, styles.accountName]} numberOfLines={1}>{l.name.toUpperCase()}</Text>
+                <Text style={styles.monoSmall}>{`${Math.round(lineFill(l) * 100)}%`}</Text>
+              </View>
+            ))}
+            {all.length > ACCOUNTS_SHOWN && <Text style={styles.small}>{`+${all.length - ACCOUNTS_SHOWN} MORE`}</Text>}
+          </View>
+        </>
       ) : (
         <View style={styles.overList}>
           {over.map((l) => (
