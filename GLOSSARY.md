@@ -92,3 +92,21 @@ _Avoid_: Export (the spreadsheet file is a different thing), sync
 **Restore**:
 Replacing all of the user's Kepler data with the contents of a Backup. Nothing is merged.
 _Avoid_: Import, merge
+
+### Orbi
+
+**Orbi**:
+The money coach in Kepler: a small planet character the user chats with to ask about their money or to log Entries in plain Taglish. Orbi answers from the user's own numbers and never saves anything without a tap.
+_Avoid_: Assistant, bot, AI, Gemini (that is the model behind Orbi)
+
+**Summary**:
+The exact figures the app works out and sends with every message to Orbi: today's number, the Monthly budget and spending, Category limits, Account balances, and the Category and Account names. It holds no individual Entries or notes.
+_Avoid_: Context, snapshot, report
+
+**Look-up**:
+A question Orbi asks the app when the Summary is not enough, such as "what did I spend on food last week?". The app answers from its own data and sends back only the result.
+_Avoid_: Query, search, fetch
+
+**Proposal**:
+One or more Entries Orbi suggests from what the user said, shown as cards. Nothing is saved until the user taps Save, and a Proposal that breaks the same rules as the Add form says why and can be edited.
+_Avoid_: Draft, suggestion, auto-entry

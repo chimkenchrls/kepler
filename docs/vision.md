@@ -53,7 +53,7 @@ These decisions have not been made yet. Each has some context and the options se
 
 ### Backend and security
 
-- **Which Gemini model?** This is a trade-off between cost, speed and Taglish accuracy. The accuracy test suite can decide it with measurements instead of guesses.
+- **Which Gemini model?** `gemini-3.8-flash` for now, pending the accuracy suite. This is a trade-off between cost, speed and Taglish accuracy. The accuracy test suite can decide it with measurements instead of guesses.
 
 ### Kepler features
 

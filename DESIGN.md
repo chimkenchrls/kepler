@@ -85,6 +85,14 @@ Flat by default: a hairline border and a 1px lighter top edge on every surface. 
 
 Surface, Tile (pressable Surface), Pill (solid or outline), Tag, Label, Input, ProgressTrack, CategoryIcon, TabBar, MonthSwitcher, Chip. See the spec's component table.
 
+## Orbi
+
+Orbi is the planet character from the logo, drawn in shapes (react-native-svg) in the monochrome look, working in Dark and Light.
+
+- **Where**: a card on Home under today's number (Orbi's face plus one line, tap to chat), a button in the top bar, and the chat screen (a full screen over the tabs, like Settings).
+- **Moods**: six faces. happy is the default, the greeting and the fallback. thinking shows while Orbi waits for an answer. celebrating shows after entries are saved. worried shows when something fails, such as offline or an error. cheeky and surprised are picked by Orbi for a reply or Home line that fits (a joke, an unexpected number).
+- **Motion**: Orbi floats gently and blinks every few seconds. It stays still under reduce motion, when `still` is set, and below 32 px.
+
 ## Do's and Don'ts
 
 ### Do:
