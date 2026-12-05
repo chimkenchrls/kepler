@@ -66,7 +66,8 @@ export function buildSummary(i: SummaryInput): Summary {
   };
 }
 
-const isDay = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
+// Round-trips the date so 2026-02-31 (which Date.parse rolls over) is refused.
+const isDay = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
 
 /** The date range of a look-up, checked: valid days, in order, at most a year apart. */
 export function lookupRange(args: Record<string, unknown>): { from: string; to: string } | { error: string } {
@@ -96,7 +97,7 @@ export function findEntries(rows: EntryRow[], args: Record<string, unknown>) {
 }
 
 /** Sums Expenses (default) or Incomes by Category, Account or day; a Transfer's Fee is an Expense under the Fees Category's current name. */
-export function totals(rows: EntryRow[], args: Record<string, unknown>, feesName = 'Fees') {
+export function totals(rows: EntryRow[], args: Record<string, unknown>, feesName: string) {
   const kind = args.kind === 'income' ? 'income' : 'expense';
   const by = args.by === 'account' || args.by === 'day' ? args.by : 'category';
   const sums = new Map<string, number>();

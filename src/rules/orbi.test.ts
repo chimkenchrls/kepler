@@ -69,6 +69,14 @@ describe('buildSummary', () => {
   });
 });
 
+describe('buildSummary with a renamed Fees Category', () => {
+  test('still counts a Transfer Fee under it', () => {
+    const recent = [entry({ date: '2026-12-03', kind: 'transfer', amount: 70000, fee: 2500, categoryId: null })];
+    const s = buildSummary(input({ expenseCategories: [{ id: 'fees', name: 'Charges', archived: 0, builtIn: 1 }], recent }));
+    expect(s.expenseCategories).toEqual([{ name: 'Charges', thisMonth: 25, last7: 25, usualWeek: 0 }]);
+  });
+});
+
 describe('lookupRange', () => {
   test('accepts a sane range', () => {
     expect(lookupRange({ from: '2026-11-01', to: '2026-11-30' })).toEqual({ from: '2026-11-01', to: '2026-11-30' });
@@ -77,6 +85,7 @@ describe('lookupRange', () => {
     expect(lookupRange({ from: '2026-01-01', to: '2027-01-03' })).toHaveProperty('error');
     expect(lookupRange({ from: '11/01/2026', to: '2026-11-30' })).toHaveProperty('error');
     expect(lookupRange({ from: '2026-11-30', to: '2026-11-01' })).toHaveProperty('error');
+    expect(lookupRange({ from: '2026-02-31', to: '2026-03-05' })).toHaveProperty('error');
     expect(lookupRange({})).toHaveProperty('error');
   });
 });
@@ -115,7 +124,7 @@ describe('totals', () => {
     expect(t.groups).toEqual([{ key: 'Food', amount: 100 }, { key: 'Rent', amount: 50 }, { key: 'Charges', amount: 15 }]);
   });
   test('can total Income by day', () => {
-    expect(totals(rows, { kind: 'income', by: 'day' })).toEqual({ total: 9000, groups: [{ key: '2026-12-05', amount: 9000 }] });
+    expect(totals(rows, { kind: 'income', by: 'day' }, 'Fees')).toEqual({ total: 9000, groups: [{ key: '2026-12-05', amount: 9000 }] });
   });
 });
 
