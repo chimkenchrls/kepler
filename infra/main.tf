@@ -11,6 +11,7 @@ resource "google_project_service" "apis" {
     "secretmanager.googleapis.com",
     "firestore.googleapis.com",
     "billingbudgets.googleapis.com",
+    "iam.googleapis.com",
   ])
   service            = each.key
   disable_on_destroy = false
@@ -28,6 +29,7 @@ resource "google_artifact_registry_repository" "kepler" {
 resource "google_service_account" "orbi" {
   account_id   = "orbi-server"
   display_name = "Orbi server"
+  depends_on   = [google_project_service.apis] # a fresh project needs the IAM API on first
 }
 
 # The Gemini key's home. The key itself is added by scripts/put-gemini-key.sh, never here.
