@@ -36,3 +36,13 @@ jobs:
       - name: Server tests
         if: ${{ !cancelled() && steps.server-install.outcome == 'success' }}
         run: npm --prefix server test
+
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v3
+      - name: Terraform format
+        run: terraform -chdir=infra fmt -check
+      - name: Terraform validate
+        run: terraform -chdir=infra init -backend=false && terraform -chdir=infra validate

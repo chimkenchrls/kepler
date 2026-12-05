@@ -1,0 +1,35 @@
+# Orbi infrastructure
+
+Terraform is a tool where you describe cloud things in files, and it creates them for you. These files describe everything Orbi's server needs on Google Cloud (project `kepler-app`, region `asia-southeast1`, which is Singapore).
+
+## What each resource is
+
+- **APIs (`google_project_service`)**: Google Cloud features are off until you switch them on. This turns on the ones we use.
+- **Artifact Registry `kepler`**: a storage shelf for the server's container images. A container image is the server packaged so Google can run it.
+- **Service account `orbi-server`**: a robot identity the server runs as. It can only read one secret and use the database.
+- **Secret `gemini-api-key`**: a locked box for the Gemini key. Terraform makes the empty box. The key goes in with `scripts/put-gemini-key.sh`, so it never touches Terraform or git.
+- **Firestore database**: the database that stores usage counters (how many requests each install made).
+- **TTL policy on `counts.expires`**: Firestore deletes old counters by itself once their `expires` time passes.
+- **Cloud Run service `orbi`**: runs the container. It sleeps at zero instances when nobody uses it (no cost) and scales to at most 2. Anyone can call it, because the app has no login; the server's limits protect it.
+- **Billing budget**: emails you at 50%, 90% and 100% of 300 a month. If your billing account is not in PHP, set `budget_amount` and `budget_currency` to the equivalent.
+
+## One-time steps, in order
+
+1. Install `gcloud` and Terraform. Run `gcloud auth login` and `gcloud auth application-default login`.
+2. Create the project `kepler-app` and link a billing account to it.
+3. Create the bucket that holds Terraform's memory (the state): `gcloud storage buckets create gs://kepler-app-tfstate --project kepler-app --location asia-southeast1`.
+4. Find your billing account ID with `gcloud billing accounts list`, then `export TF_VAR_billing_account=XXXXXX-XXXXXX-XXXXXX` (or put it in `infra/terraform.tfvars`, which git ignores).
+5. `terraform -chdir=infra init`.
+6. Create just the secret box first (Cloud Run needs a key version to exist before it starts): `terraform -chdir=infra apply -target=google_secret_manager_secret.gemini -var image=unused`.
+7. Put the key in: `bash scripts/put-gemini-key.sh` (reads `server/.env`, prints no key).
+8. Deploy the real server (below).
+
+## Deploy
+
+`npm run deploy` from the repo root. It refuses if you have uncommitted changes, builds the image with Cloud Build, tags it with the git commit, and runs `terraform apply`. It prints the server URL at the end.
+
+## Logs
+
+```
+gcloud run services logs read orbi --region asia-southeast1 --project kepler-app
+```
