@@ -1,5 +1,5 @@
-import type { ChatResponse, LookupCall, Summary } from './protocol';
-import { sendToOrbi, type Post } from './chat';
+import type { ChatResponse, LookupCall, ProposedEntry, Summary } from './protocol';
+import { sendToOrbi, toMessage, type Post } from './chat';
 
 const summary = {} as Summary;
 const call: LookupCall = { callId: 'c1', name: 'totals', args: {} };
@@ -44,5 +44,16 @@ describe('sendToOrbi', () => {
   test('returns a failed post as-is', async () => {
     const { post } = fakePost({ ok: false, text: 'Slow down.' });
     expect(await sendToOrbi({ post, runLookup }, [], summary, 'x')).toEqual({ ok: false, text: 'Slow down.' });
+  });
+});
+
+describe('toMessage', () => {
+  test('a failure is a worried Orbi line', () => {
+    expect(toMessage({ ok: false, text: 'no' })).toEqual({ from: 'orbi', mood: 'worried', text: 'no' });
+  });
+  test('a reply keeps its mood, a proposal keeps its entries', () => {
+    const entries = [{ id: 'e' }] as unknown as ProposedEntry[];
+    expect(toMessage({ ok: true, history: [], turn: { type: 'reply', mood: 'cheeky', text: 'hi' } })).toEqual({ from: 'orbi', mood: 'cheeky', text: 'hi' });
+    expect(toMessage({ ok: true, history: [], turn: { type: 'propose', mood: 'happy', text: 'ok?', entries } })).toEqual({ from: 'orbi', mood: 'happy', text: 'ok?', entries });
   });
 });

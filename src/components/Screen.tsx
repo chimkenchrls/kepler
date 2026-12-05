@@ -1,10 +1,11 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { ArrowLeft, Bell, ChevronRight, Settings, X } from 'lucide-react-native';
-import { useCallback, useContext, useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useContext, useState, type Ref } from 'react';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Orbi } from './Orbi';
 import { loadAlerts } from '../db/alerts';
 import type { Alert } from '../rules/alerts';
 import { fonts, radii, space, type Theme } from '../theme';
@@ -25,7 +26,7 @@ type Header = { title: string; back?: string; right?: React.ReactNode } | { crum
  * A themed screen: glow background, scrolling content under a solid top bar, and the grain on top.
  * `overlay` floats over the content (e.g. a Save pill); `bottom` is extra room it needs at the end of the scroll.
  */
-export function Screen({ header, children, overlay, bottom = 0 }: { header: Header; children: React.ReactNode; overlay?: React.ReactNode; bottom?: number }) {
+export function Screen({ header, children, overlay, bottom = 0, scrollRef }: { header: Header; children: React.ReactNode; overlay?: React.ReactNode; bottom?: number; scrollRef?: Ref<ScrollViewInstance> }) {
   const styles = useStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -37,6 +38,7 @@ export function Screen({ header, children, overlay, bottom = 0 }: { header: Head
       <View style={styles.root}>
         <View style={[styles.glow, { top: headerHeight }]} />
         <ScrollView
+          ref={scrollRef}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[styles.content, { paddingTop: headerHeight + space.gutter, paddingBottom: Math.max(tabBar.space, insets.bottom + 32) + bottom }]}
         >
@@ -68,6 +70,9 @@ function TopBar({ header, onHeight }: { header: Header; onHeight: (h: number) =>
         <View style={styles.compactRow}>
           <Logo height={18} />
           <Text style={styles.brand} numberOfLines={1}>KEPLER</Text>
+          <Pressable onPress={() => router.navigate('/orbi')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Talk to Orbi" style={({ pressed }) => [styles.icon, pressed && PRESSED]}>
+            <Orbi size={22} still />
+          </Pressable>
           <Pressable onPress={() => router.navigate('/settings')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Settings" style={({ pressed }) => [styles.icon, pressed && PRESSED]}>
             <Settings size={20} color={t.colors.text} />
           </Pressable>

@@ -161,7 +161,7 @@ export function Orbi({ mood = 'happy', size, still = false }: { mood?: Mood; siz
   const { eyes, lids, rest } = face(mood);
 
   return (
-    <Animated.View style={move ? bob : undefined} accessibilityLabel="Orbi">
+    <Animated.View style={move ? bob : undefined} accessible accessibilityRole="image" accessibilityLabel="Orbi">
       <Svg width={size} height={size} viewBox="0 0 200 200" style={{ overflow: 'visible' }}>
         <Defs>
           <RadialGradient id={`b${id}`} cx={0.36} cy={0.3} r={0.8}>
