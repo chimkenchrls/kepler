@@ -20,7 +20,8 @@ export function makePost(installId: string): Post {
       if (res.ok) return { ok: true as const, data: (await res.json()) as T };
       const refusal = (await res.json().catch(() => null)) as Refusal | null;
       return { ok: false as const, text: refusal?.text ?? 'Something went wrong on my side. Try again in a bit.' };
-    } catch {
+    } catch (e) {
+      if (e instanceof Error && e.name === 'AbortError') return { ok: false as const, text: 'Orbi is taking too long. Try again?' };
       return { ok: false as const, text: "I can't reach my server. Is it running, and are you on the same Wi-Fi?" };
     } finally {
       clearTimeout(timer);

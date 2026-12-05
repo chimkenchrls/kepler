@@ -49,7 +49,7 @@ export const TOOLS: Tool[] = [
   {
     type: 'function',
     name: 'find_entries',
-    description: 'Look up saved entries in a date range. Use instead of adding up lists yourself.',
+    description: 'Look up saved entries in a date range. Returns count, totals { expense, income, transfer } in pesos (a transfer total excludes its fees), and up to 30 entries. Use instead of adding up lists yourself; never add the three totals together.',
     parameters: {
       type: 'object',
       properties: { text: { type: 'string', description: 'Matches the note' }, category: str, account: str, kind, from: date, to: date },

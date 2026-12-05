@@ -95,9 +95,15 @@ describe('findEntries', () => {
     const rows = Array.from({ length: 100 }, (_, i) => entry({ id: `e${i}`, amount: 1000, date: `2026-12-${String((i % 28) + 1).padStart(2, '0')}` }));
     const r = findEntries(rows, {});
     expect(r.count).toBe(100);
-    expect(r.total).toBe(1000);
+    expect(r.totals).toEqual({ expense: 1000, income: 0, transfer: 0 });
     expect(r.entries).toHaveLength(30);
     expect(r.entries[0].date >= r.entries[29].date).toBe(true);
+  });
+  test('totals each kind apart, never mixed', () => {
+    const rows = [entry({ amount: 10000 }), entry({ kind: 'income', amount: 50000 }), entry({ kind: 'transfer', amount: 20000, fee: 500 })];
+    const r = findEntries(rows, {});
+    expect(r.totals).toEqual({ expense: 100, income: 500, transfer: 200 });
+    expect(r).not.toHaveProperty('total');
   });
   test('matches text in the note case-insensitively, and an Account on either side', () => {
     const rows = [
@@ -162,6 +168,26 @@ describe('proposalCards', () => {
   test('a Transfer to an unknown To Account fails', () => {
     const [c] = proposalCards([{ kind: 'transfer', amount: 100, date: '2026-12-05', account: 'Cash', toAccount: 'Nowhere' }], names, '2026-12-05');
     expect(c.result.ok).toBe(false);
+  });
+  test.each([
+    ['a string amount', { amount: '40' }],
+    ['a zero amount', { amount: 0 }],
+    ['an unknown kind', { kind: 'refund' }],
+    ['a missing date', { date: undefined }],
+    ['a slash date', { date: '05/12/2026' }],
+    ['a non-string note', { note: 5 }],
+    ['a string fee', { kind: 'transfer', toAccount: 'GCash', fee: '5' }],
+  ])('%s becomes a plain error card instead of throwing', (_n, over) => {
+    const [c] = proposalCards([{ ...p, ...over } as never], names, '2026-12-05');
+    expect(c.result).toEqual({ ok: false, error: 'Orbi got this one wrong — edit it or skip it.' });
+    expect(c.p).toBeNull();
+  });
+  test('two active Accounts with the same name are refused, not guessed', () => {
+    const dup = { ...names, accounts: [{ id: 'a', name: 'Cash' }, { id: 'b', name: 'cash' }] };
+    expect(proposalCards([p], dup, '2026-12-05')[0].result.ok).toBe(false);
+  });
+  test('carries the centavos for display', () => {
+    expect(cards({ ...p, amount: 85.5 })[0].centavos).toBe(8550);
   });
   test('keeps order and a future date fails', () => {
     const out = cards(p, { ...p, date: '2026-12-06' });

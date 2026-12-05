@@ -36,7 +36,7 @@ export async function chatTurn(model: Model, req: ChatRequest): Promise<ChatResp
     if (shown) {
       const a = shown.arguments ?? {};
       const entries = Array.isArray(a.entries) ? (a.entries as ProposedEntry[]) : [];
-      const base = { text: String(a.text ?? ''), mood: mood(a.mood) };
+      const base = { text: String(a.text ?? '').trim() || 'Hmm, I lost my words. Try again?', mood: mood(a.mood) };
       const turn: Turn = shown.name === 'propose_entries' && entries.length > 0
         ? { type: 'propose', ...base, entries }
         : { type: 'reply', ...base };
@@ -76,5 +76,7 @@ export async function homeLine(model: Model, summary: Summary): Promise<HomeLine
     tools: TOOLS.filter((t) => t.name === 'reply'),
   });
   const c = steps.find((s) => s.type === 'function_call' && s.name === 'reply') as unknown as Call | undefined;
-  return { text: String(c?.arguments?.text ?? ''), mood: mood(c?.arguments?.mood) };
+  const line = String(c?.arguments?.text ?? '').trim();
+  if (!line) throw new Error('empty home line');
+  return { text: line, mood: mood(c?.arguments?.mood) };
 }

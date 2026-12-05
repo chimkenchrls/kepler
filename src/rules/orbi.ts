@@ -87,9 +87,10 @@ export function findEntries(rows: EntryRow[], args: Record<string, unknown>) {
     .filter((e) => is(e.accountName, args.account) || is(e.toAccountName, args.account))
     .filter((e) => typeof args.text !== 'string' || has(e.note, args.text) || has(e.categoryName, args.text))
     .sort((a, b) => b.date.localeCompare(a.date));
+  const sum = (kind: string) => toPesos(hits.filter((e) => e.kind === kind).reduce((n, e) => n + e.amount, 0));
   return {
     count: hits.length,
-    total: toPesos(hits.reduce((sum, e) => sum + e.amount, 0)),
+    totals: { expense: sum('expense'), income: sum('income'), transfer: sum('transfer') }, // transfer excludes fees
     entries: hits.slice(0, 30).map((e) => ({
       date: e.date, kind: e.kind, amount: toPesos(e.amount), category: e.categoryName, account: e.accountName, toAccount: e.toAccountName, note: e.note,
     })),
@@ -115,7 +116,10 @@ type Named = { id: string; name: string }[];
 
 /** A proposal as the add form would hold it. `names` lists only active items; anything else gets no id and fails validation. */
 export function proposalToForm(p: ProposedEntry, names: { expense: Named; income: Named; accounts: Named }): EntryForm {
-  const find = (list: Named, name?: string) => list.find((x) => x.name.toLowerCase() === name?.toLowerCase())?.id ?? null;
+  const find = (list: Named, name?: string) => {
+    const hits = list.filter((x) => x.name.toLowerCase() === name?.toLowerCase());
+    return hits.length === 1 ? hits[0].id : null; // two active with one name: refuse rather than guess
+  };
   return {
     kind: p.kind,
     amountText: p.amount.toFixed(2),
@@ -128,11 +132,26 @@ export function proposalToForm(p: ProposedEntry, names: { expense: Named; income
   };
 }
 
-/** Each proposal as its form plus whether it can be saved today; a name that isn't active has no id, so it errors instead of landing elsewhere. */
+const WRONG = 'Orbi got this one wrong — edit it or skip it.';
+const optString = (v: unknown) => v === undefined || typeof v === 'string';
+const money = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v > 0;
+
+/** The model's output is untrusted: only a well-shaped proposal gets through. */
+function shaped(p: unknown): p is ProposedEntry {
+  const e = p as Record<string, unknown> | null;
+  return !!e && typeof e === 'object' && ['expense', 'income', 'transfer'].includes(e.kind as string) && money(e.amount) && isDay(e.date)
+    && typeof e.account === 'string' && optString(e.category) && optString(e.toAccount) && optString(e.note)
+    && (e.fee === undefined || (typeof e.fee === 'number' && Number.isFinite(e.fee) && e.fee >= 0));
+}
+
+const blank: EntryForm = { kind: 'expense', amountText: '', date: '', categoryId: null, accountId: null, toAccountId: null, feeText: '', note: '' };
+
+/** Each proposal as its form, whether it can be saved today, and its centavos; a name that isn't active has no id, so it errors instead of landing elsewhere. `p` is null for a malformed row. */
 export function proposalCards(entries: ProposedEntry[], names: Parameters<typeof proposalToForm>[1], todayDate: string) {
-  return entries.map((p) => {
-    const form = proposalToForm(p, names);
-    return { form, result: validateEntry(form, todayDate) };
+  return entries.map((raw) => {
+    if (!shaped(raw)) return { p: null, centavos: null, form: { ...blank, date: todayDate }, result: { ok: false as const, error: WRONG } };
+    const form = proposalToForm(raw, names);
+    return { p: raw, centavos: Math.round(raw.amount * 100), form, result: validateEntry(form, todayDate) };
   });
 }
 

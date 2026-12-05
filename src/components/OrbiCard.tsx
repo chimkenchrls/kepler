@@ -7,7 +7,7 @@ import { StyleSheet, Text } from 'react-native';
 import { getInstallId, loadSummary } from '../db/orbi';
 import { getSetting, setSetting } from '../db/settings';
 import { makePost } from '../orbi/client';
-import { type CachedLine, parseCachedLine, shouldRefresh, summaryKey } from '../orbi/homeLine';
+import { type CachedLine, lineText, parseCachedLine, shouldRefresh, summaryKey } from '../orbi/homeLine';
 import type { HomeLineResponse } from '../orbi/protocol';
 import { today } from '../rules/dates';
 import { space, type Theme } from '../theme';
@@ -22,6 +22,7 @@ export function OrbiCard() {
   const styles = useStyles(makeStyles);
   const { hideBalances } = usePrefs();
   const [line, setLine] = useState<CachedLine | null>(null);
+  const [current, setCurrent] = useState<string | null>(null); // key of today's summary, once loaded
 
   useFocusEffect(
     useCallback(() => {
@@ -33,6 +34,7 @@ export function OrbiCard() {
         const date = today();
         const summary = await loadSummary(db, date);
         const key = summaryKey(summary);
+        if (live) setCurrent(key);
         if (!shouldRefresh(cached, key, date)) return;
         const res = await makePost(await getInstallId(db))<HomeLineResponse>('/home-line', { summary });
         if (!res.ok) return;
@@ -48,7 +50,7 @@ export function OrbiCard() {
   return (
     <Tile onPress={() => router.push('/orbi')} style={styles.card} accessibilityHint="Opens Orbi">
       <Orbi mood={line.mood} size={46} />
-      <Text style={[t.type.bodySmall, styles.text]}>{hideBalances ? 'Tap to talk' : line.text}</Text>
+      <Text style={[t.type.bodySmall, styles.text]}>{lineText(line, current, hideBalances)}</Text>
       <ChevronRight size={16} color={t.colors.muted} />
     </Tile>
   );

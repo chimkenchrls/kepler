@@ -1,4 +1,4 @@
-import { type CachedLine, parseCachedLine, shouldRefresh } from './homeLine';
+import { type CachedLine, lineText, parseCachedLine, shouldRefresh } from './homeLine';
 
 const line = (over: Partial<CachedLine> = {}): CachedLine => ({ text: 'hi', mood: 'happy', key: 'a', day: '2026-12-05', count: 1, ...over });
 
@@ -14,4 +14,11 @@ describe('parseCachedLine', () => {
   it('round-trips a good line', () => expect(parseCachedLine(JSON.stringify(line()))).toEqual(line()));
   it.each([null, '', 'nope', '5', 'null', '{}', JSON.stringify({ ...line(), mood: 'sad' }), JSON.stringify({ ...line(), count: '1' }), JSON.stringify({ ...line(), text: 3 })])(
     'rejects garbage %s', (raw) => expect(parseCachedLine(raw)).toBeNull());
+});
+
+describe('lineText', () => {
+  it('shows the line when it matches the current summary', () => expect(lineText(line(), 'a', false)).toBe('hi'));
+  it('says Tap to talk for a stale line', () => expect(lineText(line(), 'b', false)).toBe('Tap to talk'));
+  it('says Tap to talk until the summary is known', () => expect(lineText(line(), null, false)).toBe('Tap to talk'));
+  it('says Tap to talk when balances are hidden', () => expect(lineText(line(), 'a', true)).toBe('Tap to talk'));
 });

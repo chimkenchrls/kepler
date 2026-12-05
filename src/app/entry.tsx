@@ -46,9 +46,16 @@ export default function EntryScreen() {
   const [accounts, setAccounts] = useState<AccountRow[]>([]);
   const [saved, setSaved] = useState<EntryRow | null>(null); // the Entry being edited, as stored
   // The form's starting values, to tell whether anything changed.
-  const [start, setStart] = useState<EntryForm>(() => (draft && !id ? (JSON.parse(draft) as EntryForm) : {
-    kind: 'expense', amountText: '', date: today(), categoryId: categoryId ?? null, accountId: null, toAccountId: null, feeText: '', note: '',
-  }));
+  const [start, setStart] = useState<EntryForm>(() => {
+    const blank: EntryForm = { kind: 'expense', amountText: '', date: today(), categoryId: categoryId ?? null, accountId: null, toAccountId: null, feeText: '', note: '' };
+    if (!draft || id) return blank;
+    try {
+      const v = JSON.parse(draft);
+      return v && typeof v === 'object' ? (v as EntryForm) : blank;
+    } catch {
+      return blank; // a hand-made kepler://entry?draft=x link
+    }
+  });
   const [form, setForm] = useState<EntryForm>(start);
   const [pickingDate, setPickingDate] = useState(false);
   const [error, setError] = useState<string | null>(null);

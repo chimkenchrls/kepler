@@ -1,5 +1,5 @@
 import type { ChatResponse, LookupCall, ProposedEntry, Summary } from './protocol';
-import { sendToOrbi, toMessage, type Post } from './chat';
+import { sendToOrbi, toMessage, trimHistory, type Post } from './chat';
 
 const summary = {} as Summary;
 const call: LookupCall = { callId: 'c1', name: 'totals', args: {} };
@@ -55,5 +55,23 @@ describe('toMessage', () => {
     const entries = [{ id: 'e' }] as unknown as ProposedEntry[];
     expect(toMessage({ ok: true, history: [], turn: { type: 'reply', mood: 'cheeky', text: 'hi' } })).toEqual({ from: 'orbi', mood: 'cheeky', text: 'hi' });
     expect(toMessage({ ok: true, history: [], turn: { type: 'propose', mood: 'happy', text: 'ok?', entries } })).toEqual({ from: 'orbi', mood: 'happy', text: 'ok?', entries });
+  });
+});
+
+describe('trimHistory', () => {
+  const u = (n: number) => ({ type: 'user_input', n });
+  const o = (n: number) => ({ type: 'model_output', n });
+  it('leaves a short history alone', () => {
+    const h = [u(1), o(2)];
+    expect(trimHistory(h, 4)).toBe(h);
+  });
+  it('cuts from the front at a user_input so call/result pairs stay whole', () => {
+    const h = [u(1), o(2), { type: 'function_call' }, { type: 'function_result' }, u(5), o(6), u(7), o(8)];
+    expect(trimHistory(h, 3)).toEqual([u(7), o(8)]);
+    expect(trimHistory(h, 4)).toEqual([u(5), o(6), u(7), o(8)]);
+  });
+  it('keeps the last turn when none starts inside the window', () => {
+    const h = [u(1), o(2), o(3), o(4), o(5)];
+    expect(trimHistory(h, 2)).toEqual(h);
   });
 });

@@ -10,7 +10,7 @@ import { Input, Pill } from '../components/ui';
 import { loadDaily } from '../db/daily';
 import { getInstallId, loadSummary, runLookup } from '../db/orbi';
 import { getSetting, setSetting } from '../db/settings';
-import { sendToOrbi, toMessage, type ChatMessage } from '../orbi/chat';
+import { sendToOrbi, toMessage, trimHistory, type ChatMessage } from '../orbi/chat';
 import { makePost } from '../orbi/client';
 import { useAmounts, useStyles, useTheme } from '../prefs';
 import { today } from '../rules/dates';
@@ -53,7 +53,7 @@ export default function OrbiScreen() {
     setWaiting(true);
     try {
       const post = makePost(await getInstallId(db));
-      const sent = await sendToOrbi({ post, runLookup: (c) => runLookup(db, c) }, history, await loadSummary(db, today()), message);
+      const sent = await sendToOrbi({ post, runLookup: (c) => runLookup(db, c) }, trimHistory(history), await loadSummary(db, today()), message);
       if (sent.ok) setHistory(sent.history);
       setMessages((m) => [...m, toMessage(sent)]);
     } catch {

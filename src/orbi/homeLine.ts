@@ -14,6 +14,10 @@ export function shouldRefresh(cached: CachedLine | null, key: string, today: str
   return cached.day !== today || cached.count < DAILY_CAP;
 }
 
+/** What the card says: the line only while it still matches today's numbers, else a neutral prompt. */
+export const lineText = (line: CachedLine, currentKey: string | null, hideBalances: boolean) =>
+  !hideBalances && currentKey === line.key ? line.text : 'Tap to talk';
+
 const MOODS: Mood[] = ['happy', 'cheeky', 'thinking', 'celebrating', 'worried', 'surprised'];
 
 /** The cache can be anything (a restored Backup, an old build), so check its shape before trusting it. */

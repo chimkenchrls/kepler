@@ -43,7 +43,7 @@ export function ProposalCards({ entries, onSaved }: { entries: ProposedEntry[]; 
   }, [entries, lists]);
   if (!lists) return null;
 
-  const icon = (p: ProposedEntry) => (p.kind === 'transfer' ? 'transfer' : (lists[p.kind].find((c) => c.name.toLowerCase() === p.category?.toLowerCase())?.icon ?? null));
+  const icon = (p: ProposedEntry | null) => (!p ? null : p.kind === 'transfer' ? 'transfer' : (lists[p.kind].find((c) => c.name.toLowerCase() === p.category?.toLowerCase())?.icon ?? null));
   const savable = cards.some((c, i) => status[i] === 'new' && c.result.ok);
   const open = status.some((s) => s === 'new');
 
@@ -56,7 +56,7 @@ export function ProposalCards({ entries, onSaved }: { entries: ProposedEntry[]; 
         try {
           await addEntry(db, c.result.entry);
         } catch (e) {
-          const saved = entries.filter((_, j) => done.current.get(j) === 'saved').map((p) => amount(Math.round(p.amount * 100)));
+          const saved = cards.filter((_, j) => done.current.get(j) === 'saved').map((c) => amount(c.centavos ?? 0));
           return setProblem(`Couldn't save one${e instanceof Error ? ` (${e.message})` : ''}. ${saved.length ? `Saved: ${saved.join(', ')}.` : 'Nothing was saved.'}`);
         }
         done.current.set(i, 'saved');
@@ -78,21 +78,22 @@ export function ProposalCards({ entries, onSaved }: { entries: ProposedEntry[]; 
 
   return (
     <Surface style={styles.card}>
-      {entries.map((p, i) => {
+      {entries.map((_, i) => {
         const c = cards[i];
         const done = status[i] !== 'new';
-        const detail = [p.kind === 'transfer' ? null : p.account, p.date === today() ? null : shortDate(p.date), p.note].filter(Boolean).join(' · ');
+        const q = c.p;
+        const detail = q ? [q.kind === 'transfer' ? null : q.account, q.date === today() ? null : shortDate(q.date), q.note].filter(Boolean).join(' · ') : '';
         return (
           <View key={i} style={[styles.row, i > 0 && styles.divider]}>
-            <CategoryIcon icon={icon(p)} size={17} />
+            <CategoryIcon icon={icon(q)} size={17} />
             <View style={styles.text}>
-              <Text style={t.type.body} numberOfLines={1}>{p.kind === 'transfer' ? `${p.account} → ${p.toAccount}` : p.category}</Text>
+              <Text style={t.type.body} numberOfLines={1}>{!q ? 'Orbi\'s entry' : q.kind === 'transfer' ? `${q.account} → ${q.toAccount ?? '?'}` : q.category}</Text>
               {detail !== '' && <Text style={t.type.bodySmall} numberOfLines={1}>{detail}</Text>}
               {status[i] === 'new' && !c.result.ok && <Text style={[t.type.bodySmall, styles.danger]}>{c.result.error}</Text>}
               {status[i] === 'saved' && <Text style={t.type.bodySmall}>Saved</Text>}
               {status[i] === 'opened' && <Text style={t.type.bodySmall}>Opened in the form</Text>}
             </View>
-            <Text style={[t.type.mono, done && styles.done]}>{amount(Math.round(p.amount * 100))}</Text>
+            {c.centavos !== null && <Text style={[t.type.mono, done && styles.done]}>{amount(c.centavos)}</Text>}
             {!done && <Pill label="Edit" variant="outline" onPress={() => edit(i)} />}
           </View>
         );

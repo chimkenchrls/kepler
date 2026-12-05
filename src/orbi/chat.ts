@@ -5,6 +5,18 @@ export type { Post };
 
 const MAX_LOOKUP_ROUNDS = 4;
 
+const MAX_HISTORY = 120; // the server refuses more than 200 steps, and one send adds a few
+
+/** Drops the oldest steps once the chat is long, cutting only where a user message starts so call/result pairs stay intact. */
+export function trimHistory(history: unknown[], max = MAX_HISTORY): unknown[] {
+  if (history.length <= max) return history;
+  const starts = (i: number) => (history[i] as { type?: string })?.type === 'user_input';
+  let cut = history.length - max;
+  while (cut < history.length && !starts(cut)) cut++;
+  if (cut === history.length) cut = history.findLastIndex((_, i) => starts(i)); // one turn longer than max: keep the latest
+  return cut > 0 ? history.slice(cut) : history;
+}
+
 type Sent =
   | { ok: true; history: unknown[]; turn: Exclude<Turn, { type: 'lookup' }> }
   | { ok: false; text: string };

@@ -36,7 +36,8 @@ export function createApp(deps: { model: Model; limits: ReturnType<typeof create
       if (verdict !== 'ok') return c.json({ text: LIMIT_TEXT[verdict] }, 429);
       try {
         return c.json(await run(body) as object);
-      } catch {
+      } catch (err) {
+        console.error('model failed:', err instanceof Error ? err.message : String(err)); // never the request, which holds the user's money
         return c.json({ text: "I can't think right now. Try again in a bit." }, 502);
       }
     };

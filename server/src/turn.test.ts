@@ -95,3 +95,12 @@ test('homeLine returns text and mood', async () => {
   const h = await homeLine(fake([call('h', 'reply', { text: 'Go!', mood: 'celebrating' })]).model, summary);
   assert.deepEqual(h, { text: 'Go!', mood: 'celebrating' });
 });
+
+test('an empty reply text gets a fallback line', async () => {
+  const r = await chatTurn(fake([call('c1', 'reply', { text: '  ', mood: 'happy' })]).model, { history: [], summary, message: 'x' });
+  assert.deepEqual(r.turn, { type: 'reply', text: 'Hmm, I lost my words. Try again?', mood: 'happy' });
+});
+
+test('homeLine with empty text throws so the route answers 502 and nothing is cached', async () => {
+  await assert.rejects(homeLine(fake([call('h', 'reply', { text: '', mood: 'happy' })]).model, summary));
+});
