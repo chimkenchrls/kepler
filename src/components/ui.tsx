@@ -3,6 +3,7 @@ import { type LayoutChangeEvent, Pressable, type StyleProp, StyleSheet, Text, Te
 import Animated, { Easing, interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { fonts, radii, space, type Theme } from '../theme';
+import { Spinner } from './Spinner';
 import { useStyles, useTheme } from '../prefs';
 
 /** A card: surface colour, hairline border and a 1px lighter top edge. */
@@ -61,23 +62,28 @@ export function Label({ children }: { children: string }) {
   return <Text style={t.type.label}>{children}</Text>;
 }
 
-/** A pill button: solid (off-white, optional arrow in a dark circle) or outline. */
-export function Pill({ label, onPress, variant = 'solid', arrow = false, disabled = false, large = false, grow = false }: {
-  label: string; onPress: () => void; variant?: 'solid' | 'outline'; arrow?: boolean; disabled?: boolean; large?: boolean; grow?: boolean;
+/**
+ * A pill button: solid (off-white, optional arrow in a dark circle) or outline. `busy` shows the Spinner (in the arrow's
+ * place, else after the label) and takes no taps, without the faded look of `disabled`.
+ */
+export function Pill({ label, onPress, variant = 'solid', arrow = false, disabled = false, busy = false, large = false, grow = false }: {
+  label: string; onPress: () => void; variant?: 'solid' | 'outline'; arrow?: boolean; disabled?: boolean; busy?: boolean; large?: boolean; grow?: boolean;
 }) {
   const t = useTheme();
   const styles = useStyles(makeStyles);
   const { onPressIn, onPressOut, onLayout, animated } = usePress();
   const solid = variant === 'solid';
   return (
-    <Pressable onPress={onPress} onPressIn={onPressIn} onPressOut={onPressOut} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} style={grow && styles.grow}>
-      <Animated.View onLayout={onLayout} style={[styles.pill, animated, solid && styles.pillSolid, arrow && styles.pillArrow, large && styles.pillLarge, disabled && styles.disabled]}>
+    <Pressable onPress={onPress} onPressIn={onPressIn} onPressOut={onPressOut} disabled={disabled || busy} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: disabled || busy, busy }} style={grow && styles.grow}>
+      <Animated.View onLayout={onLayout} style={[styles.pill, animated, solid && styles.pillSolid, arrow && styles.pillArrow, large && styles.pillLarge, disabled && !busy && styles.disabled]}>
         <Text style={[styles.pillText, solid && styles.pillTextSolid, large && styles.pillTextLarge]}>{label}</Text>
         {arrow && (
           <View style={[styles.arrow, large && styles.arrowLarge]}>
-            <ArrowRight size={large ? 18 : 16} color={t.colors.text} />
+            {busy ? <Spinner size={large ? 18 : 14} /> : <ArrowRight size={large ? 18 : 16} color={t.colors.text} />}
           </View>
         )}
+        {/* shortcut: an outline pill's halo assumes it sits on a Surface; pass the colour behind it if one ever doesn't. */}
+        {busy && !arrow && <Spinner size={14} color={solid ? t.colors.bg : t.colors.text} halo={solid ? t.colors.text : t.colors.surface} />}
       </Animated.View>
     </Pressable>
   );

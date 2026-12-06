@@ -8,6 +8,7 @@ import { CategoryIcon } from '../../components/CategoryIcon';
 import { EntryItem } from '../../components/EntryItem';
 import { OrbiCard } from '../../components/OrbiCard';
 import { Screen } from '../../components/Screen';
+import { Loading, useLoaded } from '../../components/Spinner';
 import { Label, ProgressTrack, Surface, Tag, Tile, PRESSED } from '../../components/ui';
 import { type Account, listAccounts } from '../../db/accounts';
 import { monthSpending } from '../../db/budget';
@@ -45,6 +46,7 @@ export default function HomeScreen() {
   const db = useSQLiteContext();
   const { name } = usePrefs();
   const [home, setHome] = useState<Home | null>(null);
+  const shown = useLoaded(home !== null);
 
   // Reload on coming back into view, so every save, edit or delete shows here at once.
   useFocusEffect(
@@ -70,7 +72,7 @@ export default function HomeScreen() {
   // so the screen never flashes blank.
   return (
     <Screen header={{ title: greeting(name ?? ''), kicker: dateStamp(home?.date ?? today()) }}>
-      {home && <HomeTiles home={home} />}
+      {home && shown ? <HomeTiles home={home} /> : <Loading />}
     </Screen>
   );
 }

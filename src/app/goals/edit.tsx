@@ -154,7 +154,7 @@ export default function GoalForm() {
         {error && <Text style={[t.type.body, styles.error]}>{text(error)}</Text>}
       </Surface>
 
-      <Pill label="Save" onPress={save} arrow disabled={busy} />
+      <Pill label="Save" onPress={save} arrow busy={busy} />
       {id && <Pill label="Delete goal" onPress={confirmDelete} variant="outline" />}
     </Screen>
   );

@@ -5,6 +5,7 @@ import { StyleSheet, Text } from 'react-native';
 
 import { EntryItem } from '../../components/EntryItem';
 import { Screen } from '../../components/Screen';
+import { Loading, useLoaded } from '../../components/Spinner';
 import { Label, Surface } from '../../components/ui';
 import type { EntryRow } from '../../db/entries';
 import { loadSpending } from '../../db/spending';
@@ -39,11 +40,13 @@ export default function CategorySpendingScreen() {
     }, [db, month, categoryId]),
   );
 
-  const rows = loaded ? entriesIn(loaded.entries, categoryId, loaded.fees.id) : null;
+  const shown = useLoaded(loaded !== null);
+  const rows = shown && loaded ? entriesIn(loaded.entries, categoryId, loaded.fees.id) : null;
   const total = loaded ? spentOn(loaded.entries, categoryId, loaded.fees.id) : 0;
 
   return (
     <Screen header={{ title: loaded?.name ?? 'Category', back: 'BACK' }}>
+      {!rows && <Loading />}
       {rows && (
         <Surface style={styles.summary}>
           <Label>{monthLabel(month)}</Label>

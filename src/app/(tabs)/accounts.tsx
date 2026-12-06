@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ACCOUNT_KINDS } from '../../components/accountKinds';
 import { Screen } from '../../components/Screen';
+import { Loading, useLoaded } from '../../components/Spinner';
 import { Label, Pill, ProgressTrack, Surface, Tag, Tile, PRESSED } from '../../components/ui';
 import { listAccounts, unarchiveAccount } from '../../db/accounts';
 import { type Goal, listGoals } from '../../db/goals';
@@ -31,7 +32,8 @@ export default function AccountsScreen() {
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   // Nothing but the header until the data is in, so the total never flashes ₱0.
-  if (!rows) return <Screen header={{ title: 'Accounts' }}>{null}</Screen>;
+  const shown = useLoaded(rows !== null);
+  if (!rows || !shown) return <Screen header={{ title: 'Accounts' }}><Loading /></Screen>;
 
   const accounts = rows.filter((a) => !a.archived);
   const archived = rows.filter((a) => a.archived);

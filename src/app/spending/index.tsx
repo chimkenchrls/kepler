@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CategoryIcon } from '../../components/CategoryIcon';
 import { MonthSwitcher } from '../../components/MonthSwitcher';
 import { Screen } from '../../components/Screen';
+import { Loading, useLoaded } from '../../components/Spinner';
 import { Label, PRESSED, ProgressTrack, Surface } from '../../components/ui';
 import type { EntryRow } from '../../db/entries';
 import { loadSpending } from '../../db/spending';
@@ -37,11 +38,13 @@ export default function WhereItWentScreen() {
     }, [db, month]),
   );
 
-  const spending = loaded?.month === month ? whereItWent(loaded.entries, loaded.fees) : null;
+  const shown = useLoaded(loaded?.month === month);
+  const spending = shown && loaded ? whereItWent(loaded.entries, loaded.fees) : null;
   const biggest = spending?.lines[0]?.amount ?? 0;
 
   return (
     <Screen header={{ title: 'Where it went', back: 'BACK', right: <MonthSwitcher month={month} currentMonth={monthOf(today())} onChange={setMonth} /> }}>
+      {!spending && <Loading />}
       {spending?.total === 0 && (
         <Surface>
           <Text style={t.type.bodySmall}>No spending in {monthLabel(month)}.</Text>

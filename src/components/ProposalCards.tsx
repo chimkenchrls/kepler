@@ -99,7 +99,7 @@ export function ProposalCards({ entries, onSaved }: { entries: ProposedEntry[]; 
         );
       })}
       {problem && <Text style={[t.type.bodySmall, styles.danger]}>{problem}</Text>}
-      {open && savable && <Pill label="Save all" onPress={() => void (guard.current ??= singleFlight(saveAll))()} disabled={saving} />}
+      {open && savable && <Pill label="Save all" onPress={() => void (guard.current ??= singleFlight(saveAll))()} busy={saving} />}
     </Surface>
   );
 }

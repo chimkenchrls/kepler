@@ -6,6 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { EntryItem } from '../../components/EntryItem';
 import { MonthSwitcher } from '../../components/MonthSwitcher';
 import { Screen } from '../../components/Screen';
+import { Loading, useLoaded } from '../../components/Spinner';
 import { Surface } from '../../components/ui';
 import { type EntryRow, listEntries } from '../../db/entries';
 import { dayStamp, monthLabel, monthName, monthOf, monthRange, today } from '../../rules/dates';
@@ -35,7 +36,8 @@ export default function EntriesScreen() {
 
   // Rows arrive newest day first, so a new section starts whenever the date changes.
   const sections: { date: string; data: EntryRow[] }[] = [];
-  const entries = loaded?.month === month ? loaded.entries : null;
+  const shown = useLoaded(loaded?.month === month);
+  const entries = shown && loaded ? loaded.entries : null;
   for (const e of entries ?? []) {
     if (sections.at(-1)?.date !== e.date) sections.push({ date: e.date, data: [] });
     sections.at(-1)!.data.push(e);
@@ -43,6 +45,7 @@ export default function EntriesScreen() {
 
   return (
     <Screen header={{ title: monthName(month), right: <MonthSwitcher month={month} currentMonth={monthOf(todayDate)} onChange={setMonth} /> }}>
+      {!entries && <Loading />}
       {entries?.length === 0 && (
         <Surface>
           <Text style={t.type.bodySmall}>

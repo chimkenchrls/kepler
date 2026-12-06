@@ -22,30 +22,30 @@ export default function BackupScreen() {
   const { reload } = usePrefs();
   const [lastBackup, setLastBackup] = useState<string | null>(null);
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null); // the button whose work is running
 
   const load = useCallback(() => {
     getBackupStatus(db).then((s) => setLastBackup(s?.lastBackup ?? null));
   }, [db]);
   useFocusEffect(load);
 
-  // Runs one button's work, keeping both buttons off until it ends and showing any failure.
-  async function run(work: () => Promise<void>) {
-    setBusy(true);
+  // Runs one button's work, keeping every button off (its own spinning) until it ends and showing any failure.
+  async function run(button: string, work: () => Promise<void>) {
+    setBusy(button);
     setMessage(null);
     try {
       await work();
     } catch (e) {
       setMessage({ text: `Something went wrong: ${e instanceof Error ? e.message : String(e)}`, error: true });
     } finally {
-      setBusy(false);
+      setBusy(null);
       load();
     }
   }
 
   // Android's share sheet only lists apps, so saving onto the phone goes through its folder picker.
   const saveToPhone = () =>
-    run(async () => {
+    run('save', async () => {
       let folder: Directory;
       try {
         folder = await Directory.pickDirectoryAsync(); // picked first, so a cancel records no Backup
@@ -58,14 +58,14 @@ export default function BackupScreen() {
     });
 
   const share = () =>
-    run(async () => {
+    run('share', async () => {
       const file = await writeBackup(db);
       load();
       await shareAsync(file.uri, { mimeType: 'application/octet-stream', dialogTitle: 'Send your Kepler Backup' });
     });
 
   const exportToPhone = () =>
-    run(async () => {
+    run('export', async () => {
       let folder: Directory;
       try {
         folder = await Directory.pickDirectoryAsync();
@@ -78,13 +78,13 @@ export default function BackupScreen() {
     });
 
   const shareExport = () =>
-    run(async () => {
+    run('shareExport', async () => {
       const file = await writeExport(db);
       await shareAsync(file.uri, { mimeType: 'text/csv', dialogTitle: 'Send your Kepler export' });
     });
 
   const restore = () =>
-    run(async () => {
+    run('restore', async () => {
       // No cache copy: Expo Go can't read the picker's cache folder, but it can read the content:// link.
       const picked = await getDocumentAsync({ type: '*/*', copyToCacheDirectory: false });
       if (picked.canceled) return;
@@ -115,8 +115,8 @@ export default function BackupScreen() {
         <Label>Back up now</Label>
         <Text style={t.type.bodySmall}>Makes a file with a copy of all your data.</Text>
         <View style={styles.pills}>
-          <Pill label="Save to phone" onPress={saveToPhone} disabled={busy} arrow />
-          <Pill label="Share to Drive, Messenger…" onPress={share} disabled={busy} variant="outline" />
+          <Pill label="Save to phone" onPress={saveToPhone} disabled={!!busy} busy={busy === 'save'} arrow />
+          <Pill label="Share to Drive, Messenger…" onPress={share} disabled={!!busy} busy={busy === 'share'} variant="outline" />
         </View>
       </Surface>
 
@@ -124,8 +124,8 @@ export default function BackupScreen() {
         <Label>Export to CSV</Label>
         <Text style={t.type.bodySmall}>All your Entries in a spreadsheet file. Open it in Google Sheets to see where your money went.</Text>
         <View style={styles.pills}>
-          <Pill label="Save to phone" onPress={exportToPhone} disabled={busy} arrow />
-          <Pill label="Share to Drive, Messenger…" onPress={shareExport} disabled={busy} variant="outline" />
+          <Pill label="Save to phone" onPress={exportToPhone} disabled={!!busy} busy={busy === 'export'} arrow />
+          <Pill label="Share to Drive, Messenger…" onPress={shareExport} disabled={!!busy} busy={busy === 'shareExport'} variant="outline" />
         </View>
       </Surface>
 
@@ -133,7 +133,7 @@ export default function BackupScreen() {
         <Label>Restore</Label>
         <Text style={t.type.bodySmall}>Replaces all your data with a Backup file. Nothing is merged.</Text>
         <View style={styles.pills}>
-          <Pill label="Restore from backup" onPress={restore} disabled={busy} variant="outline" />
+          <Pill label="Restore from backup" onPress={restore} disabled={!!busy} busy={busy === 'restore'} variant="outline" />
         </View>
       </Surface>
 

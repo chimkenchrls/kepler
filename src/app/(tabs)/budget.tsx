@@ -7,6 +7,7 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 import { Chip, Chips } from '../../components/Chip';
 import { MonthSwitcher } from '../../components/MonthSwitcher';
 import { Screen } from '../../components/Screen';
+import { Loading, useLoaded } from '../../components/Spinner';
 import { Input, Label, Pill, ProgressTrack, Surface, Tag, Tile } from '../../components/ui';
 import { monthSpending, setCategoryLimit, setMonthlyBudget } from '../../db/budget';
 import { type Category, listCategories } from '../../db/categories';
@@ -30,7 +31,7 @@ export default function BudgetScreen() {
   const db = useSQLiteContext();
   const [currentMonth, setCurrentMonth] = useState(() => monthOf(today()));
   const [month, setMonth] = useState(currentMonth);
-  const [spending, setSpending] = useState<MonthSpending | null>(null);
+  const [loadedSpending, setSpending] = useState<MonthSpending | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [lines, setLines] = useState<SpendingLine[]>([]);
   const [form, setForm] = useState<Form>(null);
@@ -56,6 +57,8 @@ export default function BudgetScreen() {
       };
     }, [load]),
   );
+
+  const spending = useLoaded(loadedSpending !== null) ? loadedSpending : null;
 
   // Only the current month's budget and limits can change: past months keep theirs, future ones can't be set ahead.
   const isCurrent = month === currentMonth;
@@ -113,6 +116,7 @@ export default function BudgetScreen() {
 
   return (
     <Screen header={{ title: monthName(month), right: <MonthSwitcher month={month} currentMonth={currentMonth} onChange={changeMonth} /> }}>
+      {!spending && <Loading />}
       {spending && budget === null && !isCurrent && (
         <Surface>
           <Text style={t.type.bodySmall}>No Monthly budget in {monthLabel(month)}.</Text>
