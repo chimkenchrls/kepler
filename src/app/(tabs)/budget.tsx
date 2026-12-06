@@ -1,5 +1,6 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import { ChevronRight } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
@@ -9,9 +10,11 @@ import { Screen } from '../../components/Screen';
 import { Input, Label, Pill, ProgressTrack, Surface, Tag, Tile } from '../../components/ui';
 import { monthSpending, setCategoryLimit, setMonthlyBudget } from '../../db/budget';
 import { type Category, listCategories } from '../../db/categories';
+import { loadSpending } from '../../db/spending';
 import { budgetRefusal, everythingElse, lineFill, limitRefusal, type MonthSpending, splitBar } from '../../rules/budget';
 import { monthLabel, monthName, monthOf, today } from '../../rules/dates';
 import { formatAmount, parseAmount } from '../../rules/money';
+import { type SpendingLine, topShares, whereItWent } from '../../rules/spending';
 import { fonts, radii, space, type Theme } from '../../theme';
 import { useAmounts, useStyles, useTheme } from '../../prefs';
 
@@ -29,14 +32,16 @@ export default function BudgetScreen() {
   const [month, setMonth] = useState(currentMonth);
   const [spending, setSpending] = useState<MonthSpending | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [lines, setLines] = useState<SpendingLine[]>([]);
   const [form, setForm] = useState<Form>(null);
   const [amount, setAmount] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const [s, c] = await Promise.all([monthSpending(db, month), listCategories(db, 'expense')]);
+    const [s, c, w] = await Promise.all([monthSpending(db, month), listCategories(db, 'expense'), loadSpending(db, month)]);
     setSpending(s);
     setCategories(c);
+    setLines(whereItWent(w.entries, w.fees).lines);
   }, [db, month]);
 
   // Reload on coming back into view (e.g. after logging an Entry) and on a month change.
@@ -108,10 +113,12 @@ export default function BudgetScreen() {
           <Text style={t.type.bodySmall}>No Monthly budget in {monthLabel(month)}.</Text>
         </Surface>
       )}
+      {spending && budget === null && !isCurrent && <WhereItWentTile lines={lines} month={month} />}
 
       {spending && budget !== null && !openForm && (
         <>
           <Hero spending={spending} budget={budget} />
+          <WhereItWentTile lines={lines} month={month} />
           {limits.map((l) => (
             <LimitTile
               key={l.categoryId}
@@ -159,6 +166,7 @@ export default function BudgetScreen() {
             {budget !== null && <Pill label="Cancel" variant="outline" grow onPress={() => open(null, null)} />}
             <Pill label="Save" arrow grow onPress={submit} />
           </View>
+          {openForm.kind === 'budget' && budget === null && <WhereItWentTile lines={lines} month={month} />}
           {openForm.kind === 'budget' && budget !== null && <Pill label="Remove the Monthly budget" variant="outline" onPress={removeBudget} />}
           {editingLimit && (
             <Pill label={`Remove the ${editingLimit.name} limit`} variant="outline" onPress={() => save(() => setCategoryLimit(db, month, editingLimit.categoryId, null))} />
@@ -204,6 +212,23 @@ function Hero({ spending, budget }: { spending: MonthSpending; budget: number })
           <Stat label="USED" value={`${Math.round((spending.spent / budget) * 100)}%`} divider />
         </View>
       </Surface>
+  );
+}
+
+/** The month's top shares by Category; opens Where it went. Nothing when the month has no spending. */
+function WhereItWentTile({ lines, month }: { lines: SpendingLine[]; month: string }) {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
+  if (lines.length === 0) return null;
+  const shares = topShares(lines);
+  return (
+    <Tile onPress={() => router.push({ pathname: '/spending', params: { month } })} style={styles.whereTile} accessibilityLabel={`Where it went: ${shares}`} accessibilityHint="Shows spending by Category">
+      <View style={styles.grow}>
+        <Label>Where it went</Label>
+        <Text style={t.type.bodySmall}>{shares}</Text>
+      </View>
+      <ChevronRight size={16} color={t.colors.muted} />
+    </Tile>
   );
 }
 
@@ -262,6 +287,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   statDivider: { paddingLeft: 12, borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: t.colors.line },
   statLabel: { fontFamily: fonts.mono, fontSize: 11, letterSpacing: 0.88, color: t.colors.muted },
   tile: { gap: 10, paddingVertical: 14 },
+  whereTile: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
   tileTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   tileBottom: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   monoSmall: { fontFamily: fonts.mono, fontSize: 11, fontVariant: ['tabular-nums'], color: t.colors.muted },
