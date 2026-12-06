@@ -26,6 +26,11 @@ export function isFuture(date: string, todayDate: string): boolean {
 }
 
 /** The calendar month ('YYYY-MM') a date counts toward. */
+/** A valid YYYY-MM, e.g. from a link's `month` param. */
+export function isMonth(s: unknown): s is string {
+  return typeof s === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
+}
+
 export function monthOf(date: string): string {
   return date.slice(0, 7);
 }

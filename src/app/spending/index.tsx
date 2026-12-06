@@ -10,7 +10,7 @@ import { Screen } from '../../components/Screen';
 import { Label, PRESSED, ProgressTrack, Surface } from '../../components/ui';
 import type { EntryRow } from '../../db/entries';
 import { loadSpending } from '../../db/spending';
-import { monthLabel, monthName, monthOf, today } from '../../rules/dates';
+import { isMonth, monthLabel, monthName, monthOf, today } from '../../rules/dates';
 import { type FeesCategory, percent, whereItWent } from '../../rules/spending';
 import { fonts, radii, type Theme } from '../../theme';
 import { useAmounts, useStyles, useTheme } from '../../prefs';
@@ -22,7 +22,7 @@ export default function WhereItWentScreen() {
   const db = useSQLiteContext();
   const { amount, label } = useAmounts();
   const params = useLocalSearchParams<{ month?: string }>();
-  const [month, setMonth] = useState(() => params.month ?? monthOf(today()));
+  const [month, setMonth] = useState(() => isMonth(params.month) ? params.month : monthOf(today()));
   // Remembers its month: nothing shows until the picked month is in, never last month's lines under this month's title.
   const [loaded, setLoaded] = useState<{ month: string; entries: EntryRow[]; fees: FeesCategory } | null>(null);
 

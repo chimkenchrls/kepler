@@ -1,4 +1,4 @@
-import { addDays, addMonths, dateStamp, dayStamp, isFuture, monthLabel, monthName, monthOf, monthRange, today } from './dates';
+import { addDays, addMonths, dateStamp, dayStamp, isFuture, isMonth, monthLabel, monthName, monthOf, monthRange, today } from './dates';
 
 describe('today', () => {
   test('is the phone’s local calendar date, ending at midnight', () => {
@@ -82,5 +82,15 @@ describe('monthName', () => {
   test('the full month name, for a screen title', () => {
     expect(monthName('2026-11')).toBe('November');
     expect(monthName('2027-01')).toBe('January');
+  });
+});
+
+describe('isMonth', () => {
+  test('accepts YYYY-MM and refuses anything else', () => {
+    expect(isMonth('2026-12')).toBe(true);
+    expect(isMonth('2026-13')).toBe(false);
+    expect(isMonth('2026-00')).toBe(false);
+    expect(isMonth('abc')).toBe(false);
+    expect(isMonth(undefined)).toBe(false);
   });
 });

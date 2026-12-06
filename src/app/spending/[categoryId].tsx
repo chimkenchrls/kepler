@@ -8,7 +8,7 @@ import { Screen } from '../../components/Screen';
 import { Label, Surface } from '../../components/ui';
 import type { EntryRow } from '../../db/entries';
 import { loadSpending } from '../../db/spending';
-import { monthLabel } from '../../rules/dates';
+import { isMonth, monthLabel, monthOf, today } from '../../rules/dates';
 import { spentOn } from '../../rules/budget';
 import { entriesIn, type FeesCategory, whereItWent } from '../../rules/spending';
 import { useAmounts, useTheme } from '../../prefs';
@@ -18,7 +18,9 @@ export default function CategorySpendingScreen() {
   const t = useTheme();
   const db = useSQLiteContext();
   const { amount, label } = useAmounts();
-  const { categoryId, month } = useLocalSearchParams<{ categoryId: string; month: string }>();
+  const params = useLocalSearchParams<{ categoryId: string; month?: string }>();
+  const { categoryId } = params;
+  const month = isMonth(params.month) ? params.month : monthOf(today());
   // `name` outlives the Category's last Entry being edited away, so the title stays.
   const [loaded, setLoaded] = useState<{ entries: EntryRow[]; fees: FeesCategory; name: string } | null>(null);
 
@@ -41,7 +43,7 @@ export default function CategorySpendingScreen() {
   const total = loaded ? spentOn(loaded.entries, categoryId, loaded.fees.id) : 0;
 
   return (
-    <Screen header={{ title: loaded?.name ?? '', back: 'BACK' }}>
+    <Screen header={{ title: loaded?.name ?? 'Category', back: 'BACK' }}>
       {rows && (
         <Surface style={styles.summary}>
           <Label>{monthLabel(month)}</Label>

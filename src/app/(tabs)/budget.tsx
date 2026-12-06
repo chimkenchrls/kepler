@@ -37,8 +37,9 @@ export default function BudgetScreen() {
   const [amount, setAmount] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (live: () => boolean = () => true) => {
     const [s, c, w] = await Promise.all([monthSpending(db, month), listCategories(db, 'expense'), loadSpending(db, month)]);
+    if (!live()) return; // a slower, older month's load must not land after a newer one
     setSpending(s);
     setCategories(c);
     setLines(whereItWent(w.entries, w.fees).lines);
@@ -47,8 +48,12 @@ export default function BudgetScreen() {
   // Reload on coming back into view (e.g. after logging an Entry) and on a month change.
   useFocusEffect(
     useCallback(() => {
+      let live = true;
       setCurrentMonth(monthOf(today()));
-      load();
+      load(() => live);
+      return () => {
+        live = false;
+      };
     }, [load]),
   );
 
