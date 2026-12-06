@@ -42,4 +42,6 @@ export type Turn =
 export type ChatRequest = { history: unknown[]; summary: Summary; message?: string; results?: LookupResult[] };
 export type ChatResponse = { history: unknown[]; turn: Turn };
 export type HomeLineResponse = { text: string; mood: Mood };
+export type ReadRequest = { kind: 'voice' | 'photo'; mimeType: string; data: string }; // data is base64
+export type ReadResponse = { text: string }; // '' = nothing usable
 export type Refusal = { text: string }; // body of a 429 or 5xx

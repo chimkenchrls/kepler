@@ -81,3 +81,40 @@ test('a counting error is 503 and the model is not called', async () => {
   assert.deepEqual(await r.json(), { text: "I can't count right now. Try again in a bit." });
   assert.equal(called, false);
 });
+
+const readModel: Model = async () => ({
+  steps: [{ type: 'function_call', id: 'r1', name: 'read', arguments: { text: 'GCash payment: ₱250 to Jollibee' } }],
+});
+const read = { kind: 'photo', mimeType: 'image/jpeg', data: 'QUJD' };
+
+test('read returns the text', async () => {
+  const r = await post(make(readModel), '/read', read);
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { text: 'GCash payment: ₱250 to Jollibee' });
+});
+
+test('read accepts bodies over the chat cap', async () => {
+  assert.equal((await post(make(readModel), '/read', { ...read, data: 'A'.repeat(300_000) })).status, 200);
+});
+
+test('read refuses bodies over 10 MB', async () => {
+  const r = await post(make(readModel), '/read', { ...read, data: 'A'.repeat(10_000_001) });
+  assert.equal(r.status, 400);
+  assert.deepEqual(await r.json(), { text: 'That request is too big.' });
+});
+
+test('read refuses unknown kinds and types', async () => {
+  const app = make(readModel);
+  assert.equal((await post(app, '/read', { ...read, kind: 'video' })).status, 400);
+  const r = await post(app, '/read', { ...read, mimeType: 'application/pdf' });
+  assert.equal(r.status, 400);
+  assert.deepEqual(await r.json(), { text: 'I can only read photos and voice notes.' });
+  assert.equal((await post(app, '/read', { ...read, kind: 'voice' })).status, 400);
+  assert.equal((await post(app, '/read', { ...read, data: '' })).status, 400);
+});
+
+test('read is limited like chat', async () => {
+  const r = await post(make(readModel, 'minute'), '/read', read);
+  assert.equal(r.status, 429);
+  assert.deepEqual(await r.json(), { text: 'Whoa, slow down a little. Try again in a minute.' });
+});
