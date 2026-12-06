@@ -52,6 +52,6 @@ export function goalRefusal(form: { name: string; targetText: string; accountIds
   if (name === '') return { ok: false, error: 'Give the goal a name.' };
   const target = parseAmount(form.targetText);
   if (!target.ok) return target;
-  if (form.accountIds.length === 0) return { ok: false, error: 'Pick at least one Account.' };
+  if (form.accountIds.length === 0) return { ok: false, error: 'Pick an Account.' };
   return { ok: true, name, target: target.centavos };
 }

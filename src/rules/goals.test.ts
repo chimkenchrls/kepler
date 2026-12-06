@@ -57,7 +57,7 @@ describe('goalRefusal', () => {
   test('needs a name, a target above zero and an Account', () => {
     expect(goalRefusal({ ...form, name: '  ' })).toEqual({ ok: false, error: 'Give the goal a name.' });
     expect(goalRefusal({ ...form, targetText: '0' }).ok).toBe(false);
-    expect(goalRefusal({ ...form, accountIds: [] })).toEqual({ ok: false, error: 'Pick at least one Account.' });
+    expect(goalRefusal({ ...form, accountIds: [] })).toEqual({ ok: false, error: 'Pick an Account.' });
   });
 
   test('trims the name and returns the target in centavos', () => {

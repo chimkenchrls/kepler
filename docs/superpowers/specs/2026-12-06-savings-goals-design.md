@@ -84,9 +84,10 @@ The user wants to save toward things ("Laptop, ₱30,000, by June") and **see pr
 - Glossary entry for **Goal**.
 - Tests: migration test (tables, unique Account, cascades); rules tests for saved, percent, reached, per month (rounding, at least one month, past date, negative balances); the form's validation as a pure function.
 
-## Change after the phone test (2026-12-06)
+## Change after the phone test (2026-12-06): the simple version
 
-The user found that any Account could be picked, so a goal on an Account already holding its target said Reached! the moment it was made. Decided with the user, both fixes:
+The user found that any Account could be picked, so a goal on an Account already holding its target said Reached! the moment it was made. A first fix (savings Accounts only, plus a "count what's already there?" question per Account) worked but was confusing, and the user chose a simpler version. **This replaces the earlier parts of this document where they differ:**
 
-- **Only savings Accounts can join a goal**: Accounts left out of today's number. A spending Account shows disabled as "{name} · counts in today's number"; one already linked stays pickable so editing never drops it. With none to pick, the form says how to set one aside.
-- **A starting point per Account**: when Accounts newly join a goal and hold money, the form asks "Count the ₱X already in GSave?" with **Start from ₱0** (the default) or **Count it**. Starting from ₱0 stores that Account's balance at that moment (`goal_accounts.baseline`, migration 6); the goal counts balance minus starting point. Accounts already in the goal keep theirs; links made before migration 6 count everything (starting point 0). Money moved out below the start shows as 0 on the bar.
+- **One Account per goal**, picked with single-choice chips. (The database can still hold several links per goal; the app only makes one.)
+- **Only savings Accounts can be picked**: Accounts left out of today's number. A spending Account shows disabled as "{name} · for spending"; the Account already in the goal stays pickable so editing never drops it. A hint says how to set an Account aside for saving.
+- **A goal always starts from ₱0.** When an Account is picked, its balance at that moment is stored as the goal's starting point (`goal_accounts.baseline`, migration 6), and the goal counts balance minus starting point. No question is asked. Changing a goal to another Account starts that Account from its balance then; keeping the same Account keeps its start. Goals made before migration 6 count everything (starting point 0). Money moved out below the start shows as 0 on the bar.

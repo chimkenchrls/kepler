@@ -4,16 +4,16 @@ import { fonts, radii, type Theme } from '../theme';
 import { useStyles } from '../prefs';
 import { PRESSED } from './ui';
 
-/** One tappable choice in a row of chips; only one in a row is selected, unless the row is checkboxes (role="checkbox"). */
-export function Chip({ label, selected, onPress, disabled = false, role = 'radio' }: { label: string; selected: boolean; onPress: () => void; disabled?: boolean; role?: 'radio' | 'checkbox' }) {
+/** One tappable choice in a row of chips; only one in a row is selected. */
+export function Chip({ label, selected, onPress, disabled = false }: { label: string; selected: boolean; onPress: () => void; disabled?: boolean }) {
   const styles = useStyles(makeStyles);
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       style={({ pressed }) => [styles.chip, selected && styles.selected, disabled && styles.disabled, pressed && PRESSED]}
-      accessibilityRole={role}
-      accessibilityState={role === 'checkbox' ? { checked: selected, disabled } : { selected, disabled }}
+      accessibilityRole="radio"
+      accessibilityState={{ selected, disabled }}
     >
       <Text style={[styles.text, selected && styles.selectedText]}>{label}</Text>
     </Pressable>
