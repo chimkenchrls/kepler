@@ -9,6 +9,7 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../../components/Screen';
 import { Label, Pill, Surface } from '../../components/ui';
 import { getBackupStatus, openBackup, restoreBackup, summarize, writeBackup } from '../../db/backup';
+import { writeExport } from '../../db/export';
 import { SCHEMA_VERSION } from '../../db/migrations';
 import { usePrefs , useStyles, useTheme } from '../../prefs';
 import { checkRestore, lastBackupLabel } from '../../rules/backup';
@@ -63,6 +64,25 @@ export default function BackupScreen() {
       await shareAsync(file.uri, { mimeType: 'application/octet-stream', dialogTitle: 'Send your Kepler Backup' });
     });
 
+  const exportToPhone = () =>
+    run(async () => {
+      let folder: Directory;
+      try {
+        folder = await Directory.pickDirectoryAsync();
+      } catch {
+        return; // no folder chosen
+      }
+      const file = await writeExport(db);
+      await folder.createFile(file.name, 'text/csv').write(await file.text());
+      setMessage({ text: `Saved ${file.name}.` });
+    });
+
+  const shareExport = () =>
+    run(async () => {
+      const file = await writeExport(db);
+      await shareAsync(file.uri, { mimeType: 'text/csv', dialogTitle: 'Send your Kepler export' });
+    });
+
   const restore = () =>
     run(async () => {
       // No cache copy: Expo Go can't read the picker's cache folder, but it can read the content:// link.
@@ -85,7 +105,7 @@ export default function BackupScreen() {
     });
 
   return (
-    <Screen header={{ title: 'Backup', back: 'SETTINGS' }}>
+    <Screen header={{ title: 'Backup & export', back: 'SETTINGS' }}>
       <Surface style={styles.card}>
         <Label>Last backup</Label>
         <Text style={styles.value}>{lastBackupLabel(lastBackup, new Date())}</Text>
@@ -97,6 +117,15 @@ export default function BackupScreen() {
         <View style={styles.pills}>
           <Pill label="Save to phone" onPress={saveToPhone} disabled={busy} arrow />
           <Pill label="Share to Drive, Messenger…" onPress={share} disabled={busy} variant="outline" />
+        </View>
+      </Surface>
+
+      <Surface style={styles.card}>
+        <Label>Export to CSV</Label>
+        <Text style={t.type.bodySmall}>All your Entries in a spreadsheet file. Open it in Google Sheets to see where your money went.</Text>
+        <View style={styles.pills}>
+          <Pill label="Save to phone" onPress={exportToPhone} disabled={busy} arrow />
+          <Pill label="Share to Drive, Messenger…" onPress={shareExport} disabled={busy} variant="outline" />
         </View>
       </Surface>
 
