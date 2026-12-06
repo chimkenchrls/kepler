@@ -15,8 +15,11 @@ function signedAmount({ kind, amount }: EntryRow, show: (centavos: number) => st
   return kind === 'income' && shown !== HIDDEN_AMOUNT ? `+${shown}` : shown;
 }
 
-/** One Entry in a card: round icon, name, detail and amount. Tapping it opens its edit form. `divider` draws the hairline above it. */
-export function EntryItem({ entry: e, divider = false }: { entry: EntryRow; divider?: boolean }) {
+/**
+ * One Entry in a card: round icon, name, detail and amount. Tapping it opens its edit form. `divider` draws the hairline above it.
+ * `spent` (centavos) shows that as the amount instead, e.g. a Transfer's fee in Where it went's Fees list.
+ */
+export function EntryItem({ entry: e, divider = false, spent }: { entry: EntryRow; divider?: boolean; spent?: number }) {
   const t = useTheme();
   const styles = useStyles(makeStyles);
   const { amount } = useAmounts();
@@ -32,7 +35,7 @@ export function EntryItem({ entry: e, divider = false }: { entry: EntryRow; divi
         {/* No detail (a Transfer with no fee or note): no empty line, so the name centres on the icon. */}
         {detail !== '' && <Text style={styles.detail} numberOfLines={1}>{detail}</Text>}
       </View>
-      <Text style={t.type.mono}>{signedAmount(e, amount)}</Text>
+      <Text style={t.type.mono}>{spent === undefined ? signedAmount(e, amount) : amount(-spent)}</Text>
     </Pressable>
   );
 }
