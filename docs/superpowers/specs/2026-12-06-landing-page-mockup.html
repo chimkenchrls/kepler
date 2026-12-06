@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kepler Landing Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE  calm, exact, friendly: Kepler's own monochrome app, carried to the web
+   IDEA   the page behaves like the app: hairline tiles, mono labels, one big number
+   PICTURE the daily number and the Kepler orbit, plus a phone running the real Home screen
+   COLOUR src/theme.ts dark look only; red #F87171 only for over and negative
+   TYPE   Geist 600 tight for headings and amounts, Geist Mono for labels and figures
+   LAYOUT one column at 360px; a strict grid on wide screens, different per direction */
+:root{color-scheme:dark;--bg:#09090B;--surface:#111113;--raised:#18181B;--track:#27272A;--text:#F4F4F5;--muted:#A1A1AA;--faint:#71717A;--decor:#52525B;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--hl:rgba(255,255,255,.06);--danger:#F87171;--dangerbg:rgba(248,113,113,.12);--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg) radial-gradient(ellipse 90% 520px at 50% 0,#18181B,rgba(9,9,11,0)) no-repeat;color:var(--text);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3{font-weight:600;letter-spacing:-.05em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,7vw,72px)}
+h2{font-size:clamp(32px,4.4vw,50px)}
+h3{font-size:18px;letter-spacing:-.03em;line-height:1.25}
+p{margin:0;color:var(--muted);max-width:62ch}
+a{color:var(--text)}
+.lab{font:500 11px/1.4 'Geist Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.danger{color:var(--danger)!important}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,4vw);padding-right:max(16px,4vw)}
+.sec{padding-block:clamp(64px,10vw,128px);position:relative}
+.head{display:grid;gap:14px;margin-bottom:clamp(28px,4vw,48px)}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 1px 0 var(--hl);padding:16px}
+.dir{overflow-x:clip}
+.dir[hidden]{display:none}
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 7px 0 20px;border-radius:999px;background:var(--text);color:var(--bg);font-weight:600;font-size:16px;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .15s var(--ease);border:0;cursor:pointer;font-family:inherit}
+.btn .arr{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--bg);color:var(--text)}
+.btn:active{transform:scale(.97)}
+.btn.sm{min-height:44px;font-size:15px;padding:0 6px 0 16px}
+.btn.sm .arr{width:32px;height:32px}
+.soon{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);font-size:15px}
+.dl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fine{font-size:14px;margin-top:12px;max-width:46ch}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+/* top nav, like the app's TopBar */
+.nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;letter-spacing:-.05em}
+/* crosshair marks at hero corners */
+.frame{position:relative;border:1px solid var(--line)}
+.x{position:absolute;width:13px;height:13px;color:var(--decor)}
+.x::before,.x::after{content:"";position:absolute;background:currentColor}
+.x::before{left:6px;top:0;width:1px;height:13px}.x::after{top:6px;left:0;height:1px;width:13px}
+.x.tl{top:-7px;left:-7px}.x.tr{top:-7px;right:-7px}.x.bl{bottom:-7px;left:-7px}.x.br{bottom:-7px;right:-7px}
+/* the phone */
+.phone{width:min(280px,100%);height:590px;flex:none;border-radius:44px;background:#0C0C0E;border:1px solid var(--line2);padding:8px;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 var(--hl);position:relative}
+.scr{position:relative;height:100%;border-radius:36px;overflow:hidden;background:var(--bg) radial-gradient(ellipse 120% 40% at 50% 0,#18181B,rgba(9,9,11,0)) no-repeat}
+.scr::before{content:"";position:absolute;top:10px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#1d1d20;z-index:3}
+.screen{position:absolute;inset:0;padding:30px 11px 12px;display:flex;flex-direction:column;gap:7px;opacity:0;transform:translateY(14px);transition:opacity .25s var(--ease),transform .25s var(--ease);font-size:11px;line-height:1.35}
+.screen.on{opacity:1;transform:none}
+.s-top{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:7px;border-bottom:1px solid var(--line);font:500 8.5px 'Geist Mono',monospace;letter-spacing:.08em;color:var(--muted)}
+.s-top .l{display:flex;align-items:center;gap:6px;color:var(--text)}
+.s-top .r{display:flex;align-items:center;gap:8px}
+.s-head{display:flex;align-items:baseline;justify-content:space-between;padding-top:2px}
+.s-title{font-weight:600;font-size:23px;letter-spacing:-.05em}
+.s-lab{font:500 8px/1.3 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.s-m{font:400 8.5px/1.3 'Geist Mono',monospace;font-variant-numeric:tabular-nums;color:var(--muted)}
+.s-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.s-t{background:var(--surface);border:1px solid var(--line);border-radius:13px;box-shadow:inset 0 1px 0 var(--hl);padding:9px;display:flex;flex-direction:column;gap:5px}
+.s-hero{border-radius:16px;padding:12px;background:radial-gradient(circle at 100% 0,rgba(255,255,255,.1),rgba(255,255,255,0) 55%),linear-gradient(160deg,#27272A,#18181B 40%,#111113)}
+.s-tag{font:500 7.5px 'Geist Mono',monospace;letter-spacing:.08em;border:1px solid var(--line2);border-radius:99px;padding:3px 7px;color:var(--text)}
+.s-big{font-weight:600;font-size:46px;letter-spacing:-.05em;line-height:1}
+.s-sm{color:var(--muted);font-size:10.5px}
+.track{height:4px;border-radius:9px;background:var(--track);overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--text);border-radius:inherit;transition:width .2s var(--ease)}
+.track i.over{background:var(--danger)}
+.s-two{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.s-two b{font-weight:600;font-size:13px;letter-spacing:-.03em}
+.s-ql{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.s-ql span{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:8px;color:var(--muted)}
+.s-ql svg{color:var(--text)}
+.s-orbi{flex-direction:row;align-items:center;gap:8px;font-size:10.5px}
+.s-bub{align-self:flex-end;max-width:85%;background:var(--text);color:var(--bg);border-radius:14px 14px 4px 14px;padding:7px 10px;font-size:10.5px}
+.s-say{display:flex;gap:6px;align-items:flex-end}
+.s-say span{background:var(--surface);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:7px 10px;font-size:10.5px}
+.s-bar{margin-top:auto;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 7px;color:var(--muted);font-size:10px}
+.s-bar span{flex:1}
+.s-bar i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--raised);color:var(--text)}
+.s-save{align-self:flex-end;background:var(--text);color:var(--bg);font-weight:600;border-radius:99px;padding:6px 6px 6px 12px;font-size:10.5px;display:flex;align-items:center;gap:6px}
+.s-save i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--text)}
+.s-wbar{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--line)}
+.s-wbar:last-child{border:0}
+.s-wbar .track{margin-top:4px}
+/* an entry row / proposal card */
+.ent{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:inset 0 1px 0 var(--hl);padding:10px 12px}
+.ent-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--raised);border:1px solid var(--line)}
+.ent-t{display:flex;flex-direction:column;line-height:1.3}
+.ent-t b{font-weight:500}
+.ent-t small{color:var(--muted);font-size:13px}
+.ent-a{font-family:'Geist Mono',monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scr .ent{gap:7px;padding:6px 8px;border-radius:11px}
+.scr .ent-ic{width:24px;height:24px}
+.scr .ent-t small{font-size:9px}
+.scr .ent-a{font-size:10px}
+.pop{animation:pop .24s var(--ease) both}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+/* Orbi floats like in the app */
+.float{animation:bob 1.6s ease-in-out infinite alternate}
+.li{opacity:0}
+.blink .ey{animation:eo 4.5s steps(1,end) infinite}
+.blink .li{animation:lo 4.5s steps(1,end) infinite}
+@keyframes eo{0%{opacity:1}97%{opacity:0}100%{opacity:0}}
+@keyframes lo{0%{opacity:0}97%{opacity:1}100%{opacity:1}}
+/* tappable Orbi */
+.orbi-play{display:flex;align-items:center;gap:clamp(16px,3vw,32px);flex-wrap:wrap}
+.orbi-btn{border:0;background:none;padding:10px;border-radius:50%;cursor:pointer;color:inherit;transition:transform .15s var(--ease);-webkit-tap-highlight-color:transparent}
+.orbi-btn:active{transform:scale(.95)}
+.boop{animation:boop .22s var(--ease)}
+@keyframes boop{from{transform:scale(.86)}}
+.orbi-say{display:grid;gap:10px;flex:1;min-width:220px}
+.orbi-say p{color:var(--text);font-size:clamp(20px,2.4vw,26px);letter-spacing:-.03em;line-height:1.25;min-height:2.5em}
+.orbi-dots{display:flex;gap:6px}
+.orbi-dots i{width:6px;height:6px;border-radius:50%;background:var(--track);transition:background .15s var(--ease)}
+.orbi-dots i.on{background:var(--text)}
+@media(prefers-reduced-motion:reduce){.float,.blink .ey,.blink .li,.boop{animation:none!important}.pop{animation:fade .2s both}.screen{transform:none!important}}
+@keyframes fade{from{opacity:0}}
+@keyframes bob{from{transform:translateY(4%)}to{transform:translateY(-4%)}}
+/* shared blocks */
+.steps{display:grid;gap:10px}
+@media(min-width:720px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.step{display:flex;flex-direction:column;gap:10px}
+.step p{font-size:15px}
+.caps{display:grid;gap:10px}
+@media(min-width:720px){.caps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cap{display:flex;flex-direction:column;gap:12px}
+.cap .vis{display:flex;flex-direction:column;gap:6px;margin-top:auto}
+.chip{display:inline-block;font:400 14px/1.4 'Geist Mono',monospace;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--text)}
+.wave{display:flex;align-items:center;gap:3px;height:40px}
+.wave i{flex:1;max-width:5px;border-radius:3px;background:var(--muted)}
+.paper{display:grid;gap:6px;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:12px;font:400 13px/1.4 'Geist Mono',monospace;color:var(--muted)}
+.paper b{color:var(--text);font-weight:500;font-size:20px;font-family:Geist,sans-serif;letter-spacing:-.04em}
+.priv{display:grid;gap:0;border-top:1px solid var(--line)}
+.priv li{list-style:none;display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px;padding:18px 0;border-bottom:1px solid var(--line)}
+.priv li svg{margin-top:2px}
+.priv b{display:block;font-weight:500;font-size:18px;letter-spacing:-.02em;margin-bottom:4px}
+.priv ul{margin:0;padding:0}
+/* bento, like the app's Home */
+.bq{container-type:inline-size}
+.bento{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.bento .tile{display:flex;flex-direction:column;gap:10px;grid-column:span 2}
+.bento .b-lock,.bento .b-hide{grid-column:span 1}
+@container (min-width:620px){.bento{grid-template-columns:repeat(4,minmax(0,1fr))}.bento .b-acc,.bento .b-lim,.bento .b-goal,.bento .b-csv,.bento .b-lock,.bento .b-hide{grid-column:span 2}.bento .b-where{grid-column:span 4}}
+@container (min-width:1000px){.bento{grid-template-columns:repeat(6,minmax(0,1fr))}.bento .b-acc,.bento .b-lim,.bento .b-where{grid-column:span 2;grid-row:span 2}.bento .b-where{grid-column:span 2}.bento .b-lock,.bento .b-hide{grid-column:span 1}}
+.bento p{font-size:15px}
+.rows{display:grid;gap:8px;margin-top:auto}
+.rw{display:flex;justify-content:space-between;gap:10px;font:400 13px 'Geist Mono',monospace;font-variant-numeric:tabular-nums}
+.rw span:first-child{color:var(--muted)}
+.pill{font:500 11px 'Geist Mono',monospace;letter-spacing:.06em;border-radius:99px;padding:3px 8px;background:var(--dangerbg);color:var(--danger)}
+.csv{font:400 12px/1.6 'Geist Mono',monospace;color:var(--muted);background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:10px 12px;overflow-x:auto;white-space:pre;margin:auto 0 0}
+.hid{font-weight:600;font-size:34px;letter-spacing:-.05em;margin-top:auto}
+/* the second-law diagram */
+.law{display:grid;gap:clamp(24px,4vw,56px);align-items:center}
+@media(min-width:860px){.law{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.law-fig{position:relative;aspect-ratio:760/600}
+.law-fig svg{position:absolute;inset:0;width:100%;height:100%}
+.law-txt{display:grid;gap:16px}
+.law-txt p{font-size:17px;color:var(--text)}
+.law-txt p+p{color:var(--muted);font-size:15px}
+.scrub{display:flex;align-items:center;gap:12px}
+.icb{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line2);background:var(--surface);color:var(--text);cursor:pointer}
+/* sliders */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:var(--track)}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--text);border:0;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--text);border:0}
+/* footer */
+.foot{border-top:1px solid var(--line);padding-block:48px 32px}
+.foot-in{display:grid;gap:32px}
+@media(min-width:860px){.foot-in{grid-template-columns:minmax(0,1fr) auto;align-items:end}}
+.foot-links{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.foot-links a{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none;color:var(--muted)}
+.foot-links a:hover{color:var(--text)}
+/* the direction switcher (mockup chrome, not part of the page) */
+.switch{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--surface);border:1px solid var(--line2);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.switch a{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;text-decoration:none;color:var(--muted);font-size:15px;white-space:nowrap;transition:background .15s var(--ease),color .15s var(--ease)}
+.switch a b{font:500 12px 'Geist Mono',monospace}
+.switch a[aria-current]{background:var(--track);color:var(--text)}
+@media(max-width:420px){.switch a{padding:0 12px;font-size:14px}}
+
+/* ---------- A · Instrument ---------- */
+.A .a-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:48px}
+.A .a-side{display:none}
+.A .a-hero{margin-top:clamp(24px,5vw,56px);padding:clamp(24px,5vw,56px);display:grid;gap:28px;overflow:visible}
+.A .a-big{font-weight:600;font-size:clamp(88px,17vw,168px);letter-spacing:-.06em;line-height:.9;font-variant-numeric:tabular-nums}
+.A .a-num{display:grid;gap:10px;padding-top:24px;border-top:1px solid var(--line)}
+.A .a-num p{font-size:17px}
+.A .a-stage{position:relative;display:grid;place-items:center;margin-top:8px}
+.A .toy{display:grid;gap:28px;margin-top:10px;padding:clamp(16px,3vw,28px)}
+.A .eqw{container-type:inline-size}
+.A .eq{display:grid;gap:4px}
+.A .eq div{display:grid;gap:4px}
+.A .eq b{font-weight:600;font-size:17cqw;letter-spacing:-.06em;line-height:.95;font-variant-numeric:tabular-nums}
+.A .eq i{font-style:normal;font-size:10cqw;color:var(--faint);line-height:1}
+@container (min-width:560px){.A .eq{grid-template-columns:repeat(5,auto);justify-content:space-between;align-items:end}.A .eq b{font-size:8.6cqw}.A .eq i{font-size:6cqw}}
+.A .toy-row{display:grid;gap:24px;padding-top:24px;border-top:1px solid var(--line)}
+@media(min-width:720px){.A .toy-row{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.A .toy-out{display:grid;gap:8px;align-content:start}
+.A .toy-big{font-weight:600;font-size:clamp(56px,9vw,84px);letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.A .toy-in{display:grid;gap:6px}
+.A .toy-in label{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--muted)}
+.A .toy-in output{font-family:'Geist Mono',monospace;color:var(--text);white-space:nowrap}
+.A .a-orbi{display:flex;align-items:center;gap:16px}
+@media(min-width:960px){
+.A .a-grid{grid-template-columns:minmax(0,1fr) 300px}
+.A .a-side{display:block;position:relative;z-index:2}
+.A .a-stick{position:sticky;top:max(84px,calc(50vh - 295px));margin-top:clamp(24px,5vw,56px)}
+.A .a-inl{display:none}
+.A .a-stage{display:none}
+.A .a-hero>*:not(.a-stage):not(.x){position:relative;z-index:1}
+}
+
+/* ---------- B · Orbit ---------- */
+.sky{position:fixed;left:50%;top:50%;width:clamp(640px,115vw,175vh);aspect-ratio:760/620;transform:translate(-50%,-50%);pointer-events:none;z-index:0}
+.sky svg{width:100%;height:100%}
+.A>*:not(.sky):not(.nav){position:relative;z-index:1}
+.B>*:not(.b-sky):not(.nav){position:relative;z-index:1}
+.B .b-hero{margin-top:clamp(24px,5vw,56px);padding:clamp(24px,5vw,56px);display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+.B .b-giant{display:grid;gap:4px}
+.B .b-giant b{font-weight:600;font-size:clamp(104px,25vw,300px);letter-spacing:-.065em;line-height:.85;font-variant-numeric:tabular-nums}
+.B .b-giant span{font-size:clamp(18px,2.4vw,26px);letter-spacing:-.03em;color:var(--muted)}
+.B .b-phone{justify-self:center;position:relative;z-index:2}
+@media(min-width:900px){
+.B .b-hero{grid-template-columns:minmax(0,1fr) 280px;align-items:end}
+.B .b-text{grid-column:1;grid-row:1}
+.B .b-giant{grid-column:1/3;grid-row:2;margin-top:-20px}
+.B .b-phone{grid-column:2;grid-row:1/3;align-self:start;z-index:2;margin-top:40px}
+}
+.B .eq{display:grid;gap:8px;align-items:end;margin-bottom:40px}
+.B .eq div{display:grid;gap:6px}
+.B .eq b{font-weight:600;font-size:clamp(56px,10vw,120px);letter-spacing:-.06em;line-height:.95;font-variant-numeric:tabular-nums}
+.B .eq i{font-style:normal;font-size:clamp(40px,6vw,72px);color:var(--faint);line-height:1}
+@media(min-width:760px){.B .eq{grid-template-columns:auto auto auto auto auto;justify-content:space-between}}
+.B .b-orbi{display:grid;gap:32px;align-items:center}
+@media(min-width:900px){.B .b-orbi{grid-template-columns:minmax(0,1fr) 280px}}
+.B .b-orbi .orbi-big{justify-self:start}
+.B .b-priv{display:grid;gap:32px}
+@media(min-width:900px){.B .b-priv{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+.B .b-priv h2{font-size:clamp(40px,6vw,68px)}
+
+/* ---------- C · Chat ---------- */
+.C .c-hero{margin-top:clamp(24px,5vw,56px);padding:clamp(24px,5vw,56px);display:grid;gap:32px}
+.C .c-hello{display:flex;align-items:flex-end;gap:12px}
+.C .c-hello span{background:var(--surface);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:17px}
+.C .c-big{font-weight:600;font-size:clamp(72px,13vw,132px);letter-spacing:-.06em;line-height:.9;font-variant-numeric:tabular-nums}
+.C .c-demo{display:grid;gap:14px;justify-items:center}
+.C .c-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:420px}
+.C .c-chips button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:var(--surface);color:var(--text);font:400 14px 'Geist Mono',monospace;cursor:pointer}
+.C .c-chips button[aria-pressed=true]{background:var(--track)}
+.C .c-own{display:flex;gap:8px;width:100%;max-width:420px}
+.C .c-own input{flex:1;min-height:48px;border-radius:999px;border:1px solid var(--line2);background:var(--surface);color:var(--text);font:16px 'Geist Mono',monospace;padding:0 16px}
+.C .c-own input::placeholder{color:var(--muted)}
+@media(min-width:960px){.C .c-hero{grid-template-columns:minmax(0,1fr) 420px;align-items:center}}
+.C .talk{max-width:880px;margin:0 auto;display:grid;gap:clamp(56px,8vw,96px);padding-block:clamp(64px,10vw,120px)}
+.C .q{justify-self:end;max-width:min(560px,88%);background:var(--text);color:var(--bg);border-radius:22px 22px 6px 22px;padding:14px 20px;font-size:clamp(20px,2.6vw,26px);font-weight:500;letter-spacing:-.03em;line-height:1.25}
+.C .a{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start}
+.C .a>div{display:grid;gap:20px}
+.C .a h2{font-size:clamp(28px,3.6vw,40px)}
+@media(max-width:600px){.C .a{grid-template-columns:minmax(0,1fr)}.C .a>.av{width:40px}}
+</style>
+</head>
+<body>
+
+<!-- ======================= A · INSTRUMENT ======================= -->
+<main id="instrument" class="dir A" hidden>
+<div class="sky" aria-hidden="true"><svg viewBox="-380 -310 760 620"><ellipse rx="320" ry="215" transform="rotate(-24)" fill="none" stroke="#3F3F46" stroke-width="1.5" vector-effect="non-scaling-stroke"/><circle cx="-217" cy="96" r="30" fill="#18181B" stroke="rgba(255,255,255,.16)" stroke-width="1" vector-effect="non-scaling-stroke"/><circle class="spl" r="17" fill="#27272A" stroke="rgba(255,255,255,.2)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg></div>
+<header class="nav"><div class="wrap nav-in"><div class="brand" data-t="logo"></div><a class="btn sm" href="https://github.com/chimkenchrls/kepler/releases">Download<span class="arr" data-i="download"></span></a></div></header>
+<div class="wrap a-grid">
+<div class="a-main">
+<section class="a-hero frame" data-screen="home">
+<span class="lab">Budget app for Android · Philippines</span>
+<h1>Keep your money in orbit.</h1>
+<p style="font-size:18px">Kepler tells you how much you can spend today, across cash, GCash, Maya and your bank, so the money lasts until payday.</p>
+<div data-t="dl"></div>
+<div class="a-num"><span class="lab">Today</span><div class="a-big dn-left">₱320</div><p>left for today. One number every morning. Spend less and tomorrow grows; spend more and the next days shrink a little on their own.</p></div>
+<div class="a-stage">
+<div class="phone a-inl" data-speed=".06" data-screens="home"></div>
+</div>
+</section>
+
+<section class="sec" data-screen="home">
+<div class="head"><span class="lab">How today's number works</span><h2>Your money, split evenly until payday.</h2></div>
+<div data-t="steps"></div>
+<div class="tile toy">
+<div class="eqw"><div class="eq" aria-live="polite"><div><b id="e-money">₱4,800</b><span class="lab">in Spending Accounts</span></div><i>÷</i><div><b id="e-days">15</b><span class="lab" id="e-dl">days until payday</span></div><i>=</i><div><b id="e-today">₱320</b><span class="lab">for today</span></div></div></div>
+<div class="toy-row">
+<div class="toy-in"><span class="lab" style="margin-bottom:6px">Try it: drag the sliders</span>
+<label for="t-money"><span>Money in Spending Accounts</span><output id="o-money" for="t-money">₱4,800</output></label><input type="range" id="t-money" min="0" max="20000" step="50" value="4800">
+<label for="t-days"><span>Days until payday</span><output id="o-days" for="t-days">15</output></label><input type="range" id="t-days" min="1" max="31" step="1" value="15">
+<label for="t-spent"><span>Spent today</span><output id="o-spent" for="t-spent">₱0</output></label><input type="range" id="t-spent" min="0" max="1000" step="10" value="0">
+</div>
+<div class="toy-out" aria-live="polite"><span class="lab">Left today</span><div class="toy-big" id="t-left">₱320</div><p id="t-sub">left for today</p><div class="track"><i id="t-bar"></i></div><p id="t-tom">Tomorrow: ₱342 a day</p></div>
+</div>
+</div>
+</section>
+
+<section class="sec" data-screen="chat">
+<div class="head"><span class="lab">Meet Orbi</span><h2>Say it the way you'd text it.</h2><p>Orbi is the little planet from the logo. Type, talk or snap a photo, and Orbi turns it into entries. Nothing saves until you tap Save all.</p></div>
+<div class="orbi-play" style="margin-bottom:40px"><button type="button" class="orbi-btn" id="orbi-btn" aria-label="Orbi, happy. Tap to change face"><span id="orbi-face" class="float" style="display:block"></span></button><div class="orbi-say" aria-live="polite"><span class="lab">Tap Orbi · <span id="orbi-mood">Happy</span></span><p id="orbi-line">₱60 under yesterday. Keep that pace!</p><div class="orbi-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<div class="phone a-inl" style="margin:0 auto 28px" data-screens="chat"></div>
+<div data-t="caps"></div>
+</section>
+
+<section class="sec" data-screen="about">
+<div class="head"><span class="lab">Privacy</span><h2>Your money stays on your phone.</h2></div>
+<div data-t="privacy"></div>
+</section>
+
+<section class="sec" data-screen="where">
+<div class="head"><span class="lab">Everything else</span><h2>The rest of a good budget app.</h2></div>
+<div data-t="bento"></div>
+</section>
+
+<section class="sec" data-screen="goals">
+<div class="head"><span class="lab">Why “Kepler”</span><h2>You've been scrolling along an orbit.</h2><p>The planet behind this page moved with your scroll: quick past the sun, slow far away. That's Kepler's second law. Drag through time below.</p></div>
+<div data-t="law" data-scrub="1"></div>
+</section>
+</div>
+<aside class="a-side"><div class="a-stick"><div class="phone" data-screens="home,chat,about,where,goals"></div></div></aside>
+</div>
+<div data-t="foot"></div>
+</main>
+
+<!-- ======================= B · ORBIT ======================= -->
+<main id="orbit" class="dir B" hidden>
+<div class="sky b-sky" aria-hidden="true"><svg viewBox="-380 -310 760 620"><ellipse rx="320" ry="215" transform="rotate(-24)" fill="none" stroke="#3F3F46" stroke-width="1.5" vector-effect="non-scaling-stroke"/><circle cx="-217" cy="96" r="30" fill="#18181B" stroke="rgba(255,255,255,.16)" stroke-width="1" vector-effect="non-scaling-stroke"/><circle class="spl" r="17" fill="#27272A" stroke="rgba(255,255,255,.2)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg></div>
+<header class="nav"><div class="wrap nav-in"><div class="brand" data-t="logo"></div><a class="btn sm" href="https://github.com/chimkenchrls/kepler/releases">Download<span class="arr" data-i="download"></span></a></div></header>
+<div class="wrap">
+<section class="b-hero frame">
+<div class="b-text" style="display:grid;gap:20px"><span class="lab">Budget app for Android · Philippines</span><h1>Keep your money in orbit.</h1><p style="font-size:18px">Cash, GCash, Maya and bank, turned into one number you can trust every morning.</p><div data-t="dl"></div></div>
+<div class="b-giant" data-speed="-.08"><b>₱320</b><span>left for today</span></div>
+<div class="phone b-phone" data-speed=".1" data-screens="home"></div>
+</section>
+</div>
+<section class="sec wrap">
+<div class="head"><span class="lab">How today's number works</span><h2>One sum, done for you every morning.</h2></div>
+<div class="eq"><div><b>₱4,800</b><span class="lab">in Spending Accounts</span></div><i>÷</i><div><b>15</b><span class="lab">days until payday</span></div><i>=</i><div><b>₱320</b><span class="lab">for today</span></div></div>
+<div data-t="steps"></div>
+</section>
+<section class="sec wrap">
+<div class="b-orbi">
+<div style="display:grid;gap:28px"><div data-speed=".12" class="orbi-big"><span data-orbi="happy" data-size="140" class="float" style="display:block"></span></div><div class="head" style="margin:0"><span class="lab">Meet Orbi</span><h2>Pamasahe 40, ulam 85, load 50. Done.</h2><p>Orbi, the planet from the logo, reads Taglish, listens to voice notes and scans receipts and GCash or Maya screens. You check the cards, then tap Save all.</p></div></div>
+<div class="phone" style="justify-self:center" data-speed="-.06" data-screens="chat"></div>
+</div>
+<div style="margin-top:40px" data-t="caps"></div>
+</section>
+<section class="sec wrap">
+<div class="b-priv"><div class="head" style="margin:0"><span class="lab">Privacy</span><h2>Your money stays on your phone.</h2></div><div data-t="privacy"></div></div>
+</section>
+<section class="sec wrap">
+<div class="head"><span class="lab">Everything else</span><h2>The rest of a good budget app.</h2></div>
+<div data-t="bento"></div>
+</section>
+<section class="sec wrap">
+<div class="head"><span class="lab">Why “Kepler”</span><h2>You've been scrolling along an orbit.</h2><p>The planet behind this page moved with your scroll: quick past the sun, slow far away. That's Kepler's second law. Drag through time below.</p></div>
+<div data-t="law" data-scrub="1"></div>
+</section>
+<div data-t="foot"></div>
+</main>
+
+<!-- ======================= C · CHAT ======================= -->
+<main id="chat" class="dir C" hidden>
+<header class="nav"><div class="wrap nav-in"><div class="brand" data-t="logo"></div><a class="btn sm" href="https://github.com/chimkenchrls/kepler/releases">Download<span class="arr" data-i="download"></span></a></div></header>
+<div class="wrap">
+<section class="c-hero frame">
+<div style="display:grid;gap:24px">
+<div class="c-hello"><span data-orbi="happy" data-size="56" class="float"></span><span>Hi! I'm Orbi. You have</span></div>
+<div><div class="c-big">₱320</div><p style="font-size:20px;color:var(--text);margin-top:6px">left for today.</p></div>
+<h1 style="font-size:clamp(32px,4.4vw,48px)">Keep your money in orbit.</h1>
+<p style="font-size:17px">Kepler is a budget app for cash, GCash, Maya and bank. Tell Orbi what you spent, in Taglish if you like. Try it on the phone.</p>
+<div data-t="dl"></div>
+</div>
+<div class="c-demo">
+<div class="phone" data-speed=".05"><div class="scr"><div class="screen on" id="c-screen"></div></div></div>
+<div class="c-chips" role="group" aria-label="Try a line">
+<button type="button" data-ex="0" aria-pressed="true">pamasahe 40, ulam 85, load 50</button>
+<button type="button" data-ex="1"><span data-i="mic"></span>Voice note</button>
+<button type="button" data-ex="2"><span data-i="camera"></span>GCash screen</button>
+<button type="button" data-ex="3">sweldo 18000 sa BPI</button>
+</div>
+<form class="c-own" id="c-form"><label for="c-in" class="lab" style="position:absolute;left:-9999px">Your own line</label><input id="c-in" autocomplete="off" placeholder="kape 120 gcash, jeep 13"><button class="btn sm" type="submit" aria-label="Send"><span class="arr" data-i="arrow"></span></button></form>
+</div>
+</section>
+</div>
+<div class="wrap talk">
+<div class="q" data-speed=".05">How do you know what I can spend today?</div>
+<div class="a"><span class="av" data-orbi="thinking" data-size="48"></span><div><h2>I split your money evenly until payday.</h2><div data-t="steps"></div></div></div>
+<div class="q" data-speed=".05">Can I just talk to you, or send a photo?</div>
+<div class="a"><span class="av" data-orbi="happy" data-size="48"></span><div><h2>Yes. Type, talk or snap it.</h2><p>You always see the cards first. Nothing saves until you tap Save all.</p><div data-t="caps"></div></div></div>
+<div class="q" data-speed=".05">Saan napupunta yung data ko?</div>
+<div class="a"><span class="av" data-orbi="happy" data-size="48"></span><div><h2>On your phone. Here's exactly what I see.</h2><div data-t="privacy"></div></div></div>
+<div class="q" data-speed=".05">Ano pa?</div>
+<div class="a"><span class="av" data-orbi="happy" data-size="48"></span><div><h2>Everything a budget app should do.</h2><div data-t="bento"></div></div></div>
+<div class="q" data-speed=".05">Why is it called Kepler?</div>
+<div class="a"><span class="av" data-orbi="thinking" data-size="48"></span><div><h2>Because of how planets move.</h2><div data-t="law"></div></div></div>
+</div>
+<div data-t="foot"></div>
+</main>
+
+<nav class="switch" aria-label="Design directions"><a href="#instrument"><b>A+B</b>Mix</a><a href="#orbit"><b>B</b>Orbit</a><a href="#chat"><b>C</b>Chat</a></nav>
+<div class="grain" aria-hidden="true"></div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const peso=n=>'₱'+Math.round(n).toLocaleString('en-PH');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+// The orbit maths, ported from src/rules/orbit.ts: the sun sits at a focus, so the planet races near it.
+const OA=320,OB=215,ECC=Math.sqrt(OA*OA-OB*OB)/OA,TILT=-24*Math.PI/180;
+function orbitPoint(m){let e=m+ECC*Math.sin(m);for(let i=0;i<10;i++)e-=(e-ECC*Math.sin(e)-m)/(1-ECC*Math.cos(e));const x=-OA*Math.cos(e),y=-OB*Math.sin(e);return{x:x*Math.cos(TILT)-y*Math.sin(TILT),y:x*Math.sin(TILT)+y*Math.cos(TILT)}}
+const HOME=(()=>{const x=276*Math.cos(-TILT)-35*Math.sin(-TILT),y=276*Math.sin(-TILT)+35*Math.cos(-TILT);const e=Math.atan2(y/OB,x/OA)-Math.PI;return e-ECC*Math.sin(e)})();
+
+const ICON={
+download:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',out:'<path d="M7 17 17 7M8 7h9v9"/>',
+mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/>',
+camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+eyeoff:'<path d="M9.9 4.2A9 9 0 0 1 12 4c7 0 10 8 10 8a13 13 0 0 1-1.7 2.7M6.6 6.6A13.5 13.5 0 0 0 2 12s3 8 10 8a9.7 9.7 0 0 0 5.4-1.6M2 2l20 20M14.1 14.1a3 3 0 1 1-4.2-4.2"/>',
+phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+cloud:'<path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 13 3.5 3.5 0 0 0 6 19z"/>',
+trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',share:'<path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',
+play:'<path d="M7 4v16l13-8z"/>',pause:'<path d="M8 4v16M16 4v16"/>',sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+back:'<path d="M15 18l-6-6 6-6"/>',
+food:'<path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7"/>',
+bus:'<rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M8 21v-4M16 21v-4"/>',
+wifi:'<path d="M5 12.5a11 11 0 0 1 14 0M1.5 9a16 16 0 0 1 21 0M8.5 16a6 6 0 0 1 7 0M12 20h.01"/>',
+receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1zM16 8H8M16 12H8M13 16H8"/>',
+basket:'<path d="M5 11l4-7M19 11l-4-7M2 11h20M3.5 11l1.6 7.4A2 2 0 0 0 7 20h10a2 2 0 0 0 2-1.6l1.6-7.4"/>',
+games:'<path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><rect x="2" y="6" width="20" height="12" rx="6"/>',
+salary:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+send:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',dot:'<circle cx="12" cy="12" r="3" fill="currentColor"/>'};
+const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]||ICON.dot}</svg>`;
+// The Kepler mark, from src/components/Logo.tsx.
+const logo=h=>`<svg width="${h*700/560}" height="${h}" viewBox="-350 -280 700 560" aria-hidden="true"><g transform="rotate(-24)"><path d="M 139.5 193.5 A 320 215 0 1 1 307.6 59.2" fill="none" stroke="currentColor" stroke-width="48"/></g><circle cx="-217" cy="96" r="76" fill="currentColor"/><circle cx="276" cy="35" r="66" fill="currentColor"/></svg>`;
+
+// Orbi, from src/components/Orbi.tsx (happy and thinking faces); highlights use #F4F4F5, not pure white.
+let oid=0;
+const SPARKLES=['M 30 31 Q 30 40 39 40 Q 30 40 30 49 Q 30 40 21 40 Q 30 40 30 31 Z','M 172 39 Q 172 46 179 46 Q 172 46 172 53 Q 172 46 165 46 Q 172 46 172 39 Z','M 176 141 Q 176 150 185 150 Q 176 150 176 159 Q 176 150 167 150 Q 176 150 176 141 Z','M 22 134 Q 22 140 28 140 Q 22 140 22 146 Q 22 140 16 140 Q 22 140 22 134 Z'];
+function face(mood){
+  const ink='#18181B',SP='#F4F4F5',arc=`fill="none" stroke="${ink}" stroke-width="3.6" stroke-linecap="round"`,brow=`fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"`;
+  const eye=(x,cy,ry,hx,hy,lx,ly)=>`<ellipse cx="${x}" cy="${cy}" rx="9" ry="${ry}" fill="${ink}"/><circle cx="${hx}" cy="${hy}" r="3.6" fill="${SP}"/><circle cx="${lx}" cy="${ly}" r="1.6" fill="${SP}" fill-opacity=".8"/>`;
+  const lids2=y=>`<path d="M 79 ${y} Q 86 ${y+5} 93 ${y} M 107 ${y} Q 114 ${y+5} 121 ${y}" ${arc}/>`;
+  return {
+    happy:{e:eye(86,98,12,89,94,83,102)+eye(114,98,12,117,94,111,102),l:lids2(99),r:`<path d="M 91 113 Q 100 122 109 113" ${arc}/>`},
+    cheeky:{e:eye(86,98,12,89,94,83,102),l:`<path d="M 79 99 Q 86 104 93 99" ${arc}/>`,r:`<path d="M 107 99 Q 114 92 121 99" ${arc}/><path d="M 92 114 Q 102 120 110 111" ${arc}/>`},
+    thinking:{e:eye(86,98,12,91,90,85,98)+eye(114,98,12,119,90,113,98),l:lids2(99),r:`<path d="M 94 116 L 107 113" ${arc}/><circle cx="150" cy="52" r="4" fill="${SP}"/><circle cx="162" cy="40" r="5" fill="${SP}"/><circle cx="177" cy="27" r="6.5" fill="${SP}"/>`},
+    celebrating:{e:'',l:'',r:`<path d="M 79 100 Q 86 91 93 100" ${arc}/><path d="M 107 100 Q 114 91 121 100" ${arc}/><path d="M 90 110 Q 100 126 110 110 Z" fill="${ink}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/><path d="M 95 117 Q 100 113 105 117 Q 100 121 95 117 Z" fill="#A1A1AA"/>`+SPARKLES.map(d=>`<path d="${d}" fill="${SP}"/>`).join('')},
+    worried:{e:eye(86,99,10,89,95,83,103)+eye(114,99,10,117,95,111,103),l:`<path d="M 79 100 Q 86 104 93 100 M 107 100 Q 114 104 121 100" ${arc}/>`,r:`<path d="M 77 87 L 91 82" ${brow}/><path d="M 109 82 L 123 87" ${brow}/><path d="M 92 117 Q 96 113 100 117 Q 104 121 108 117" ${brow}/><path d="M 140 66 Q 147 78 140 82 Q 133 78 140 66 Z" fill="${SP}" stroke="#71717A" stroke-width="1.5"/>`},
+    surprised:{e:eye(86,96,14,89,92,83,100)+eye(114,96,14,117,92,111,100),l:lids2(97),r:`<path d="M 78 80 Q 85 75 92 79" ${brow}/><path d="M 108 79 Q 115 75 122 80" ${brow}/><ellipse cx="100" cy="118" rx="5" ry="6.5" fill="${ink}"/>`}
+  }[mood];
+}
+// Orbi, from src/components/Orbi.tsx: six faces, blinking every 4.5 s at 32 px and up; highlights use #F4F4F5, not pure white.
+function orbi(mood='happy',size=96){
+  const id='o'+(oid++),f=face(mood);
+  return `<svg class="${size>=32?'blink':''}" width="${size}" height="${size}" viewBox="0 0 200 200" overflow="visible" role="img" aria-label="Orbi, ${mood}" style="display:block;flex:none"><defs><radialGradient id="b${id}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#FAFAFA"/><stop offset=".55" stop-color="#E4E4E7"/><stop offset="1" stop-color="#8E8E96"/></radialGradient><clipPath id="c${id}"><circle cx="100" cy="102" r="60"/></clipPath></defs><ellipse cx="100" cy="108" rx="96" ry="22" transform="rotate(-14 100 108)" fill="none" stroke="#52525B" stroke-width="6"/><circle cx="100" cy="102" r="60" fill="url(#b${id})"/><g clip-path="url(#c${id})" fill="none" stroke="#09090B"><path d="M 30 70 Q 100 58 170 70" stroke-opacity=".06" stroke-width="9"/><path d="M 30 136 Q 100 146 170 134" stroke-opacity=".07" stroke-width="12"/><circle cx="128" cy="130" r="64" stroke-opacity=".1" stroke-width="22" transform="translate(14 14)"/></g><ellipse cx="74" cy="112" rx="8" ry="5" fill="#B4B4BC" fill-opacity=".7"/><ellipse cx="126" cy="112" rx="8" ry="5" fill="#B4B4BC" fill-opacity=".7"/><g class="ey">${f.e}</g><g class="li">${f.l}</g>${f.r}<path d="M 6.9 131.2 A 96 22 -14 0 0 193.1 84.8" fill="none" stroke="#A1A1AA" stroke-width="6" stroke-linecap="round"/></svg>`;
+}
+
+// One entry card, as in Orbi's proposal cards.
+const ent=e=>`<div class="ent pop"><span class="ent-ic">${ic(e.icon,15)}</span><span class="ent-t"><b>${esc(e.cat)}</b><small>${e.note?esc(e.note)+' · ':''}${esc(e.acc)}</small></span><span class="ent-a">${e.kind==='Income'?'+':'−'}${peso(e.amt)}</span></div>`;
+const ACCS=[['Cash',1250],['GCash',2100],['Maya',450],['BPI',1000]];
+const SPEND=[['food','Food',2480],['receipt','Bills',1500],['bus','Transport',1120],['wifi','Load & Internet',600],['games','Fun',540]];
+const LOG3=[{icon:'bus',cat:'Transport',note:'pamasahe',acc:'Cash',amt:40,kind:'Expense'},{icon:'food',cat:'Food',note:'ulam',acc:'Cash',amt:85,kind:'Expense'},{icon:'wifi',cat:'Load & Internet',note:'load',acc:'GCash',amt:50,kind:'Expense'}];
+
+// Phone screens (sample data), styled after the app's Home, Orbi chat, Where it went, Accounts and About.
+const S={
+home:()=>`<div class="s-top"><span class="l">${logo(9)}KEPLER</span><span class="r">${orbi('happy',16)}${ic('sliders',12)}</span></div>
+<div class="s-head"><span class="s-title">Hi, Ana</span><span class="s-m">SAT 6 DEC</span></div>
+<div class="s-t s-hero"><div class="s-row"><span class="s-lab">Today</span><span class="s-tag dn-days">15 DAYS TO PAYDAY</span></div><div class="s-big dn-left">₱320</div><div class="s-sm dn-sub">left of ₱320 today</div><div class="track"><i class="dn-bar"></i></div><div class="s-row s-m"><span>MONTH ₱6,240 / ₱12,000</span><span>52%</span></div></div>
+<div class="s-t s-orbi">${orbi('happy',24)}<span>₱60 under yesterday. Keep that pace!</span></div>
+<div class="s-two"><div class="s-t"><span class="s-lab">Limits</span><b>All 3 on track</b>${[['FOOD',64],['TRANSPORT',40],['LOAD',30]].map(([n,p])=>`<div class="s-row s-m"><span>${n}</span><span style="color:var(--text)">${p}%</span></div>`).join('')}</div><div class="s-t"><span class="s-lab">Accounts</span><b>₱4,800</b>${ACCS.map(([n,v])=>`<div class="s-row s-m"><span>${n.toUpperCase()}</span><span style="color:var(--text)">${peso(v)}</span></div>`).join('')}</div></div>
+<span class="s-lab" style="margin-top:2px">Quick log</span><div class="s-ql">${[['food','Food'],['bus','Transport'],['wifi','Load'],['receipt','Bills'],['basket','Groceries']].map(([i,n])=>`<span>${ic(i,14)}${n}</span>`).join('')}</div>`,
+chat:()=>`<div class="s-top"><span class="l">${ic('back',11)}ORBI</span><span class="r">KEPLER</span></div>
+<div class="s-bub">pamasahe 40, ulam 85, load 50</div>
+<div class="s-say">${orbi('happy',26)}<span>Got 3. Check them, then save.</span></div>
+${LOG3.map(ent).join('')}
+<div class="s-save">Save all ₱175<i>${ic('arrow',10)}</i></div>
+<div class="s-bar"><i>${ic('camera',12)}</i><span>Ask Orbi, or say what…</span><i>${ic('mic',12)}</i></div>`,
+where:()=>`<div class="s-top"><span class="l">${ic('back',11)}BUDGET</span><span class="r">DEC 2026</span></div>
+<span class="s-title">Where it went</span><span class="s-m">DECEMBER · ₱6,240 SPENT</span>
+<div class="s-t" style="gap:0">${SPEND.map(([i,n,v])=>`<div class="s-wbar">${ic(i,14)}<div><div class="s-row"><span>${n}</span><span class="s-m" style="color:var(--text)">${peso(v)}</span></div><div class="track"><i style="width:${v/2480*100}%"></i></div></div><span></span></div>`).join('')}</div>`,
+goals:()=>`<div class="s-top"><span class="l">${logo(9)}KEPLER</span><span class="r">${ic('sliders',12)}</span></div>
+<span class="s-title">Accounts</span>
+<div class="s-t s-hero"><span class="s-lab">Goal · New phone</span><div class="s-big" style="font-size:32px">₱6,500</div><div class="s-sm">of ₱18,000 · ₱1,917 a month until June</div><div class="track"><i style="width:36%"></i></div></div>
+<span class="s-lab">Spending</span><div class="s-t">${ACCS.map(([n,v])=>`<div class="s-row"><span>${n}</span><span class="s-m" style="color:var(--text)">${peso(v)}</span></div>`).join('')}</div>
+<span class="s-lab">Savings</span><div class="s-t"><div class="s-row"><span>BPI Savings</span><span class="s-m" style="color:var(--text)">₱6,500</span></div></div>`,
+about:()=>`<div class="s-top"><span class="l">${ic('back',11)}SETTINGS</span><span class="r"></span></div>
+<div style="display:grid;justify-items:center;gap:4px;padding:14px 0">${logo(34)}<span class="s-title" style="font-size:22px">Kepler</span><span class="s-sm">Keep your money in orbit.</span></div>
+<div class="s-t"><span class="s-lab">Why Kepler</span><span>Planets race near the sun and crawl far from it. Money does the same.</span></div>
+<div class="s-t"><span class="s-lab">Your data</span><span>Everything stays on this phone, except what Orbi needs to answer you. No account.</span></div>
+<div class="s-t"><div class="s-row"><span class="s-lab">Source code</span>${ic('out',11)}</div></div>
+<span class="s-lab" style="text-align:center;margin-top:6px">Version 1.0.0</span>`};
+
+// Shared page blocks.
+const T={
+logo:()=>`${logo(20)}Kepler`,
+dl:()=>`<div class="dl"><a class="btn" href="https://github.com/chimkenchrls/kepler/releases">Download the APK<span class="arr">${ic('download',16)}</span></a><span class="soon">Play Store · coming soon</span></div><p class="fine">Free, for Android. The APK is the app's install file; the first time, your phone asks you to allow installs from your browser.</p>`,
+steps:()=>`<div class="steps">${[
+['Money in','Add up what you can spend','Kepler counts the money in your Spending Accounts: cash, GCash, Maya, bank. Savings stay out of it.'],
+['Days left','Count the days to payday','From today until your next allowance or salary, counting today. Kepler guesses the date from your last one.'],
+['Today','Split it evenly','₱4,800 ÷ 15 days = ₱320. It stays fixed until midnight. Spend more, and the next days shrink a little on their own.']
+].map(([l,h,p])=>`<div class="tile step"><span class="lab">${l}</span><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>`,
+caps:()=>`<div class="caps">
+<div class="tile cap"><span class="lab">Type</span><h3>Taglish is fine</h3><p>One line, many entries, each with its Category and Account.</p><div class="vis"><span class="chip">pamasahe 40, ulam 85, load 50</span>${LOG3.map(ent).join('')}</div></div>
+<div class="tile cap"><span class="lab">Say</span><h3>Hold to talk</h3><p>Say it out loud. Orbi writes down what it heard so you can check it.</p><div class="vis"><div class="wave">${[8,18,30,14,36,22,10,26,34,16,8,20,30,12,24,6,18,28,14,8].map(h=>`<i style="height:${h}px"></i>`).join('')}</div><span class="chip">“load 99 tapos jeep 13”</span></div></div>
+<div class="tile cap"><span class="lab">Snap</span><h3>Scan the screen or receipt</h3><p>A GCash or Maya payment screen, or a paper receipt, becomes one entry. The photo isn't kept.</p><div class="vis"><div class="paper"><span>PAYMENT SENT · 04 DEC</span><b>₱250.00</b><span>to Carinderia ni Aling Rosa</span></div>${ent({icon:'food',cat:'Food',note:'Carinderia',acc:'GCash',amt:250,kind:'Expense'})}</div></div>
+</div>`,
+privacy:()=>`<ul class="priv">
+<li>${ic('phone',22)}<div><b>Everything stays on this phone.</b><p>Your entries live in a database on your phone. No account, no sign-up.</p></div></li>
+<li>${ic('cloud',22)}<div><b>Orbi only sees what it needs.</b><p>To answer you, your totals, your Category and Account names, and any entries it looks up go to Google Gemini.</p></div></li>
+<li>${ic('trash',22)}<div><b>Voice notes and photos aren't kept.</b><p>They go to Gemini to be read, then they're gone: not on the phone, not on the server.</p></div></li>
+<li>${ic('share',22)}<div><b>Backups go where you send them.</b><p>Save a backup file to your Drive, your email or anywhere you like. Kepler never uploads it.</p></div></li>
+</ul>`,
+bento:()=>`<div class="bq"><div class="bento">
+<article class="tile b-acc"><span class="lab">Accounts</span><h3>Cash, GCash, Maya and bank in one place</h3><div class="rows">${ACCS.map(([n,v])=>`<div class="rw"><span>${n.toUpperCase()}</span><span>${peso(v)}</span></div>`).join('')}<div class="rw" style="border-top:1px solid var(--line);padding-top:8px"><span>TOTAL</span><span>₱4,800</span></div></div></article>
+<article class="tile b-lim"><span class="lab">Budget and limits</span><h3>A monthly budget, and limits per Category</h3><div class="rows"><div class="rw"><span>FOOD</span><span>₱2,480 / ₱3,800</span></div><div class="track"><i style="width:65%"></i></div><div class="rw"><span>FUN</span><span class="pill">₱40 OVER</span></div><div class="track"><i class="over" style="width:100%"></i></div></div></article>
+<article class="tile b-where"><span class="lab">Where it went</span><h3>This month by Category, biggest first</h3><div class="rows">${SPEND.slice(0,4).map(([i,n,v])=>`<div class="rw"><span>${n.toUpperCase()}</span><span>${peso(v)}</span></div><div class="track"><i style="width:${v/2480*100}%"></i></div>`).join('')}</div></article>
+<article class="tile b-goal"><span class="lab">Savings goals</span><h3>Save for something</h3><div class="rows"><div class="rw"><span>NEW PHONE</span><span>₱6,500 / ₱18,000</span></div><div class="track"><i style="width:36%"></i></div><p style="font-size:14px">₱1,917 a month to get there by June.</p></div></article>
+<article class="tile b-csv"><span class="lab">Export</span><h3>Every entry to a CSV file</h3><pre class="csv">date,kind,amount,category
+2026-12-06,expense,40,Transport
+2026-12-06,expense,85,Food</pre></article>
+<article class="tile b-lock"><span class="lab">App lock</span>${ic('lock',26)}<p>Opens with your fingerprint or screen lock.</p></article>
+<article class="tile b-hide"><span class="lab">Hide balances</span><div class="hid">₱••••</div><p>For checking in public.</p></article>
+</div></div>`,
+law:el=>`<div class="law"><div class="law-fig"><svg viewBox="-380 -300 760 600" role="img" aria-label="An orbit cut into eight slices of equal time. Slices near the sun are short and wide, slices far away are long and thin, and all have the same area."><g class="wedges"></g><ellipse rx="320" ry="215" transform="rotate(-24)" fill="none" stroke="#A1A1AA" stroke-width="4"/><circle class="halo" r="46" fill="#09090B"/><circle class="pl" r="30" fill="#F4F4F5"/><circle cx="-217" cy="96" r="44" fill="#F4F4F5"/></svg></div><div class="law-txt"><p>Kepler's second law: planets race when they're near the sun and crawl when they're far from it. Money does the same: fast right after payday, slow by the end.</p><p>Each slice of this orbit takes the same time and covers the same area. Today's number keeps your spending at a steady pace the whole way round.</p>${el.dataset.scrub?`<div class="scrub"><button class="icb" type="button" aria-label="Pause">${ic('pause',18)}</button><label for="law-${el.closest('.dir').id}" style="position:absolute;left:-9999px">Time along the orbit</label><input type="range" id="law-${el.closest('.dir').id}" min="0" max="1000" value="0"></div>`:''}</div></div>`,
+foot:()=>`<footer class="foot"><div class="wrap"><div class="foot-in"><div style="display:grid;gap:12px"><div class="brand" style="font-size:28px">${logo(30)}Kepler</div><p>Keep your money in orbit. How much can I spend today?</p></div>${T.dl()}</div><div class="foot-links"><a href="https://github.com/chimkenchrls/kepler">${ic('out',16)}Source code on GitHub</a><span class="lab">Version 1.0.0</span><span class="lab">Mockup · sample names and numbers</span></div></div></footer>`};
+
+// Fill the placeholders.
+$$('[data-t]').forEach(el=>{el.innerHTML=T[el.dataset.t](el)});
+$$('[data-i]').forEach(el=>{el.innerHTML=ic(el.dataset.i,16)});
+$$('[data-orbi]').forEach(el=>{el.innerHTML=orbi(el.dataset.orbi,+el.dataset.size)});
+$$('[data-screens]').forEach(el=>{const n=el.dataset.screens.split(',');el.innerHTML=`<div class="scr" role="img" aria-label="Kepler on a phone">${n.map((s,i)=>`<div class="screen${i?'':' on'}" data-s="${s}">${S[s]()}</div>`).join('')}</div>`});
+$$('.frame').forEach(f=>f.insertAdjacentHTML('beforeend','<span class="x tl"></span><span class="x tr"></span><span class="x bl"></span><span class="x br"></span>'));
+
+// Second-law slices: 8 equal times, from the planet's positions at equal steps of time.
+const SUN={x:-217,y:96};
+$$('.wedges').forEach(g=>{let h='';for(let k=0;k<8;k++){let d=`M${SUN.x} ${SUN.y}`;for(let j=0;j<=16;j++){const p=orbitPoint(2*Math.PI*(k+j/16)/8);d+=`L${p.x.toFixed(1)} ${p.y.toFixed(1)}`}h+=`<path d="${d}Z" fill="${k%2?'#18181B':'#27272A'}" stroke="#09090B" stroke-width="3"/>`}g.innerHTML=h});
+
+// ---------- A: today's number toy (the app's rule: start of today ÷ days left, rounded down) ----------
+const daily=(money,days)=>Math.floor(money/days);
+console.assert(daily(4800,15)===320&&daily(100,3)===33,'daily number');
+const tm=$('#t-money'),td=$('#t-days'),ts=$('#t-spent');
+function toy(){
+  const m=+tm.value,d=+td.value,s=+ts.value,t=daily(m,d),left=t-s,over=left<0;
+  $('#o-money').textContent=peso(m);$('#o-days').textContent=d;$('#o-spent').textContent=peso(s);
+  $('#e-money').textContent=peso(m);$('#e-days').textContent=d;$('#e-dl').textContent=d>1?'days until payday':'day until payday';$('#e-today').textContent=peso(t);
+  $('#t-left').textContent=over?peso(-left):peso(left);$('#t-left').classList.toggle('danger',over);
+  $('#t-sub').textContent=over?'over today':s?`left of ${peso(t)} today`:'left for today';
+  const bar=$('#t-bar');bar.style.width=(t?Math.min(100,s/t*100):s?100:0)+'%';bar.classList.toggle('over',over);
+    $('#t-tom').textContent=d>1?`Tomorrow: ${peso(daily(Math.max(0,m-s),d-1))} a day`:'Tomorrow is payday.';
+  // The phone's Home follows the toy.
+  $$('.A .dn-left').forEach(e=>{e.textContent=over?peso(-left):peso(left);e.classList.toggle('danger',over)});
+  $$('.A .dn-sub').forEach(e=>{e.textContent=over?'over today':`left of ${peso(t)} today`});
+  $$('.A .dn-days').forEach(e=>{e.textContent=`${d} DAY${d>1?'S':''} TO PAYDAY`});
+  $$('.A .dn-bar').forEach(e=>{e.style.width=bar.style.width;e.classList.toggle('over',over)});
+}
+[tm,td,ts].forEach(i=>i.addEventListener('input',toy));toy();
+// Tap Orbi to change its face.
+const MOODS=[['happy','₱60 under yesterday. Keep that pace!'],['cheeky','Milk tea again? No judgment. Just counting.'],['thinking','₱1,500 for shoes? That’s almost 5 days of today’s number.'],['celebrating','New phone goal: 36% there!'],['worried','Fun is ₱40 over its limit this month.'],['surprised','Whoa, your ₱18,000 sweldo just landed!']];
+let mi=0;
+$('#orbi-face').innerHTML=orbi('happy',140);
+$('#orbi-btn').addEventListener('click',()=>{
+  mi=(mi+1)%MOODS.length;const[m,l]=MOODS[mi],name=m[0].toUpperCase()+m.slice(1);
+  $('#orbi-face').innerHTML=orbi(m,140);$('#orbi-face svg').classList.add('boop');
+  $('#orbi-mood').textContent=name;$('#orbi-line').textContent=l;$('#orbi-btn').setAttribute('aria-label',`Orbi, ${m}. Tap to change face`);
+  $$('.orbi-dots i').forEach((d,i)=>d.classList.toggle('on',i===mi));
+});
+// The sticky phone swaps screens as sections pass.
+const swap=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)$$('.A .a-side .screen').forEach(s=>s.classList.toggle('on',s.dataset.s===e.target.dataset.screen))},{rootMargin:'-45% 0px -45% 0px'});
+$$('.A [data-screen]').forEach(s=>swap.observe(s));
+
+// ---------- C: the Orbi demo ----------
+const CATS=[[/pamasahe|jeep|grab|angkas|bus|mrt|lrt|tricycle|trike|taxi|gas/,'Transport','bus'],[/ulam|kain|lunch|dinner|almusal|kape|coffee|merienda|food|milk ?tea/,'Food','food'],[/load|data|wifi|internet/,'Load & Internet','wifi'],[/kuryente|meralco|tubig|bill|rent|upa/,'Bills','receipt'],[/grocer|palengke/,'Groceries','basket'],[/padala|kay mama|kay papa/,'Padala','send'],[/sine|movie|laro|game/,'Fun','games']];
+const ACCRX=[[/gcash/,'GCash'],[/maya/,'Maya'],[/bpi|bdo|bank/,'BPI'],[/cash/,'Cash']];
+function parse(line){
+  const low=line.toLowerCase(),whole=(ACCRX.find(a=>a[0].test(low))||[0,'Cash'])[1];
+  return low.split(/,|\n|\bat\b|\btapos\b|\band\b/).map(s=>s.trim()).filter(Boolean).map(s=>{
+    const m=s.match(/(\d[\d,]*(?:\.\d+)?)\s*(k\b)?/);if(!m)return null;
+    const amt=+m[1].replace(/,/g,'')*(m[2]?1000:1);if(!amt)return null;
+    const inc=/sweldo|salary|allowance|baon|sahod/.test(s),cat=CATS.find(c=>c[0].test(s));
+    const acc=(ACCRX.find(a=>a[0].test(s))||[0,whole])[1];
+    const note=s.replace(m[0],'').replace(/\b(gcash|maya|bpi|bdo|cash|sa|via|php|pesos?)\b|₱/g,'').replace(/\s+/g,' ').trim();
+    return inc?{icon:'salary',cat:'Salary',note,acc,amt,kind:'Income'}:{icon:cat?cat[2]:'dot',cat:cat?cat[1]:'Other',note,acc,amt,kind:'Expense'};
+  }).filter(Boolean);
+}
+console.assert(parse('pamasahe 40, ulam 85, load 50 gcash').length===3&&parse('sweldo 18k sa BPI')[0].amt===18000,'parse');
+const EX=[
+  {me:'pamasahe 40, ulam 85, load 50'},
+  {me:'load 99 tapos jeep 13',voice:true},
+  {me:'GCash payment: ₱250 to Carinderia ni Aling Rosa, 2026-12-04',photo:true,cards:[{icon:'food',cat:'Food',note:'Carinderia ni Aling Rosa',acc:'GCash',amt:250,kind:'Expense'}]},
+  {me:'sweldo 18000 sa BPI'}];
+const scr=$('#c-screen');let run=0;
+function demo(x){
+  const id=++run,cards=x.cards||parse(x.me),total=cards.reduce((a,e)=>a+e.amt,0);
+  const mine=x.photo?`<div class="s-bub" style="display:grid;gap:5px"><span style="display:flex;align-items:center;gap:6px">${ic('camera',12)}Photo</span><span>${esc(x.me)}</span></div>`:`<div class="s-bub">${x.voice?`<span style="display:inline-flex;vertical-align:-2px;margin-right:4px">${ic('mic',11)}</span>`:''}${esc(x.me)}</div>`;
+  const top=`<div class="s-top"><span class="l">${ic('back',11)}ORBI</span><span class="r">KEPLER</span></div>`,bar=`<div class="s-bar"><i>${ic('camera',12)}</i><span>Ask Orbi, or say what…</span><i>${ic('mic',12)}</i></div>`;
+  scr.innerHTML=top+mine+`<div class="s-say pop">${orbi('thinking',26)}<span>…</span></div>`+bar;
+  setTimeout(()=>{if(id!==run)return;
+    const say=cards.length?`Got ${cards.length}. Check ${cards.length>1?'them':'it'}, then save.`:`I couldn't find an amount in that. Try “kape 120”.`;
+    scr.innerHTML=top+mine+`<div class="s-say pop">${orbi('happy',26)}<span>${say}</span></div>`+cards.slice(0,4).map((e,i)=>ent(e).replace('class="ent pop"',`class="ent pop" style="animation-delay:${i*60}ms"`)).join('')+(cards.length?`<div class="s-save pop">Save all ${peso(total)}<i>${ic('arrow',10)}</i></div>`:'')+bar;
+  },still?0:550);
+}
+$$('.c-chips button').forEach(b=>b.addEventListener('click',()=>{$$('.c-chips button').forEach(o=>o.setAttribute('aria-pressed',o===b));demo(EX[+b.dataset.ex])}));
+$('#c-form').addEventListener('submit',e=>{e.preventDefault();const v=$('#c-in').value.trim();if(!v)return;$$('.c-chips button').forEach(o=>o.setAttribute('aria-pressed','false'));demo({me:v.slice(0,80)});$('#c-in').value=''});
+demo(EX[0]);
+
+// ---------- motion: parallax, the scroll orbit (B), the law diagrams ----------
+let cur=null,layers=[],ticking=false;
+function frame(){
+  ticking=false;if(!cur)return;
+  if(!still){
+    // Distance of each layer's untransformed centre from the screen's centre; positive speeds move faster than the page.
+    const vh=innerHeight,d=layers.map(e=>{const r=e.getBoundingClientRect();return r.top-(e._ty||0)+r.height/2-vh/2});
+    // Capped so a layer never drifts onto the text beside it; gentler on phones.
+    const k=innerWidth<700?.6:1;
+    layers.forEach((e,i)=>{e._ty=Math.max(-48,Math.min(48,d[i]*e.dataset.speed*k));e.style.transform=`translate3d(0,${e._ty.toFixed(1)}px,0)`});
+  }
+  // Scroll is time: one lap over the page, so the planet behind it races past the sun.
+  const spl=$('.spl',cur);if(spl){const max=document.documentElement.scrollHeight-innerHeight,f=max>0?scrollY/max:0,p=orbitPoint(HOME+2*Math.PI*f);spl.setAttribute('cx',p.x.toFixed(1));spl.setAttribute('cy',p.y.toFixed(1))}
+}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(frame)}},{passive:true});
+addEventListener('resize',frame);
+
+// Law diagrams lap every 10 s like the intro; ones with a slider can be scrubbed. Still under reduced motion until Play.
+const LAP=10000,TAU=2*Math.PI,frac=t=>Math.round((((t%TAU)+TAU)%TAU)/TAU*1000);
+function place(svg,m){const p=orbitPoint(m);for(const c of svg.querySelectorAll('.pl,.halo')){c.setAttribute('cx',p.x.toFixed(1));c.setAttribute('cy',p.y.toFixed(1))}}
+const laws=$$('.law').map(l=>({svg:$('svg',l),r:$('input',l),b:$('.icb',l),dir:l.closest('.dir'),paused:still,t:HOME,t0:performance.now()}));
+function setP(L,p){L.paused=p;if(L.b){L.b.setAttribute('aria-label',p?'Play':'Pause');L.b.innerHTML=ic(p?'play':'pause',18)}if(!p)L.t0=performance.now()-L.t/TAU*LAP}
+laws.forEach(L=>{place(L.svg,L.t);if(!L.r)return;L.r.value=frac(L.t);setP(L,L.paused);
+  L.r.addEventListener('input',()=>{L.t=L.r.value/1000*TAU;setP(L,true);place(L.svg,L.t)});
+  L.b.addEventListener('click',()=>setP(L,!L.paused))});
+function lap(now){for(const L of laws){if(L.dir!==cur||L.paused)continue;const f=((now-L.t0)%LAP)/LAP;L.t=TAU*f;place(L.svg,L.t);if(L.r)L.r.value=Math.round(f*1000)}requestAnimationFrame(lap)}
+requestAnimationFrame(lap);
+
+// ---------- switching directions on the hash ----------
+const DIRS=['instrument','orbit','chat'];
+function route(){
+  const id=DIRS.includes(location.hash.slice(1))?location.hash.slice(1):'instrument';
+  DIRS.forEach(d=>{document.getElementById(d).hidden=d!==id});
+  $$('.switch a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+id));
+  $$('.switch a[aria-current]').forEach(a=>a.setAttribute('aria-current','page'));
+  cur=document.getElementById(id);layers=still?[]:$$('[data-speed]',cur);
+  scrollTo(0,0);frame();
+}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

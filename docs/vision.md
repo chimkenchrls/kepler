@@ -48,6 +48,10 @@ See `CLAUDE.md` for the phase list and the current phase.
 - **Where it went** (2026-12-06): Phase 4's first chart, a screen of one month's spending by Category, biggest first, with each Category's Entries a tap away, opened from the Budget tab; counted the same way as the Budget tab. Trends across months, weekly and yearly views wait. Full design: `docs/superpowers/specs/2026-12-06-where-it-went-design.md`.
 - **Savings goals** (2026-12-06): a goal is a name, a target, maybe a date, and one Savings Account; it starts from ₱0 when made and fills with what's added to that Account. Shown at the top of the Accounts tab with a per-month amount when there's a date. Every Account is now for Spending or Savings (renamed from "counts toward today's number"); only Spending Accounts count in today's number. A first version with several Accounts per goal and a "count what's already there?" question was too confusing and was simplified after the phone test. Full design: `docs/superpowers/specs/2026-12-06-savings-goals-design.md`.
 
+- **Landing page** (2026-12-06): one static page to learn about Kepler and download the APK (Play Store "coming soon"), dark and monochrome like the app. It has a big ₱320 daily number, an orbit behind the page that turns as you scroll (Kepler's second law), a phone beside the text whose screen swaps by section, sliders driving a live "₱4,800 ÷ 15 = ₱320" sum, a tappable Orbi that cycles its six faces, and the About screen's privacy wording. Chosen from three directions as "A+B Mix", then critiqued and built in `site/` (2026-12-07): direct APK link with install steps, honest privacy wording, the orbit always fully on screen, a "Tomorrow" result for the sliders, four feature tiles. Mockups: https://claude.ai/artifact/AUSM5RF9o5oTKAddHDhS28. Full design: `docs/superpowers/specs/2026-12-06-landing-page-design.md`.
+
+- **App Store line** (2026-12-07): the landing page keeps "Coming soon to Google Play and the App Store". The iPhone version isn't scheduled yet; Kepler is Android only until then.
+
 ## Open questions
 
 These decisions have not been made yet. Each has some context and the options seen so far. None of them is a recommendation.
@@ -59,6 +63,19 @@ These decisions have not been made yet. Each has some context and the options se
 ### Backend and security
 
 - **Which Gemini model?** `gemini-3.8-flash` for now, pending the accuracy suite. This is a trade-off between cost, speed and Taglish accuracy. The accuracy test suite can decide it with measurements instead of guesses.
+
+### Landing page
+
+- **Where is it hosted?** It is built as plain static files in `site/` (2026-12-07). Hosting is open: GitHub Pages, or Cloud Storage or Firebase Hosting in `kepler-app-5658` with Terraform; with or without a custom domain. It goes live after the development build produces the first `kepler.apk` release.
+
+### Before the public launch
+
+Found while writing the privacy policy (`site/privacy.html`, 2026-12-07).
+
+- **Ask before Orbi sends anything.** Orbi's Home line sends the summary (name, balances, spending) to Gemini as soon as Home opens, before the chat's intro explains it. Google Play wants a disclosure inside the app and a tap to agree first. Options: ask once during setup, or keep Orbi off until the user turns it on.
+- **The privacy wording in the app is incomplete.** About and Orbi's intro leave out the name and balances.
+- **18 and over.** Google's Gemini terms don't allow apps likely to be used by under-18s, so a student audience matters. The policy says 18+; the Play listing's target age has to match.
+- **A privacy contact.** The policy points to GitHub Issues, which are public. A private email address would be better.
 
 ### Kepler features
 

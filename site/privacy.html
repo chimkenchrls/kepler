@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Privacy policy · Kepler</title>
+<meta name="description" content="Kepler's privacy policy: what stays on your phone, what Orbi sends to Google Gemini, and what is kept.">
+<meta name="theme-color" content="#09090B">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#policy">Skip to the policy</a>
+<header class="nav"><div class="wrap nav-in"><a class="brand" href="index.html" aria-label="Kepler, home"><svg width="25" height="20" viewBox="-350 -280 700 560" aria-hidden="true"><g transform="rotate(-24)"><path d="M 139.5 193.5 A 320 215 0 1 1 307.6 59.2" fill="none" stroke="currentColor" stroke-width="48"/></g><circle cx="-217" cy="96" r="76" fill="currentColor"/><circle cx="276" cy="35" r="66" fill="currentColor"/></svg>Kepler</a><a class="btn sm" href="index.html#download">Download<span class="arr"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span></a></div></header>
+<main class="wrap doc" id="policy">
+<h1>Privacy policy</h1>
+<p class="date">For the Kepler app and this website. Last updated 7 December 2026.</p>
+
+<div class="tile short">
+<h2>The short version</h2>
+<ul>
+<li>Your entries live on your phone. There's no account, no ads and no tracking.</li>
+<li>Orbi, the AI helper, sends some of your money details to Google Gemini. It also does this on its own, a few times a day, to write its line on Home.</li>
+<li>Kepler's server doesn't store your messages, entries, voice notes or photos.</li>
+<li>Your data is never sold.</li>
+</ul>
+</div>
+
+<h2>Who makes Kepler</h2>
+<p>Kepler is made by <a href="https://github.com/chimkenchrls" target="_blank" rel="noopener">chimkenchrls</a>, an independent developer. For privacy questions, <a href="https://github.com/chimkenchrls/kepler/issues" target="_blank" rel="noopener">open an issue on GitHub</a>. Issues are public, so please leave out personal or money details.</p>
+
+<h2>What stays on your phone</h2>
+<p>Your entries, accounts, budgets, savings goals and settings are in a database on your phone. Two things can make copies of it:</p>
+<ul>
+<li><b>Backups and CSV exports you make.</b> They go only where you send them. They aren't encrypted, so keep them somewhere safe.</li>
+<li><b>Your phone's own backup.</b> If Google backup is on, Android may include Kepler's data in it.</li>
+</ul>
+
+<h2>What Orbi sends</h2>
+<p>Orbi's answers come from Google Gemini, reached through Kepler's server on Google Cloud in Singapore. Here's what is sent, and when:</p>
+<ul>
+<li><b>When you open Home,</b> a few times a day if your numbers changed: a summary with your name if you set one, today's number, your next payday, your budget and limits, spending by category, and your accounts' names, types and balances.</li>
+<li><b>When you chat:</b> your message, the conversation so far, the same summary, and any entries Orbi looks up (date, amount, category, account and note).</li>
+<li><b>When you talk or send a photo:</b> that recording or photo.</li>
+<li><b>Every time:</b> a random ID made on your phone, used to limit how often Orbi can be used.</li>
+</ul>
+<p>There's no switch to turn the Home line off yet. Without internet, nothing is sent, and the rest of Kepler still works.</p>
+
+<h2>What is kept, and for how long</h2>
+<ul>
+<li><b>Kepler's server</b> keeps only how many requests each random ID made. Those counts are deleted after about 40 days.</li>
+<li><b>Google Cloud's</b> standard logs record each request's time and IP address for up to 30 days. They don't include what you sent.</li>
+<li><b>Google Gemini:</b> Kepler uses the paid service, where Google says it doesn't use your data to improve its products. Google may keep what was sent for up to 55 days to check for misuse. See <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Google's terms</a>.</li>
+</ul>
+
+<h2>Who it's shared with</h2>
+<p>Only Google, to run Orbi as described above. Connections to Kepler's server and to Gemini are encrypted.</p>
+
+<h2>Permissions</h2>
+<p>Kepler asks for these only when you use the feature:</p>
+<ul>
+<li><b>Microphone:</b> to talk to Orbi.</li>
+<li><b>Camera:</b> to scan a receipt or payment screen.</li>
+<li><b>Notifications:</b> for reminders.</li>
+<li><b>Fingerprint or screen lock:</b> for app lock. Your phone does the check; Kepler never sees your fingerprint.</li>
+</ul>
+
+<h2>Deleting your data</h2>
+<p>Delete entries in the app, or uninstall Kepler to remove its database from your phone. Backups and exports you saved elsewhere are yours to delete. The server's counts delete themselves.</p>
+
+<h2>Age</h2>
+<p>Kepler is for people 18 and over, because Google requires it for the AI behind Orbi.</p>
+
+<h2>This website</h2>
+<p>No cookies and no analytics. The home page asks GitHub for the app's latest version, so GitHub sees your IP address, as does the service hosting this site.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, the new version goes here with a new date. Past versions are in <a href="https://github.com/chimkenchrls/kepler/commits/main/site/privacy.html" target="_blank" rel="noopener">the source code's history</a>.</p>
+</main>
+<footer class="foot"><div class="wrap"><p class="foot-end bare"><a href="index.html">Back to Kepler</a><span>© 2026 Kepler</span></p></div></footer>
+<div class="grain" aria-hidden="true"></div>
+</body>
+</html>
