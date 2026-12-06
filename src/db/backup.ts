@@ -16,6 +16,7 @@ export function getBackupStatus(db: SQLiteDatabase) {
         UNION ALL SELECT MAX(updated_at) FROM entries
         UNION ALL SELECT MAX(updated_at) FROM monthly_budget_changes
         UNION ALL SELECT MAX(updated_at) FROM category_limit_changes
+        UNION ALL SELECT MAX(updated_at) FROM goals
       )) AS lastChange,
       -- shortcut: the oldest Category time stands in for the install time; wrong only if every Category was edited
       (SELECT MIN(updated_at) FROM categories) AS installedAt

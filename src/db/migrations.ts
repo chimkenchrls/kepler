@@ -146,6 +146,26 @@ export const MIGRATIONS: ((db: SQLiteDatabase) => Promise<void>)[] = [
       );
     }
   },
+
+  // 5: savings goals. A goal's progress is the balance of its Accounts; an Account belongs to at most one goal.
+  async (db) => {
+    await db.execAsync(`
+      CREATE TABLE goals (
+        id TEXT PRIMARY KEY NOT NULL,
+        name TEXT NOT NULL,
+        target INTEGER NOT NULL CHECK (target > 0),
+        target_date TEXT, -- YYYY-MM-DD
+        position INTEGER NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE TABLE goal_accounts (
+        goal_id TEXT NOT NULL REFERENCES goals (id) ON DELETE CASCADE,
+        account_id TEXT NOT NULL UNIQUE REFERENCES accounts (id) ON DELETE CASCADE,
+        PRIMARY KEY (goal_id, account_id)
+      );
+    `);
+  },
 ];
 
 /** The schema version a fully migrated database has. */

@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { deleteGoal, listGoals, saveGoal } from './goals';
 import { MIGRATIONS, migrate, SCHEMA_VERSION } from './migrations';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- jest.mock factories can't use imports
@@ -228,6 +229,75 @@ describe('migration 4: wallet count', () => {
     expect(income).toHaveLength(1);
     expect(await setting(db, 'untracked_expense')).toBe(expense[0].id);
     expect(await setting(db, 'untracked_income')).toBe(income[0].id);
-    expect(await version(db)).toBe(4);
+    expect(await version(db)).toBe(SCHEMA_VERSION);
+  });
+});
+
+describe('migration 5: savings goals', () => {
+  /** A migrated database with one goal and the seeded Cash Account. */
+  async function goalDb() {
+    const db = openTestDb();
+    await migrate(db); // turns foreign_keys on, like the app
+    const cash = (await db.getFirstAsync<{ id: string }>('SELECT id FROM accounts'))!.id;
+    await db.runAsync("INSERT INTO goals (id, name, target, target_date, position, created_at, updated_at) VALUES ('g1', 'Laptop', 3000000, NULL, 0, 'now', 'now')");
+    await db.runAsync("INSERT INTO goal_accounts (goal_id, account_id) VALUES ('g1', ?)", cash);
+    return { db, cash };
+  }
+  const links = (db: SQLiteDatabase) => db.getAllAsync('SELECT goal_id AS g, account_id AS a FROM goal_accounts');
+
+  test('step 5 adds goals and their Accounts', async () => {
+    const { db, cash } = await goalDb();
+
+    expect(await db.getAllAsync('SELECT name, target, target_date AS d FROM goals')).toEqual([{ name: 'Laptop', target: 3000000, d: null }]);
+    expect(await links(db)).toEqual([{ g: 'g1', a: cash }]);
+    expect(await version(db)).toBe(5);
+  });
+
+  test('an Account can belong to only one goal', async () => {
+    const { db, cash } = await goalDb();
+    await db.runAsync("INSERT INTO goals (id, name, target, position, created_at, updated_at) VALUES ('g2', 'Trip', 500000, 1, 'now', 'now')");
+
+    await expect(db.runAsync("INSERT INTO goal_accounts (goal_id, account_id) VALUES ('g2', ?)", cash)).rejects.toThrow();
+  });
+
+  test('deleting a goal or an Account removes its links', async () => {
+    const { db, cash } = await goalDb();
+    await db.runAsync('DELETE FROM goals');
+    expect(await links(db)).toEqual([]);
+    expect(await db.getAllAsync('SELECT id FROM accounts')).toEqual([{ id: cash }]);
+
+    await db.runAsync("INSERT INTO goals (id, name, target, position, created_at, updated_at) VALUES ('g2', 'Trip', 500000, 0, 'now', 'now')");
+    await db.runAsync("INSERT INTO goal_accounts (goal_id, account_id) VALUES ('g2', ?)", cash);
+    await db.runAsync('DELETE FROM accounts');
+    expect(await links(db)).toEqual([]);
+    expect(await db.getAllAsync('SELECT id FROM goals')).toEqual([{ id: 'g2' }]);
+  });
+
+  test('a target must be above zero', async () => {
+    const { db } = await goalDb();
+
+    await expect(
+      db.runAsync("INSERT INTO goals (id, name, target, position, created_at, updated_at) VALUES ('g0', 'Zero', 0, 1, 'now', 'now')"),
+    ).rejects.toThrow();
+  });
+
+  test('saveGoal adds at the end, updates in place and replaces the links; deleteGoal keeps the Account', async () => {
+    const { db, cash } = await goalDb();
+    await db.runAsync("INSERT INTO accounts (id, name, kind, starting_balance, position, updated_at) VALUES ('gs', 'GSave', 'gcash', 0, 1, 'now')");
+
+    await saveGoal(db, { name: 'Trip', target: 500000, targetDate: '2027-06-15', accountIds: ['gs'] });
+    const trip = (await listGoals(db))[1];
+    expect(trip).toEqual({ id: expect.any(String), name: 'Trip', target: 500000, targetDate: '2027-06-15', accountIds: ['gs'] });
+
+    await saveGoal(db, { ...trip, name: 'Japan', targetDate: null, accountIds: [] });
+    await saveGoal(db, { id: 'g1', name: 'Laptop', target: 3000000, targetDate: null, accountIds: [cash, 'gs'] });
+    expect(await listGoals(db)).toEqual([
+      { id: 'g1', name: 'Laptop', target: 3000000, targetDate: null, accountIds: [cash, 'gs'] },
+      { id: trip.id, name: 'Japan', target: 500000, targetDate: null, accountIds: [] },
+    ]);
+
+    await deleteGoal(db, 'g1');
+    expect(await links(db)).toEqual([]);
+    expect(await db.getAllAsync('SELECT id FROM accounts')).toHaveLength(2);
   });
 });
