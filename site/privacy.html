@@ -21,7 +21,7 @@
 <h2>The short version</h2>
 <ul>
 <li>Your entries live on your phone. There's no account, no ads and no tracking.</li>
-<li>Orbi, the AI helper, sends some of your money details to Google Gemini. It also does this on its own, a few times a day, to write its line on Home.</li>
+<li>Orbi, the AI helper, is off until you turn it on. Once it's on, it sends some of your money details to Google Gemini. It also does this on its own, once a day, to write its line on Home.</li>
 <li>Kepler's server doesn't store your messages, entries, voice notes or photos.</li>
 <li>Your data is never sold.</li>
 </ul>
@@ -38,18 +38,18 @@
 </ul>
 
 <h2>What Orbi sends</h2>
-<p>Orbi's answers come from Google Gemini, reached through Kepler's server on Google Cloud in Singapore. Here's what is sent, and when:</p>
+<p>Nothing is sent until you turn Orbi on, and you can turn it off again in Settings → Preferences. Orbi's answers come from Google Gemini, reached through Kepler's server on Google Cloud in Singapore. Once it's on, here's what is sent, and when:</p>
 <ul>
-<li><b>When you open Home,</b> a few times a day if your numbers changed: a summary with your name if you set one, today's number, your next payday, your budget and limits, spending by category, and your accounts' names, types and balances.</li>
+<li><b>When you open Home,</b> once a day, if your numbers changed: a summary with your name if you set one, today's number, your next payday, your budget and limits, spending by category, and your accounts' names, types and balances.</li>
 <li><b>When you chat:</b> your message, the conversation so far, the same summary, and any entries Orbi looks up (date, amount, category, account and note).</li>
 <li><b>When you talk or send a photo:</b> that recording or photo.</li>
-<li><b>Every time:</b> a random ID made on your phone, used to limit how often Orbi can be used.</li>
+<li><b>Every time:</b> a random ID made on your phone, used to limit how often Orbi can be used, and a Google Play check that this is the real Kepler app on a genuine phone. Google sees that check.</li>
 </ul>
-<p>There's no switch to turn the Home line off yet. Without internet, nothing is sent, and the rest of Kepler still works.</p>
+<p>Without internet, nothing is sent, and the rest of Kepler still works.</p>
 
 <h2>What is kept, and for how long</h2>
 <ul>
-<li><b>Kepler's server</b> keeps only how many requests each random ID made. Those counts are deleted after about 40 days.</li>
+<li><b>Kepler's server</b> keeps only how many messages each random ID has used and the total spent on Gemini. These are deleted after about 40 days.</li>
 <li><b>Google Cloud's</b> standard logs record each request's time and IP address for up to 30 days. They don't include what you sent.</li>
 <li><b>Google Gemini:</b> Kepler uses the paid service, where Google says it doesn't use your data to improve its products. Google may keep what was sent for up to 55 days to check for misuse. See <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Google's terms</a>.</li>
 </ul>

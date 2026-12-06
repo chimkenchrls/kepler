@@ -1,4 +1,5 @@
 import { authenticateAsync } from 'expo-local-authentication';
+import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
@@ -16,7 +17,7 @@ const LOOKS: { label: string; value: ThemeSetting }[] = [
   { label: 'Match phone', value: 'system' },
 ];
 
-/** Settings → Preferences: your name (shown on Home), the look, app lock and hide balances. */
+/** Settings → Preferences: your name (shown on Home), the look, app lock, hide balances and Orbi. */
 export default function Preferences() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
@@ -90,6 +91,14 @@ export default function Preferences() {
           <Chip label="Off" selected={!prefs.hideBalances} onPress={() => prefs.setHideBalances(false)} />
         </Chips>
         <Text style={t.type.bodySmall}>Shows ₱•••• instead of amounts.</Text>
+      </Surface>
+      <Surface style={styles.section}>
+        <Label>Orbi</Label>
+        <Chips>
+          <Chip label="On" selected={prefs.orbi} onPress={() => (prefs.orbi ? undefined : router.push('/orbi'))} />
+          <Chip label="Off" selected={!prefs.orbi} onPress={() => prefs.setOrbi(false)} />
+        </Chips>
+        <Text style={t.type.bodySmall}>Your money helper. When it&apos;s off, nothing is sent to Google.</Text>
       </Surface>
     </Screen>
   );

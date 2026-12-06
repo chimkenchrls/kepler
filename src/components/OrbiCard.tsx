@@ -45,6 +45,15 @@ export function OrbiCard() {
     }, [db, orbi]),
   );
 
+  if (!orbi) {
+    return (
+      <Tile onPress={() => router.push('/orbi')} style={styles.card} accessibilityHint="Opens Orbi">
+        <Orbi mood="happy" size={64} />
+        <Text style={[t.type.bodySmall, styles.text]}>Meet Orbi, your money helper</Text>
+        <ChevronRight size={16} color={t.colors.muted} />
+      </Tile>
+    );
+  }
   if (!line) return null;
   return (
     <Tile onPress={() => router.push('/orbi')} style={styles.card} accessibilityHint="Opens Orbi">

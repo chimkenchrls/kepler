@@ -5,28 +5,34 @@ import { Alert, Image, KeyboardAvoidingView, Pressable, StyleSheet, Text, View, 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Orbi } from '../components/Orbi';
+import { OrbiAsk } from '../components/OrbiAsk';
 import { ProposalCards } from '../components/ProposalCards';
 import { Screen } from '../components/Screen';
 import { Input, Pill, PRESSED } from '../components/ui';
 import { loadDaily } from '../db/daily';
 import { loadSummary, orbiPost, runLookup } from '../db/orbi';
-import { getSetting, setSetting } from '../db/settings';
+import { getSetting } from '../db/settings';
 import { sendToOrbi, toMessage, trimHistory, type ChatMessage } from '../orbi/chat';
+import { parseMessages } from '../orbi/messages';
 import { deleteFile, pickPhoto } from '../orbi/media';
-import type { ReadRequest } from '../orbi/protocol';
+import type { Messages, ReadRequest } from '../orbi/protocol';
 import { photoMessage, readMedia } from '../orbi/read';
 import { useVoice } from '../orbi/useVoice';
-import { useAmounts, useStyles, useTheme } from '../prefs';
-import { today } from '../rules/dates';
+import { useAmounts, usePrefs, useStyles, useTheme } from '../prefs';
+import { monthOf, today } from '../rules/dates';
 import { radii, space, type Theme } from '../theme';
 
-const INTRO = "Hi! I'm Orbi. To help you, I send your totals, your Category and Account names, and any entries I look up to Google Gemini. Voice notes and photos go there too, just to be read, and aren't kept. Ask me anything, tell me what you spent, or hold 🎤 or tap 📷.";
-const allow = (what: string) => `I need the ${what} for that. You can allow it in your phone's Settings → Apps → Expo Go → Permissions.`;
+const allow = (what: string) => `I need the ${what} for that. You can allow it in your phone's Settings → Apps → Kepler → Permissions.`;
 const OOPS = 'Something went wrong on my side. Try again in a bit.';
-const BAR = 84; // room the pinned text box needs at the end of the scroll
+const BAR = 108; // room the pinned text box needs at the end of the scroll
+
+/** Orbi starts off: ask first, and mount the chat (and its hooks) only once it's on. */
+export default function OrbiScreen() {
+  return usePrefs().orbi ? <OrbiChat /> : <OrbiAsk />;
+}
 
 /** Chat with Orbi. Nothing is saved: the history lives in state until the screen closes. */
-export default function OrbiScreen() {
+function OrbiChat() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
   const { amount } = useAmounts();
@@ -37,6 +43,7 @@ export default function OrbiScreen() {
   const [history, setHistory] = useState<unknown[]>([]);
   const [text, setText] = useState('');
   const [waiting, setWaiting] = useState(false);
+  const [left, setLeft] = useState<Messages | null>(null);
   const voice = useVoice((data) => void readThenAsk({ kind: 'voice', mimeType: 'audio/m4a', data }), () => say(OOPS));
   const started = useRef<Promise<'ok' | 'denied' | 'busy' | 'failed'>>(null); // the release must wait for the press's start (permission prompt, prepare)
   const micSize = useRef({ width: 0, height: 0 });
@@ -45,11 +52,7 @@ export default function OrbiScreen() {
   useEffect(() => () => photos.current.forEach(deleteFile), []);
 
   useEffect(() => {
-    void getSetting(db, 'orbi_intro_seen_2').then((seen) => {
-      if (seen) return;
-      setMessages((m) => [{ from: 'orbi', mood: 'happy', text: INTRO }, ...m]);
-      void setSetting(db, 'orbi_intro_seen_2', '1');
-    });
+    void getSetting(db, 'orbi_messages').then((saved) => setLeft(parseMessages(saved, monthOf(today()))));
   }, [db]);
 
   useEffect(() => {
@@ -70,7 +73,7 @@ export default function OrbiScreen() {
   async function ask(message: string) {
     setWaiting(true);
     try {
-      const post = orbiPost(db);
+      const post = orbiPost(db, setLeft);
       const sent = await sendToOrbi({ post, runLookup: (c) => runLookup(db, c) }, trimHistory(history), await loadSummary(db, today()), message);
       if (sent.ok) setHistory(sent.history);
       setMessages((m) => [...m, toMessage(sent)]);
@@ -86,7 +89,7 @@ export default function OrbiScreen() {
     setWaiting(true);
     const caption = text;
     try {
-      const read = await readMedia(orbiPost(db), media);
+      const read = await readMedia(orbiPost(db, setLeft), media);
       if (!read.ok) {
         if (image) deleteFile(image);
         return say(read.text);
@@ -141,6 +144,7 @@ export default function OrbiScreen() {
   const lastOrbi = messages.findLastIndex((m) => m.from === 'orbi');
   const bar = (
     <KeyboardAvoidingView behavior="padding" style={styles.bar}>
+      {left && <Text style={[t.type.bodySmall, styles.left]}>{left.left} of {left.of} messages left this month</Text>}
       <View style={[styles.barRow, { paddingBottom: insets.bottom + 8 }]}>
         <Pressable onPress={scan} disabled={waiting || voice.recording} accessibilityRole="button" accessibilityLabel="Scan a receipt or payment screen" style={({ pressed }) => [styles.icon, (waiting || voice.recording) && styles.disabled, pressed && PRESSED]}>
           <Camera size={22} color={t.colors.text} />
@@ -192,6 +196,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   textYou: { color: t.colors.bg },
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: t.colors.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.colors.line },
   barRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: space.gutter, paddingTop: 8 },
+  left: { color: t.colors.muted, paddingHorizontal: space.gutter, paddingTop: 8 },
   input: { flex: 1, maxHeight: 120 },
   listening: { color: t.colors.muted, fontVariant: ['tabular-nums'] },
   icon: { width: 48, height: 48, borderRadius: radii.pill, borderWidth: 1, borderColor: t.colors.line, alignItems: 'center', justifyContent: 'center' },
