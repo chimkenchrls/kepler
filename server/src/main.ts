@@ -12,7 +12,8 @@ if (!process.env.GEMINI_API_KEY) {
 
 // On Cloud Run (K_SERVICE is set) counts are shared in Firestore; locally they live in memory and reset on restart.
 const store = process.env.K_SERVICE ? firestoreStore(new Firestore(), () => new Date()) : memoryStore();
-const app = createApp({ model: geminiModel(), limits: createLimits(store, () => new Date()) });
+const limits = createLimits(store, () => new Date());
+const app = createApp({ model: geminiModel(process.env.GEMINI_MODEL ?? 'gemini-3.8-flash', limits.spend), limits });
 const port = Number(process.env.PORT ?? 8787);
 serve({ fetch: app.fetch, port, hostname: '0.0.0.0' });
 console.log(`Orbi server listening on port ${port}`);

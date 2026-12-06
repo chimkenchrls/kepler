@@ -13,15 +13,18 @@ export type FirestoreLike = {
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 // Key prefix says how long the count matters; the Firestore TTL policy on `expires` deletes it later.
-const LIFETIME: Record<string, number> = { n: 2 * MINUTE, d: 2 * DAY, m: 40 * DAY };
+// A month counter that expired early would reset the budget, hence 40 days for `s` and `c`.
+const LIFETIME: Record<string, number> = { n: 2 * MINUTE, d: 2 * DAY, h: 2 * DAY, s: 40 * DAY, c: 40 * DAY };
 
 export function firestoreStore(db: FirestoreLike, now: () => Date): CountStore {
+  const ref = (key: string) => db.collection('counts').doc(key);
   return {
-    increment: (key) =>
+    get: (key) => db.runTransaction(async (tx) => (await tx.get(ref(key))).data()?.n ?? 0),
+    add: (key, by) =>
       db.runTransaction(async (tx) => {
-        const ref = db.collection('counts').doc(key);
-        const n = ((await tx.get(ref)).data()?.n ?? 0) + 1;
-        tx.set(ref, { n, expires: new Date(now().getTime() + (LIFETIME[key[0]] ?? 2 * DAY)) });
+        const r = ref(key);
+        const n = ((await tx.get(r)).data()?.n ?? 0) + by;
+        tx.set(r, { n, expires: new Date(now().getTime() + (LIFETIME[key[0]] ?? 2 * DAY)) });
         return n;
       }),
   };

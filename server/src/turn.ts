@@ -18,7 +18,7 @@ const result = (name: string, callId: string, text: string): Step => ({
 const unknownResult = (c: Call) => result(c.name, c.id, '{"error":"unknown function"}');
 const mood = (m: unknown): Mood => (MOODS.includes(m as Mood) ? (m as Mood) : 'happy');
 
-export async function chatTurn(model: Model, req: ChatRequest): Promise<ChatResponse> {
+export async function chatTurn(model: Model, req: ChatRequest): Promise<Omit<ChatResponse, 'messages'>> {
   const fresh: Step[] = [];
   if (req.message) {
     const text = 'Numbers now (pesos): ' + JSON.stringify(req.summary) + '\n\n' + req.message;
