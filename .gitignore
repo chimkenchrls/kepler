@@ -54,3 +54,6 @@ yarn-error.*
 
 # Claude Code subagent work folders
 .claude/worktrees/
+
+# brainstorm mockups
+.superpowers/
