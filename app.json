@@ -59,6 +59,12 @@
         }
       ]
     ],
-    "backgroundColor": "#09090B"
+    "backgroundColor": "#09090B",
+    "extra": {
+      "eas": {
+        "projectId": "1090d9a3-42d6-4f66-8ef7-f00cc4ab6163"
+      }
+    },
+    "owner": "chimkenchrls"
   }
 }
