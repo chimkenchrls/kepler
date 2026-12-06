@@ -8,6 +8,7 @@ import { Chip, Chips } from '../../components/Chip';
 import { Screen } from '../../components/Screen';
 import { Input, Label, Pill, Surface, PRESSED } from '../../components/ui';
 import { listAccounts } from '../../db/accounts';
+import { currentBalance } from '../../rules/balance';
 import { deleteGoal, type Goal, listGoals, saveGoal } from '../../db/goals';
 import { dateStamp, toLocalDate, today } from '../../rules/dates';
 import { goalRefusal } from '../../rules/goals';
@@ -21,7 +22,7 @@ type Row = Awaited<ReturnType<typeof listAccounts>>[number];
 export default function GoalForm() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
-  const { text } = useAmounts();
+  const { text, amount } = useAmounts();
   const db = useSQLiteContext();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const [name, setName] = useState('');
@@ -31,6 +32,7 @@ export default function GoalForm() {
   const [accounts, setAccounts] = useState<Row[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [pickingDate, setPickingDate] = useState(false);
+  const [countExisting, setCountExisting] = useState(false); // newly picked Accounts start from ₱0 unless the user counts what's there
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -46,8 +48,15 @@ export default function GoalForm() {
     });
   }, [db, id]);
 
-  const linked = goals.find((g) => g.id === id)?.accountIds ?? [];
+  const goal = goals.find((g) => g.id === id);
+  const linked = goal?.accountIds ?? [];
   const choices = accounts.filter((a) => !a.archived || linked.includes(a.id));
+  const otherGoal = (a: Row) => goals.find((g) => g.id !== id && g.accountIds.includes(a.id));
+  // Only savings Accounts (left out of today's number) can join; one already linked stays pickable so editing never drops it.
+  const spending = (a: Row) => a.inDaily === 1 && !linked.includes(a.id);
+  const pickable = choices.filter((a) => !otherGoal(a) && !spending(a));
+  const added = accounts.filter((a) => accountIds.includes(a.id) && !linked.includes(a.id));
+  const addedBalance = added.reduce((sum, a) => sum + currentBalance(a), 0);
   const countsInDaily = accounts.some((a) => accountIds.includes(a.id) && a.inDaily === 1 && !a.archived); // archived ones never count in today's number
   const [busy, setBusy] = useState(false); // a second tap mid-save would roll back the first save's transaction
 
@@ -80,7 +89,10 @@ export default function GoalForm() {
     if (!checked.ok) return setError(checked.error);
     setBusy(true);
     try {
-      await saveGoal(db, { id, name: checked.name, target: checked.target, targetDate, accountIds });
+      // Accounts already in the goal keep their starting point; new ones start at today's balance unless counted.
+      const balanceOf = (accountId: string) => currentBalance(accounts.find((a) => a.id === accountId)!);
+      const baselines = Object.fromEntries(accountIds.map((a) => [a, linked.includes(a) ? (goal?.baselines[a] ?? 0) : countExisting ? 0 : balanceOf(a)]));
+      await saveGoal(db, { id, name: checked.name, target: checked.target, targetDate, accountIds, baselines });
       router.back();
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
@@ -131,11 +143,23 @@ export default function GoalForm() {
           <Label>Accounts</Label>
           <Chips>
             {choices.map((a) => {
-              const other = goals.find((g) => g.id !== id && g.accountIds.includes(a.id));
-              const label = other ? `${a.name} · ${other.name}` : a.archived ? `${a.name} (archived)` : a.name;
-              return <Chip key={a.id} role="checkbox" label={label} selected={accountIds.includes(a.id)} disabled={!!other} onPress={() => toggle(a.id)} />;
+              const other = otherGoal(a);
+              const label = other ? `${a.name} · ${other.name}` : spending(a) ? `${a.name} · counts in today's number` : a.archived ? `${a.name} (archived)` : a.name;
+              return <Chip key={a.id} role="checkbox" label={label} selected={accountIds.includes(a.id)} disabled={!!other || spending(a)} onPress={() => toggle(a.id)} />;
             })}
           </Chips>
+          {pickable.length === 0 && (
+            <Text style={t.type.bodySmall}>No Account is set aside for saving yet. Switch off &quot;Count in today&apos;s number&quot; in one, or add a new Account for your savings.</Text>
+          )}
+          {addedBalance > 0 && (
+            <View style={styles.field}>
+              <Text style={t.type.body}>Count the {amount(addedBalance)} already in {added.map((a) => a.name).join(' and ')}?</Text>
+              <Chips>
+                <Chip label="Start from ₱0" selected={!countExisting} onPress={() => setCountExisting(false)} />
+                <Chip label="Count it" selected={countExisting} onPress={() => setCountExisting(true)} />
+              </Chips>
+            </View>
+          )}
           {countsInDaily && (
             <Text style={t.type.bodySmall}>This Account counts in today&apos;s number, so its savings look spendable. You can switch that off in the Account.</Text>
           )}

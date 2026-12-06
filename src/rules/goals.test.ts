@@ -1,4 +1,4 @@
-import { goalRefusal, goalStatus, monthsLeft } from './goals';
+import { goalBalances, goalRefusal, goalStatus, monthsLeft } from './goals';
 
 describe('goalStatus', () => {
   const goal = { target: 3000000, targetDate: '2027-06-15' };
@@ -62,5 +62,25 @@ describe('goalRefusal', () => {
 
   test('trims the name and returns the target in centavos', () => {
     expect(goalRefusal({ ...form, name: ' Laptop ' })).toEqual({ ok: true, name: 'Laptop', target: 3000000 });
+  });
+});
+
+describe('goalBalances', () => {
+  test('counts only what was added since each Account joined the goal', () => {
+    const balances = new Map([['gsave', 3500000], ['bank', 200000]]);
+    // GSave joined at ₱30,000 (start from ₱0); the bank joined counting what it had
+    expect(goalBalances({ accountIds: ['gsave', 'bank'], baselines: { gsave: 3000000 } }, balances)).toEqual([500000, 200000]);
+  });
+  test('a goal made on an Account that already holds the target starts at ₱0, not reached', () => {
+    const balances = new Map([['gsave', 3000000]]);
+    const saved = goalBalances({ accountIds: ['gsave'], baselines: { gsave: 3000000 } }, balances);
+    expect(goalStatus({ target: 3000000, targetDate: null }, saved, '2026-12-06')).toMatchObject({ saved: 0, reached: false, percent: '0%' });
+  });
+  test('money moved out below the start shows as nothing for the bar', () => {
+    const saved = goalBalances({ accountIds: ['gsave'], baselines: { gsave: 3000000 } }, new Map([['gsave', 2500000]]));
+    expect(goalStatus({ target: 3000000, targetDate: null }, saved, '2026-12-06')).toMatchObject({ saved: -500000, fraction: 0 });
+  });
+  test('an Account missing from the list counts as ₱0', () => {
+    expect(goalBalances({ accountIds: ['gone'], baselines: {} }, new Map())).toEqual([0]);
   });
 });

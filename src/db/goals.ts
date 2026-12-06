@@ -7,21 +7,25 @@ export type Goal = {
   target: number; // centavos
   targetDate: string | null; // YYYY-MM-DD
   accountIds: string[];
+  baselines: Record<string, number>; // per Account: centavos it held when it joined and wasn't counted; missing = 0
 };
 
 /** Every goal in list order, with the Accounts its money sits in. */
 export async function listGoals(db: SQLiteDatabase): Promise<Goal[]> {
-  const goals = await db.getAllAsync<Omit<Goal, 'accountIds'>>(
+  const goals = await db.getAllAsync<Omit<Goal, 'accountIds' | 'baselines'>>(
     'SELECT id, name, target, target_date AS targetDate FROM goals ORDER BY position',
   );
-  const links = await db.getAllAsync<{ goalId: string; accountId: string }>(
-    'SELECT goal_id AS goalId, account_id AS accountId FROM goal_accounts',
+  const links = await db.getAllAsync<{ goalId: string; accountId: string; baseline: number }>(
+    'SELECT goal_id AS goalId, account_id AS accountId, baseline FROM goal_accounts',
   );
-  return goals.map((g) => ({ ...g, accountIds: links.filter((l) => l.goalId === g.id).map((l) => l.accountId) }));
+  return goals.map((g) => {
+    const mine = links.filter((l) => l.goalId === g.id);
+    return { ...g, accountIds: mine.map((l) => l.accountId), baselines: Object.fromEntries(mine.map((l) => [l.accountId, l.baseline])) };
+  });
 }
 
 /** Adds the goal at the end of the list (no id) or updates it, then replaces its Accounts. All or nothing. */
-export async function saveGoal(db: SQLiteDatabase, { id, name, target, targetDate, accountIds }: Omit<Goal, 'id'> & { id?: string }) {
+export async function saveGoal(db: SQLiteDatabase, { id, name, target, targetDate, accountIds, baselines }: Omit<Goal, 'id'> & { id?: string }) {
   const now = new Date().toISOString();
   const goalId = id ?? randomUUID();
   await db.withTransactionAsync(async () => {
@@ -36,7 +40,7 @@ export async function saveGoal(db: SQLiteDatabase, { id, name, target, targetDat
     }
     await db.runAsync('DELETE FROM goal_accounts WHERE goal_id = ?', goalId);
     for (const accountId of accountIds) {
-      await db.runAsync('INSERT INTO goal_accounts (goal_id, account_id) VALUES (?, ?)', goalId, accountId);
+      await db.runAsync('INSERT INTO goal_accounts (goal_id, account_id, baseline) VALUES (?, ?, ?)', goalId, accountId, baselines[accountId] ?? 0);
     }
   });
 }

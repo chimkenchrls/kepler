@@ -11,7 +11,7 @@ import { listAccounts, unarchiveAccount } from '../../db/accounts';
 import { type Goal, listGoals } from '../../db/goals';
 import { currentBalance } from '../../rules/balance';
 import { monthLabel, today } from '../../rules/dates';
-import { goalStatus } from '../../rules/goals';
+import { goalBalances, goalStatus } from '../../rules/goals';
 import { fonts, radii, space, type Theme } from '../../theme';
 import { useAmounts, useStyles, useTheme } from '../../prefs';
 
@@ -37,6 +37,7 @@ export default function AccountsScreen() {
   const archived = rows.filter((a) => a.archived);
   const total = accounts.reduce((sum, a) => sum + currentBalance(a), 0);
   const todayDate = today();
+  const balances = new Map(rows.map((a) => [a.id, currentBalance(a)]));
 
   return (
     <Screen header={{ title: 'Accounts' }}>
@@ -49,7 +50,7 @@ export default function AccountsScreen() {
 
       <Label>Goals</Label>
       {goals.map((g) => {
-        const s = goalStatus(g, rows.filter((a) => g.accountIds.includes(a.id)).map(currentBalance), todayDate);
+        const s = goalStatus(g, goalBalances(g, balances), todayDate);
         // Shown with amount(), read aloud with label(), so Hide balances covers both.
         const lineWith = (money: (centavos: number) => string) => s.noAccounts ? 'Pick an Account for this goal'
           : s.reached ? `Reached! ${money(s.saved)} saved`

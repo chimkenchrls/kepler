@@ -166,6 +166,11 @@ export const MIGRATIONS: ((db: SQLiteDatabase) => Promise<void>)[] = [
       );
     `);
   },
+
+  // 6: a goal can start from ₱0. What each Account held when it joined a goal and the user chose not to count it; links made before count everything (0).
+  async (db) => {
+    await db.execAsync('ALTER TABLE goal_accounts ADD COLUMN baseline INTEGER NOT NULL DEFAULT 0');
+  },
 ];
 
 /** The schema version a fully migrated database has. */

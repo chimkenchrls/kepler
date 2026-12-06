@@ -2,6 +2,11 @@
 import { parseAmount } from './money';
 import { percent } from './spending';
 
+/** What each of a goal's Accounts added since it joined: its balance minus the starting point it was given. A missing Account counts as ₱0. */
+export function goalBalances(goal: { accountIds: readonly string[]; baselines: Readonly<Record<string, number>> }, balances: ReadonlyMap<string, number>): number[] {
+  return goal.accountIds.map((id) => (balances.get(id) ?? 0) - (goal.baselines[id] ?? 0));
+}
+
 /** What a goal's tile shows. Amounts in centavos; fraction is 0 to 1 for the bar. byMonth (YYYY-MM) is set with perMonth. */
 export type GoalStatus = {
   noAccounts: boolean;

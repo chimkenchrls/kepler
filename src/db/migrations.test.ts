@@ -250,7 +250,7 @@ describe('migration 5: savings goals', () => {
 
     expect(await db.getAllAsync('SELECT name, target, target_date AS d FROM goals')).toEqual([{ name: 'Laptop', target: 3000000, d: null }]);
     expect(await links(db)).toEqual([{ g: 'g1', a: cash }]);
-    expect(await version(db)).toBe(5);
+    expect(await version(db)).toBe(SCHEMA_VERSION);
   });
 
   test('an Account can belong to only one goal', async () => {
@@ -285,19 +285,35 @@ describe('migration 5: savings goals', () => {
     const { db, cash } = await goalDb();
     await db.runAsync("INSERT INTO accounts (id, name, kind, starting_balance, position, updated_at) VALUES ('gs', 'GSave', 'gcash', 0, 1, 'now')");
 
-    await saveGoal(db, { name: 'Trip', target: 500000, targetDate: '2027-06-15', accountIds: ['gs'] });
+    await saveGoal(db, { name: 'Trip', target: 500000, targetDate: '2027-06-15', accountIds: ['gs'], baselines: { gs: 120000 } });
     const trip = (await listGoals(db))[1];
-    expect(trip).toEqual({ id: expect.any(String), name: 'Trip', target: 500000, targetDate: '2027-06-15', accountIds: ['gs'] });
+    expect(trip).toEqual({ id: expect.any(String), name: 'Trip', target: 500000, targetDate: '2027-06-15', accountIds: ['gs'], baselines: { gs: 120000 } });
 
-    await saveGoal(db, { ...trip, name: 'Japan', targetDate: null, accountIds: [] });
-    await saveGoal(db, { id: 'g1', name: 'Laptop', target: 3000000, targetDate: null, accountIds: [cash, 'gs'] });
+    await saveGoal(db, { ...trip, name: 'Japan', targetDate: null, accountIds: [], baselines: {} });
+    await saveGoal(db, { id: 'g1', name: 'Laptop', target: 3000000, targetDate: null, accountIds: [cash, 'gs'], baselines: {} });
     expect(await listGoals(db)).toEqual([
-      { id: 'g1', name: 'Laptop', target: 3000000, targetDate: null, accountIds: [cash, 'gs'] },
-      { id: trip.id, name: 'Japan', target: 500000, targetDate: null, accountIds: [] },
+      { id: 'g1', name: 'Laptop', target: 3000000, targetDate: null, accountIds: [cash, 'gs'], baselines: { [cash]: 0, gs: 0 } },
+      { id: trip.id, name: 'Japan', target: 500000, targetDate: null, accountIds: [], baselines: {} },
     ]);
 
     await deleteGoal(db, 'g1');
     expect(await links(db)).toEqual([]);
     expect(await db.getAllAsync('SELECT id FROM accounts')).toHaveLength(2);
+  });
+});
+
+describe('migration 6: a goal can start from ₱0', () => {
+  test('each goal Account gets a starting balance, 0 for links made before', async () => {
+    const db = openTestDb();
+    await db.execAsync('PRAGMA user_version = 0');
+    for (let v = 0; v < 5; v++) await MIGRATIONS[v](db as unknown as SQLiteDatabase);
+    await db.execAsync('PRAGMA user_version = 5');
+    const cash = (await db.getFirstAsync<{ id: string }>('SELECT id FROM accounts'))!.id;
+    await db.runAsync("INSERT INTO goals (id, name, target, target_date, position, created_at, updated_at) VALUES ('g1', 'Laptop', 3000000, NULL, 0, 'now', 'now')");
+    await db.runAsync("INSERT INTO goal_accounts (goal_id, account_id) VALUES ('g1', ?)", cash);
+    await migrate(db as unknown as SQLiteDatabase);
+    expect(await db.getFirstAsync('SELECT baseline FROM goal_accounts')).toEqual({ baseline: 0 });
+    await db.runAsync("UPDATE goal_accounts SET baseline = 500000 WHERE goal_id = 'g1'");
+    expect(await db.getFirstAsync('SELECT baseline FROM goal_accounts')).toEqual({ baseline: 500000 });
   });
 });
