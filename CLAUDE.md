@@ -2,7 +2,7 @@
 
 # Kepler
 
-A personal mobile budget tracker for one user in the Philippines who spends with cash, GCash, Maya and bank accounts. It tracks the monthly budget and answers "how much can I spend today?". It is also a portfolio project, for both the app and the cloud/DevOps work behind it.
+A personal mobile budget tracker for people in the Philippines, launching publicly on the Play Store who spends with cash, GCash, Maya and bank accounts. It tracks the monthly budget and answers "how much can I spend today?". It is also a portfolio project, for both the app and the cloud/DevOps work behind it.
 
 Full feature list and undecided questions: `docs/vision.md`. Read it before planning or building any feature. When a decision gets made, move it out of "Open questions" in that file.
 
@@ -25,7 +25,7 @@ The Gemini API key lives only on the backend, loaded from Secret Manager (or a l
 
 ## Build phases
 
-Current phase: **4, Polish.** Phases 1, 2 and 3 are done, plus the monochrome redesign pulled forward from Phase 4 (spec in `docs/superpowers/specs/2026-11-29-monochrome-redesign-design.md`). Phase 2 is Orbi: chat, logging, the Home line (spec in `docs/superpowers/specs/2026-12-05-orbi-design.md`), and voice and scanning (spec in `docs/superpowers/specs/2026-12-06-orbi-voice-scanning-design.md`). Orbi's server runs on Cloud Run in project `kepler-app-5658`, set up with Terraform in `infra/` (spec in `docs/superpowers/specs/2026-12-05-orbi-cloud-design.md`; deploy with `npm run deploy`, which reads the billing account from the git-ignored `infra/terraform.tfvars`). Phase 4 so far: Where it went, monthly spending by Category (spec in `docs/superpowers/specs/2026-12-06-where-it-went-design.md`), and savings goals (spec in `docs/superpowers/specs/2026-12-06-savings-goals-design.md`; read its last section, which replaces earlier parts), and export to CSV (spec in `docs/superpowers/specs/2026-12-06-export-csv-design.md`). Next: the development build, then bill reminders. Bill reminders are notifications, which only work on the phone once the development build exists.
+Current phase: **4, Polish.** Phases 1, 2 and 3 are done, plus the monochrome redesign pulled forward from Phase 4 (spec in `docs/superpowers/specs/2026-11-29-monochrome-redesign-design.md`). Phase 2 is Orbi: chat, logging, the Home line (spec in `docs/superpowers/specs/2026-12-05-orbi-design.md`), and voice and scanning (spec in `docs/superpowers/specs/2026-12-06-orbi-voice-scanning-design.md`). Orbi's server runs on Cloud Run in project `kepler-app-5658`, set up with Terraform in `infra/` (spec in `docs/superpowers/specs/2026-12-05-orbi-cloud-design.md`; deploy with `npm run deploy`, which reads the billing account from the git-ignored `infra/terraform.tfvars`). Phase 4 so far: Where it went, monthly spending by Category (spec in `docs/superpowers/specs/2026-12-06-where-it-went-design.md`), and savings goals (spec in `docs/superpowers/specs/2026-12-06-savings-goals-design.md`; read its last section, which replaces earlier parts), and export to CSV (spec in `docs/superpowers/specs/2026-12-06-export-csv-design.md`). Next: the development build, then Orbi for the public, then store-ready. Bill reminders come after. Bill reminders are notifications, which only work on the phone once the development build exists.
 
 1. Foundation: manual entry, categories, accounts, monthly budget, transaction list
 2. AI: Orbi, a money coach that also logs (Taglish text, voice, receipts and screenshots)
