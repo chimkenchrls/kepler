@@ -2,7 +2,7 @@
 
 # Kepler
 
-A personal mobile budget tracker for people in the Philippines, launching publicly on the Play Store who spends with cash, GCash, Maya and bank accounts. It tracks the monthly budget and answers "how much can I spend today?". It is also a portfolio project, for both the app and the cloud/DevOps work behind it.
+A mobile budget tracker for people in the Philippines who spend with cash, GCash, Maya and bank accounts, launching publicly on the Play Store. It tracks the monthly budget and answers "how much can I spend today?". It is also a portfolio project, for both the app and the cloud/DevOps work behind it.
 
 Full feature list and undecided questions: `docs/vision.md`. Read it before planning or building any feature. When a decision gets made, move it out of "Open questions" in that file.
 
