@@ -121,7 +121,7 @@ export default function DailySettings() {
       {error && <Text style={[t.type.body, styles.error]}>{error}</Text>}
 
       <Text style={t.type.bodySmall}>
-        Today&apos;s number is the money in your counted Accounts, divided by the days until your next {word}. It&apos;s set each morning; spending counts down from it.
+        Today&apos;s number is the money in your Spending Accounts, divided by the days until your next {word}. It&apos;s set each morning; spending counts down from it.
       </Text>
     </Screen>
   );

@@ -10,7 +10,7 @@ export type Account = {
   name: string;
   kind: AccountKind;
   startingBalance: number; // centavos
-  inDaily: number; // 1 when it counts toward today's number
+  inDaily: number; // 1 = a Spending Account, counted in today's number; 0 = Savings
 };
 
 const COLUMNS = 'id, name, kind, starting_balance AS startingBalance, in_daily AS inDaily';

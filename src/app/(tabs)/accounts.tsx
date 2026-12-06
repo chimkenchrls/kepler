@@ -84,13 +84,13 @@ export default function AccountsScreen() {
             key={a.id}
             style={styles.tile}
             onPress={() => router.push({ pathname: '/accounts/edit', params: { id: a.id } })}
-            accessibilityLabel={`${a.name}, ${ACCOUNT_KINDS[a.kind].label}, ${label(balance)}${a.inDaily === 0 ? ', not in today’s number' : ''}`}
+            accessibilityLabel={`${a.name}, ${ACCOUNT_KINDS[a.kind].label}, ${label(balance)}${a.inDaily === 0 ? ', savings' : ''}`}
             accessibilityHint="Edits this Account"
           >
             <View style={styles.tileText}>
               <Label>{ACCOUNT_KINDS[a.kind].label}</Label>
               <Text style={styles.name} numberOfLines={1}>{a.name}</Text>
-              {a.inDaily === 0 && <View style={styles.tag}><Tag tone="muted">NOT IN TODAY&apos;S NUMBER</Tag></View>}
+              {a.inDaily === 0 && <View style={styles.tag}><Tag tone="muted">SAVINGS</Tag></View>}
             </View>
             <Text style={[styles.amount, balance < 0 && styles.danger]}>{amount(balance)}</Text>
           </Tile>

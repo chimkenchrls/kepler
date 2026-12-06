@@ -104,12 +104,12 @@ export default function AccountForm() {
         </View>
 
         <View style={styles.field}>
-          <Label>Counts toward today&apos;s number</Label>
+          <Label>This Account is for</Label>
           <Chips>
-            <Chip label="Yes" selected={inDaily === 1} onPress={() => setInDaily(1)} />
-            <Chip label="No" selected={inDaily === 0} onPress={() => setInDaily(0)} />
+            <Chip label="Spending" selected={inDaily === 1} onPress={() => setInDaily(1)} />
+            <Chip label="Savings" selected={inDaily === 0} onPress={() => setInDaily(0)} />
           </Chips>
-          <Text style={t.type.bodySmall}>Say No for money you don&apos;t spend day to day, like savings.</Text>
+          <Text style={t.type.bodySmall}>Today&apos;s number counts only Spending Accounts. Savings can hold a goal.</Text>
         </View>
 
         {error && <Text style={[t.type.body, styles.error]}>{text(error)}</Text>}

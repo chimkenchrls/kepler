@@ -51,7 +51,7 @@ export default function GoalForm() {
   const linked = goal?.accountIds ?? [];
   const choices = accounts.filter((a) => !a.archived || linked.includes(a.id));
   const otherGoal = (a: Row) => goals.find((g) => g.id !== id && g.accountIds.includes(a.id));
-  // Only savings Accounts (left out of today's number) can be picked; the one already linked stays pickable so editing never drops it.
+  // Only Savings Accounts (left out of today's number) can be picked; the one already linked stays pickable so editing never drops it.
   const spending = (a: Row) => a.inDaily === 1 && !linked.includes(a.id);
   const pickable = choices.filter((a) => !otherGoal(a) && !spending(a));
   const countsInDaily = accounts.some((a) => accountIds.includes(a.id) && a.inDaily === 1 && !a.archived); // archived ones never count in today's number
@@ -144,10 +144,10 @@ export default function GoalForm() {
             })}
           </Chips>
           {pickable.length === 0 && (
-            <Text style={t.type.bodySmall}>Pick the Account you save in. To use one, open it and switch off &quot;Count in today&apos;s number&quot;, or add a new Account for your savings.</Text>
+            <Text style={t.type.bodySmall}>Goals use a Savings Account. Open an Account and set it to Savings, or add a new one.</Text>
           )}
           {countsInDaily && (
-            <Text style={t.type.bodySmall}>This Account counts in today&apos;s number, so its savings look spendable. You can switch that off in the Account.</Text>
+            <Text style={t.type.bodySmall}>This Account is set to Spending, so its money also counts in today&apos;s number. You can set it to Savings in the Account.</Text>
           )}
         </View>
 

@@ -10,6 +10,10 @@ A personal budget tracker for one person in the Philippines whose money sits in 
 A named place where the user's money sits, of one kind: Cash, GCash, Maya or Bank. The user can have several of each kind.
 _Avoid_: Wallet (reserved for the physical cash wallet), user account, profile
 
+**Spending Account / Savings Account**:
+Every Account is for Spending or for Savings. Today's number counts only Spending Accounts; a goal uses one Savings Account. (In the code: `in_daily` 1 or 0.)
+_Avoid_: Counted Account, "counts toward today's number", in today's number
+
 **Starting balance**:
 The amount in an Account when the user first added it to Kepler. It is not Income.
 _Avoid_: Opening income, initial deposit
