@@ -38,7 +38,7 @@ export default function AboutScreen() {
 
       <Surface style={styles.card}>
         <Label>Your data</Label>
-        <Text style={t.type.body}>Everything stays on this phone, except what Orbi needs to answer you: your totals, your Category and Account names, and any entries it looks up go to Google Gemini. No account. Backups go only where you send them.</Text>
+        <Text style={t.type.body}>Everything stays on this phone, except what Orbi needs to answer you: your totals, your Category and Account names, and any entries it looks up go to Google Gemini. Voice notes and photos you send Orbi go there to be read and aren&apos;t kept. No account. Backups go only where you send them.</Text>
       </Surface>
 
       {LINKS.map((l) => (

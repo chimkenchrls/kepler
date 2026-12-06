@@ -4,7 +4,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 // Small settings live in the database, not AsyncStorage, so a Backup holds them too.
 export type SettingKey = 'last_backup' | 'last_used_account' | 'cycle_kind' | 'cycle_category' | 'allowance_since'
   | 'untracked_expense' | 'untracked_income' | 'quick_log' | 'setup_done' | 'name' | 'theme' | 'app_lock' | 'hide_balances'
-  | 'install_id' | 'orbi_line' | 'orbi_intro_seen';
+  | 'install_id' | 'orbi_line' | 'orbi_intro_seen' | 'orbi_intro_seen_2';
 
 export async function getSetting(db: SQLiteDatabase, key: SettingKey) {
   const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', key);

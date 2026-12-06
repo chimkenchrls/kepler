@@ -43,6 +43,19 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow Kepler to hear what you tell Orbi."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Allow Kepler to scan receipts and payment screens.",
+          "microphonePermission": false
+        }
       ]
     ],
     "backgroundColor": "#09090B"
