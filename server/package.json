@@ -11,6 +11,7 @@
     "@google-cloud/firestore": "^9.4.1",
     "@google/genai": "^3.7.0",
     "@hono/node-server": "^2.1.11",
+    "google-auth-library": "^10.9.1",
     "hono": "^4.13.23"
   },
   "devDependencies": {

@@ -3,6 +3,7 @@ import type { Context } from 'hono';
 import { chatTurn, homeLine } from './turn.ts';
 import { readMedia } from './read.ts';
 import type { Model } from './turn.ts';
+import type { AppCheck } from './appCheck.ts';
 import type { createLimits, Kind } from './limits.ts';
 import type { ChatRequest, ChatResponse, Messages, ReadRequest, Summary } from '../../src/orbi/protocol.ts';
 
@@ -23,7 +24,7 @@ const REFUSALS = {
 const bad = (c: Context, text: string) => c.json({ text }, 400);
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-export function createApp(deps: { model: Model; limits: ReturnType<typeof createLimits> }) {
+export function createApp(deps: { model: Model; limits: ReturnType<typeof createLimits>; appCheck: AppCheck }) {
   const app = new Hono();
   app.get('/health', (c) => c.text('ok'));
 
@@ -40,6 +41,14 @@ export function createApp(deps: { model: Model; limits: ReturnType<typeof create
       if (!isObj(body)) return bad(c, 'That request was not valid.');
       const problem = check(body);
       if (problem) return bad(c, problem);
+      try {
+        if (!(await deps.appCheck({ token: c.req.header('x-integrity-token') ?? '', installId: id, path: c.req.path, body: raw }))) {
+          return c.json({ text: 'Orbi only works in the official Kepler app, on a phone with Google Play.' }, 403);
+        }
+      } catch (err) {
+        console.error('app check failed:', err instanceof Error ? err.message : String(err));
+        return c.json({ text: "I can't check the app right now. Try again in a bit." }, 503);
+      }
       let started;
       try {
         started = await deps.limits.start(id, kind(body));

@@ -24,6 +24,7 @@ const make = (model: Model = reply, refuse?: Reason, kinds: Kind[] = [], gave: n
       },
       spend: async () => {},
     },
+    appCheck: async () => true,
   });
 const post = (app: ReturnType<typeof make>, path: string, body: unknown, headers: Record<string, string> = { 'x-install-id': id }) =>
   app.request(path, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
@@ -106,11 +107,42 @@ test('main refuses to start without a key', () => {
   assert.match(r.stderr, /GEMINI_API_KEY/);
 });
 
+test('main refuses to start on Cloud Run without app certificates', () => {
+  const env = { ...process.env, K_SERVICE: 'x', GEMINI_API_KEY: 'dummy', ORBI_APP_CERTS: '' };
+  const r = spawnSync(process.execPath, ['src/main.ts'], { env, encoding: 'utf8', timeout: 10_000 });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /ORBI_APP_CERTS/);
+});
+
+test('app check: false is 403, a throw is 503, limits and model never called; the exact body, path and header reach it', async () => {
+  const seen: unknown[] = [];
+  let touched = 0;
+  const mk = (appCheck: (r: any) => Promise<boolean>) => createApp({
+    model: async () => { touched++; return reply({} as never); },
+    limits: { start: async () => { touched++; throw new Error('no'); }, spend: async () => {} },
+    appCheck,
+  });
+  const raw = JSON.stringify(chat);
+  const send = (app: ReturnType<typeof mk>, headers: Record<string, string> = {}) =>
+    app.request('/chat', { method: 'POST', headers: { 'x-install-id': id, ...headers }, body: raw });
+  const no = await send(mk(async (r) => { seen.push(r); return false; }), { 'x-integrity-token': 'tok' });
+  assert.equal(no.status, 403);
+  assert.deepEqual(await no.json(), { text: 'Orbi only works in the official Kepler app, on a phone with Google Play.' });
+  assert.deepEqual(seen, [{ token: 'tok', installId: id, path: '/chat', body: raw }]);
+  const down = await send(mk(async () => { throw new Error('google'); }));
+  assert.equal(down.status, 503);
+  assert.deepEqual(await down.json(), { text: "I can't check the app right now. Try again in a bit." });
+  assert.equal(touched, 0);
+  await send(mk(async (r) => { seen.push(r.token); return false; }));
+  assert.equal(seen[1], '');
+});
+
 test('a counting error is 503 and the model is not called', async () => {
   let called = false;
   const app = createApp({
     model: async () => { called = true; return reply({} as never); },
     limits: { start: async () => { throw new Error('store down'); }, spend: async () => {} },
+    appCheck: async () => true,
   });
   const r = await post(app as ReturnType<typeof make>, '/chat', chat);
   assert.equal(r.status, 503);
