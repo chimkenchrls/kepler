@@ -115,6 +115,10 @@ _Avoid_: Query, search, fetch
 One or more Entries Orbi suggests from what the user said, shown as cards. Nothing is saved until the user taps Save, and a Proposal that breaks the same rules as the Add form says why and can be edited.
 _Avoid_: Draft, suggestion, auto-entry
 
+**Goal**:
+Something the user saves toward: a name, a target and maybe a date, with one Savings Account. It starts from ₱0 when made; its progress is what has been added to that Account since.
+_Avoid_: Envelope, pot, jar
+
 **Scan**:
 A photo of a payment screen or receipt the user sends Orbi, which reads it into one line and proposes one Entry. The photo is not kept.
 _Avoid_: OCR, upload

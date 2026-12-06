@@ -43,7 +43,7 @@
   - `export async function saveGoal(db: SQLiteDatabase, goal: Omit<Goal, 'id'> & { id?: string }): Promise<void>` (one transaction: insert at the end of the list or update, then replace its links; sets `updated_at`)
   - `export async function deleteGoal(db: SQLiteDatabase, id: string): Promise<void>`
 
-- [ ] **Step 1: Write the failing migration tests in `src/db/migrations.test.ts`**
+- [x] **Step 1: Write the failing migration tests in `src/db/migrations.test.ts`**
 
 Use the file's `openTestDb()` and run `PRAGMA foreign_keys = ON` first (the app's `migrate` turns it on).
 
@@ -60,12 +60,12 @@ test('a target must be above zero')  // target 0 throws (CHECK)
 
 Update any existing assertion on `SCHEMA_VERSION` / the final `user_version` to 5.
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `npx jest src/db/migrations.test.ts`
 Expected: the new tests FAIL (no `goals` table).
 
-- [ ] **Step 3: Append migration step 5 in `src/db/migrations.ts`**
+- [x] **Step 3: Append migration step 5 in `src/db/migrations.ts`**
 
 ```sql
 CREATE TABLE goals (
@@ -86,14 +86,14 @@ CREATE TABLE goal_accounts (
 
 With the comment `// 5: savings goals. A goal's progress is the balance of its Accounts; an Account belongs to at most one goal.`
 
-- [ ] **Step 4: Implement `src/db/goals.ts` and add `UNION ALL SELECT MAX(updated_at) FROM goals` to `getBackupStatus` in `src/db/backup.ts`**
+- [x] **Step 4: Implement `src/db/goals.ts` and add `UNION ALL SELECT MAX(updated_at) FROM goals` to `getBackupStatus` in `src/db/backup.ts`**
 
-- [ ] **Step 5: Run every check**
+- [x] **Step 5: Run every check**
 
 Run: `npx jest src/db && npx expo lint && npx tsc --noEmit && npm test`
 Expected: all pass.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/db/migrations.ts src/db/migrations.test.ts src/db/goals.ts src/db/backup.ts
@@ -116,7 +116,7 @@ git commit -m "Goals: tables and saving"
   - `export function monthsLeft(todayDate: string, targetDate: string): number` — calendar months from today's month to the target's month (Dec → Jun = 6), at least 1.
   - `export function goalRefusal(form: { name: string; targetText: string; accountIds: readonly string[] }): { ok: true; name: string; target: number } | { ok: false; error: string }`
 
-- [ ] **Step 1: Write the failing tests in `src/rules/goals.test.ts`**
+- [x] **Step 1: Write the failing tests in `src/rules/goals.test.ts`**
 
 ```ts
 describe('goalStatus', () => {
@@ -149,21 +149,21 @@ describe('goalRefusal', () => {
 });
 ```
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `npx jest src/rules/goals.test.ts`
 Expected: FAIL, cannot find `./goals`.
 
-- [ ] **Step 3: Implement `src/rules/goals.ts`**
+- [x] **Step 3: Implement `src/rules/goals.ts`**
 
 `perMonth = Math.ceil((target - saved) / monthsLeft / 100) * 100`. `passed` when `targetDate < todayDate` and not reached. A target of zero or less never reaches `goalRefusal`'s ok path (`parseAmount` without `allowZero`).
 
-- [ ] **Step 4: Run them and see them pass**
+- [x] **Step 4: Run them and see them pass**
 
 Run: `npx jest src/rules/goals.test.ts && npx tsc --noEmit`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/rules/goals.ts src/rules/goals.test.ts
@@ -184,7 +184,7 @@ git commit -m "Goals: progress, per month, and the form's rules"
 - Consumes: `listGoals`, `saveGoal`, `deleteGoal`, `Goal` (Task 1); `goalStatus`, `goalRefusal` (Task 2); `listAccounts` and `currentBalance` (existing).
 - Produces: route `/goals/edit?id=<goalId>` (no `id` = new goal).
 
-- [ ] **Step 1: Build `src/app/goals/edit.tsx`, copying the structure of `src/app/accounts/edit.tsx`**
+- [x] **Step 1: Build `src/app/goals/edit.tsx`, copying the structure of `src/app/accounts/edit.tsx`**
 
 - Header `crumb: id ? 'KEPLER / EDIT GOAL' : 'KEPLER / NEW GOAL'`, `back: true`.
 - Fields: Name (`Input`), Target (₱) (`Input`, `keyboardType="decimal-pad"`), Target date: a row showing "No date" or the date (`dateStamp`) that opens `DateTimePicker` (`mode="date"`, `minimumDate={new Date()}`, no maximum), plus "Clear" when set. Accounts: `Chips` of active Accounts plus Accounts already linked to this goal even if archived (label `"{name} (archived)"`); an Account linked to another goal gets `disabled` and the label `"{name} · {other goal}"`.
@@ -192,7 +192,7 @@ git commit -m "Goals: progress, per month, and the form's rules"
 - Save: `goalRefusal`; on error show it like the Account form (`text(error)`); on ok `saveGoal` then `router.back()`.
 - Editing: **Delete goal** (outline `Pill`) with `Alert.alert('Delete this goal?', 'Your Accounts and Entries stay as they are.', [Cancel, Delete (destructive)])` → `deleteGoal` → `router.back()`.
 
-- [ ] **Step 2: Add the Goals section to `src/app/(tabs)/accounts.tsx`**
+- [x] **Step 2: Add the Goals section to `src/app/(tabs)/accounts.tsx`**
 
 - Load `listGoals` alongside `listAccounts` (same focus reload).
 - Above the Accounts list: `Label` "Goals", then one `Tile` per goal → `router.push({ pathname: '/goals/edit', params: { id } })`. Balances for `goalStatus` come from the loaded Accounts via `currentBalance`, matched by `accountIds`.
@@ -201,19 +201,19 @@ git commit -m "Goals: progress, per month, and the form's rules"
   - `accessibilityLabel` as one sentence of the visible text, hint "Edit goal".
 - Then `Pill` "Add goal" → `/goals/edit`. With no goals, a `Text` hint above it: "Save toward something: pick the Account its money sits in."
 
-- [ ] **Step 3: Run every check**
+- [x] **Step 3: Run every check**
 
 Run: `npx expo lint && npx tsc --noEmit && npm test`
 Expected: all pass.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/app/goals src/app/_layout.tsx "src/app/(tabs)/accounts.tsx"
 git commit -m "Goals: the Goals section and the goal form"
 ```
 
-- [ ] **Step 5: Try it in Expo Go with the user (`npx expo start`)**
+- [x] **Step 5: Try it in Expo Go with the user (`npx expo start`)**
 
 Expected, each checked on the phone:
 - Add goal "Laptop", ₱30,000, a June date, your GSave: the tile shows its balance, the percent, the bar, and "… a month to reach it by June 2027".
@@ -223,7 +223,7 @@ Expected, each checked on the phone:
 - Delete a goal: the Account and its Entries are unchanged.
 - Hide balances: amounts ₱••••, bars and percentages stay. Dark and Light look right.
 
-- [ ] **Step 6: Record it in the docs and commit**
+- [x] **Step 6: Record it in the docs and commit**
 
 - `GLOSSARY.md`: "**Goal**: something the user saves toward: a name, a target and maybe a date, with the Accounts its money sits in. Its progress is those Accounts' balances. _Avoid_: Envelope, pot, jar."
 - `docs/vision.md` → Decided: "**Savings goals** (2026-12-06): a goal is a target (and maybe a date) plus the Accounts its money sits in; progress is their balance, shown at the top of the Accounts tab with a per-month amount when there's a date. One goal per Account; no earmarks inside spending Accounts. Full design: `docs/superpowers/specs/2026-12-06-savings-goals-design.md`."
