@@ -49,7 +49,7 @@ export function OrbiCard() {
   if (!line) return null;
   return (
     <Tile onPress={() => router.push('/orbi')} style={styles.card} accessibilityHint="Opens Orbi">
-      <Orbi mood={line.mood} size={46} />
+      <Orbi mood={line.mood} size={64} />
       <Text style={[t.type.bodySmall, styles.text]}>{lineText(line, current, hideBalances)}</Text>
       <ChevronRight size={16} color={t.colors.muted} />
     </Tile>
