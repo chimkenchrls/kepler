@@ -69,7 +69,7 @@ function ThemedStack() {
           <Stack screenOptions={{ headerTitleStyle: { fontFamily: fonts.semibold }, contentStyle: { backgroundColor: colors.bg } }}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="entry" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
-            <Stack.Screen name="settings" options={{ headerShown: false }} />
+            <Stack.Screen name="settings" options={{ headerShown: false, animation: 'ios_from_right' }} />
             <Stack.Screen name="spending" options={{ headerShown: false }} />
             <Stack.Screen name="orbi" options={{ headerShown: false }} />
             <Stack.Screen name="setup" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
