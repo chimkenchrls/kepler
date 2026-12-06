@@ -6,9 +6,12 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ACCOUNT_KINDS } from '../../components/accountKinds';
 import { Screen } from '../../components/Screen';
-import { Label, Pill, Surface, Tag, Tile, PRESSED } from '../../components/ui';
+import { Label, Pill, ProgressTrack, Surface, Tag, Tile, PRESSED } from '../../components/ui';
 import { listAccounts, unarchiveAccount } from '../../db/accounts';
+import { type Goal, listGoals } from '../../db/goals';
 import { currentBalance } from '../../rules/balance';
+import { monthLabel, today } from '../../rules/dates';
+import { goalStatus } from '../../rules/goals';
 import { fonts, radii, space, type Theme } from '../../theme';
 import { useAmounts, useStyles, useTheme } from '../../prefs';
 
@@ -20,8 +23,9 @@ export default function AccountsScreen() {
   const { amount, label } = useAmounts();
   const db = useSQLiteContext();
   const [rows, setRows] = useState<Row[] | null>(null);
+  const [goals, setGoals] = useState<Goal[]>([]);
   const [showArchived, setShowArchived] = useState(false);
-  const load = useCallback(() => listAccounts(db).then(setRows), [db]);
+  const load = useCallback(() => Promise.all([listAccounts(db), listGoals(db)]).then(([r, g]) => { setRows(r); setGoals(g); }), [db]);
 
   // Reload every time the screen comes back into view, e.g. after saving the form.
   useFocusEffect(useCallback(() => { load(); }, [load]));
@@ -32,6 +36,7 @@ export default function AccountsScreen() {
   const accounts = rows.filter((a) => !a.archived);
   const archived = rows.filter((a) => a.archived);
   const total = accounts.reduce((sum, a) => sum + currentBalance(a), 0);
+  const todayDate = today();
 
   return (
     <Screen header={{ title: 'Accounts' }}>
@@ -42,6 +47,35 @@ export default function AccountsScreen() {
           </Text>
         </Surface>
 
+      <Label>Goals</Label>
+      {goals.map((g) => {
+        const s = goalStatus(g, rows.filter((a) => g.accountIds.includes(a.id)).map(currentBalance), todayDate);
+        // Shown with amount(), read aloud with label(), so Hide balances covers both.
+        const lineWith = (money: (centavos: number) => string) => s.noAccounts ? 'Pick an Account for this goal'
+          : s.reached ? `Reached! ${money(s.saved)} saved`
+          : s.perMonth !== null ? `${money(s.perMonth)} a month to reach it by ${monthLabel(s.byMonth!)}`
+          : s.passed ? 'Target date passed' : null;
+        const line = lineWith(amount);
+        const spoken = lineWith(label);
+        const sentence = s.noAccounts ? `${g.name}. ${spoken}.`
+          : `${g.name}, ${label(s.saved)} of ${label(g.target)}, ${s.percent}.${spoken ? ` ${spoken}.` : ''}`;
+        return (
+          <Tile key={g.id} style={styles.goal} onPress={() => router.push({ pathname: '/goals/edit', params: { id: g.id } })} accessibilityLabel={sentence} accessibilityHint="Edit goal">
+            <Text style={styles.name} numberOfLines={1}>{g.name}</Text>
+            {!s.noAccounts && (
+              <>
+                <Text style={styles.amount}>{amount(s.saved)} of {amount(g.target)} · {s.percent}</Text>
+                <ProgressTrack fraction={s.fraction} height={4} />
+              </>
+            )}
+            {line && <Text style={t.type.bodySmall}>{line}</Text>}
+          </Tile>
+        );
+      })}
+      {goals.length === 0 && <Text style={t.type.bodySmall}>Save toward something: pick the Account its money sits in.</Text>}
+      <Pill label="Add goal" variant="outline" onPress={() => router.push('/goals/edit')} />
+
+      <Label>Accounts</Label>
       {accounts.map((a) => {
         const balance = currentBalance(a);
         return (
@@ -95,6 +129,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   heroAmount: { lineHeight: 64 },
   danger: { color: t.colors.danger },
   tile: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  goal: { gap: 8 },
   tileText: { flex: 1, gap: 6 },
   tag: { alignSelf: 'flex-start' },
   name: { fontFamily: fonts.semibold, fontSize: 18, letterSpacing: -0.5, color: t.colors.text },

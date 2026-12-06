@@ -74,6 +74,7 @@ function ThemedStack() {
             <Stack.Screen name="orbi" options={{ headerShown: false }} />
             <Stack.Screen name="setup" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
             <Stack.Screen name="accounts/edit" options={{ headerShown: false }} />
+            <Stack.Screen name="goals/edit" options={{ headerShown: false }} />
             <Stack.Screen name="categories/edit" options={{ headerShown: false }} />
           </Stack>
         </LockGate>
