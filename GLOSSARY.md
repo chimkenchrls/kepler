@@ -110,3 +110,7 @@ _Avoid_: Query, search, fetch
 **Proposal**:
 One or more Entries Orbi suggests from what the user said, shown as cards. Nothing is saved until the user taps Save, and a Proposal that breaks the same rules as the Add form says why and can be edited.
 _Avoid_: Draft, suggestion, auto-entry
+
+**Scan**:
+A photo of a payment screen or receipt the user sends Orbi, which reads it into one line and proposes one Entry. The photo is not kept.
+_Avoid_: OCR, upload

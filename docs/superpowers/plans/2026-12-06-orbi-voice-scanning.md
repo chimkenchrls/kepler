@@ -50,7 +50,7 @@
 - Produces, in `server/src/prompt.ts`: `READ_TOOL: Tool`, `READ_VOICE: string`, `READ_PHOTO: string`
 - Route: `POST /read`, body `ReadRequest`, answers `ReadResponse`, or `{ text }` with 400/429/502/503 like `/chat`.
 
-- [ ] **Step 1: Write the failing tests in `server/src/read.test.ts`**
+- [x] **Step 1: Write the failing tests in `server/src/read.test.ts`**
 
 Use a fake `Model` that records the request it gets and returns a `read` call:
 
@@ -70,19 +70,19 @@ test('no read call or blank text gives empty text', ...)
   // steps: [] → { text: '' };  read({ text: '   ' }) → { text: '' }
 ```
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `cd server && node --test src/read.test.ts`
 Expected: FAIL, cannot find `./read.ts`.
 
-- [ ] **Step 3: Add the types to `src/orbi/protocol.ts`, then `READ_TOOL`, `READ_VOICE`, `READ_PHOTO` to `server/src/prompt.ts`, then `readMedia` in `server/src/read.ts`**
+- [x] **Step 3: Add the types to `src/orbi/protocol.ts`, then `READ_TOOL`, `READ_VOICE`, `READ_PHOTO` to `server/src/prompt.ts`, then `readMedia` in `server/src/read.ts`**
 
 - `READ_TOOL`: `{ type: 'function', name: 'read', description: 'Give what you heard or read. Empty text if nothing usable.', parameters: { type: 'object', properties: { text: str }, required: ['text'] } }`. The model wrapper forces `tool_choice: 'any'`, so a tool is how plain text comes back, matching `homeLine`.
 - `READ_VOICE`: write down exactly what was said, Taglish kept as spoken, number words as digits ("pamasahe kwarenta" → "pamasahe 40"). Don't answer, translate or add anything. Empty text for silence or noise.
 - `READ_PHOTO`: one line: what it is (GCash payment, Maya payment, received money, Send Money, Cash In, bank transfer, receipt), which way the money went (out, in, or moved), the other side (who was paid, who sent it, or the source and destination app or bank), the total, any fee, the date as YYYY-MM-DD if shown, and the payment method if shown (GCash, Maya, a bank's name, card, cash). The total only, not line items. Empty text if it isn't a payment screen or receipt, or can't be read.
 - `readMedia`: one `model()` call, input `[{ type: 'user_input', content: [{ type: 'text', text: 'Read this.' }, { type: kind === 'voice' ? 'audio' : 'image', data, mime_type }] }]`. Map `audio/mp4` and `audio/x-m4a` to `audio/m4a`. Text comes from the first `function_call` named `read`.
 
-- [ ] **Step 4: Add the scan rules to `SYSTEM` in `server/src/prompt.ts`**
+- [x] **Step 4: Add the scan rules to `SYSTEM` in `server/src/prompt.ts`**
 
 Append after the existing lines, verbatim in meaning:
 
@@ -93,12 +93,12 @@ Money in: income to that Account. Money moved between two of the user's own Acco
 Use the date from the photo when there is one, else today.
 ```
 
-- [ ] **Step 5: Run the read tests and see them pass**
+- [x] **Step 5: Run the read tests and see them pass**
 
 Run: `cd server && node --test src/read.test.ts`
 Expected: PASS.
 
-- [ ] **Step 6: Write the failing route tests in `server/src/app.test.ts`**
+- [x] **Step 6: Write the failing route tests in `server/src/app.test.ts`**
 
 Reuse `make`, `post`, `id`. Add a model returning `read({ text: 'GCash payment: ₱250 to Jollibee' })`.
 
@@ -116,21 +116,21 @@ test('chat still refuses bodies over 200 KB', ...)         // keep the existing 
 
 Allowed types: voice `audio/m4a`, `audio/mp4`, `audio/x-m4a`, `audio/aac`; photo `image/jpeg`, `image/png`, `image/webp`, `image/heic`.
 
-- [ ] **Step 7: Run them and see the new ones fail**
+- [x] **Step 7: Run them and see the new ones fail**
 
 Run: `cd server && node --test src/app.test.ts`
 Expected: the `read …` tests FAIL with 404; the old tests pass.
 
-- [ ] **Step 8: Add `maxBody` to the shared gate and the `/read` route in `server/src/app.ts`**
+- [x] **Step 8: Add `maxBody` to the shared gate and the `/read` route in `server/src/app.ts`**
 
 `guarded(run, check, maxBody = MAX_BODY)`. `/read` passes `10_000_000` and a check for kind, type allowlist and a non-empty string `data`, then runs `readMedia(deps.model, body as ReadRequest)`.
 
-- [ ] **Step 9: Run all server checks**
+- [x] **Step 9: Run all server checks**
 
 Run: `cd server && npm test && npm run typecheck`
 Expected: all pass, no type errors.
 
-- [ ] **Step 10: Commit**
+- [x] **Step 10: Commit**
 
 ```bash
 git add src/orbi/protocol.ts server/src/read.ts server/src/read.test.ts server/src/prompt.ts server/src/app.ts server/src/app.test.ts
@@ -156,7 +156,7 @@ git commit -m "Orbi server: /read turns a voice note or photo into text"
   - `export const UNREADABLE = "I couldn't make that out. Try again?"`
   - `ChatMessage` gains `image?: string` (a local file URI).
 
-- [ ] **Step 1: Write the failing tests in `src/orbi/read.test.ts`**
+- [x] **Step 1: Write the failing tests in `src/orbi/read.test.ts`**
 
 ```ts
 it('returns the text the server read')        // post resolves { ok: true, data: { text: 'pamasahe 40' } } → { ok: true, text: 'pamasahe 40' }; post called with ('/read', media)
@@ -174,19 +174,19 @@ it('gives /read 90 seconds before timing out')  // jest fake timers; fetch never
   // advancing 30_000 ms has not aborted '/read'; advancing to 90_000 ms resolves { ok: false, text: 'Orbi is taking too long. Try again?' }
 ```
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `npx jest src/orbi`
 Expected: FAIL, cannot find `./read`; the timeout test fails at 30 s.
 
-- [ ] **Step 3: Implement `src/orbi/read.ts`, the path-based timeout in `src/orbi/client.ts`, and `image?: string` on `ChatMessage`**
+- [x] **Step 3: Implement `src/orbi/read.ts`, the path-based timeout in `src/orbi/client.ts`, and `image?: string` on `ChatMessage`**
 
-- [ ] **Step 4: Run them and see them pass**
+- [x] **Step 4: Run them and see them pass**
 
 Run: `npx jest src/orbi && npx tsc --noEmit`
 Expected: PASS, no type errors.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/orbi/client.ts src/orbi/client.test.ts src/orbi/read.ts src/orbi/read.test.ts src/orbi/chat.ts
@@ -212,12 +212,12 @@ git commit -m "Orbi app: read voice notes and photos through the server"
   - `export async function fileToBase64(uri: string): Promise<string>` in `src/orbi/media.ts` (reads with `expo-file-system`'s `File`, then deletes the file)
   - `export function useVoice(onRecorded: (data: string) => void): { recording: boolean; seconds: number; start(): Promise<'ok' | 'denied'>; finish(): Promise<'sent' | 'short'>; cancel(): Promise<void> }` in `src/orbi/useVoice.ts`
 
-- [ ] **Step 1: Install the two modules and add their config**
+- [x] **Step 1: Install the two modules and add their config**
 
 Run: `npx expo install expo-audio expo-image-picker`
 In `app.json` plugins add `["expo-audio", { "microphonePermission": "Allow Kepler to hear what you tell Orbi." }]` and `["expo-image-picker", { "cameraPermission": "Allow Kepler to scan receipts and payment screens.", "microphonePermission": false }]`. Expo Go ignores these; the development build will need them.
 
-- [ ] **Step 2: Write the failing tests in `src/orbi/media.test.ts`**
+- [x] **Step 2: Write the failing tests in `src/orbi/media.test.ts`**
 
 `jest.mock('expo-image-picker')` and `jest.mock('expo-file-system')`.
 
@@ -229,21 +229,21 @@ it('asks the picker for compressed base64 images')     // launch called with exp
 it('reads a recording as base64 and deletes it')       // File mock: base64() → 'QUJD'; result 'QUJD'; delete called once
 ```
 
-- [ ] **Step 3: Run them and see them fail**
+- [x] **Step 3: Run them and see them fail**
 
 Run: `npx jest src/orbi/media.test.ts`
 Expected: FAIL, cannot find `./media`.
 
-- [ ] **Step 4: Implement `src/orbi/media.ts`**
+- [x] **Step 4: Implement `src/orbi/media.ts`**
 
 Check the v58 image picker and file system docs for exact names first (Global Constraints).
 
-- [ ] **Step 5: Run them and see them pass**
+- [x] **Step 5: Run them and see them pass**
 
 Run: `npx jest src/orbi/media.test.ts`
 Expected: PASS.
 
-- [ ] **Step 6: Implement `useVoice` in `src/orbi/useVoice.ts`**
+- [x] **Step 6: Implement `useVoice` in `src/orbi/useVoice.ts`**
 
 - Recorder: `useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, numberOfChannels: 1, bitRate: 64000 })` (check fields in the v58 audio docs). Before recording: `requestRecordingPermissionsAsync()`, then `setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true })`, `prepareToRecordAsync()`, `record()`.
 - `seconds` comes from `useAudioRecorderState(recorder).durationMillis`.
@@ -251,7 +251,7 @@ Expected: PASS.
 - At 60 s it calls `finish()` itself.
 - `cancel()`: stop and delete the file.
 
-- [ ] **Step 7: Change `src/app/orbi.tsx`**
+- [x] **Step 7: Change `src/app/orbi.tsx`**
 
 - Split the body of `send()` after the user bubble into `ask(message: string)`: the `sendToOrbi` call, history, Orbi's message, and the `waiting` flag. Typed send keeps its behaviour.
 - New `readThenAsk(media: ReadRequest, image?: string)`: sets `waiting`, calls `readMedia(makePost(installId), media)`. On failure, push Orbi's worried line and **keep the box's text**. On success, push `{ from: 'you', text: reading, image }`. For a photo, clear the box and `ask(photoMessage(reading, caption))`; for voice, `ask(reading)`.
@@ -261,16 +261,16 @@ Expected: PASS.
 - Your bubble shows `m.image` as an `Image` (about 160 wide, `radii.card`) above the text when set.
 - Intro: check and set `'orbi_intro_seen_2'` instead of `'orbi_intro_seen'` (add it to `SettingKey`). New `INTRO`: "Hi! I'm Orbi. To help you, I send your totals, your Category and Account names, and any entries I look up to Google Gemini. Voice notes and photos go there too, just to be read, and aren't kept. Ask me anything, tell me what you spent, or hold 🎤 or tap 📷."
 
-- [ ] **Step 8: Update "Your data" in `src/app/settings/about.tsx`**
+- [x] **Step 8: Update "Your data" in `src/app/settings/about.tsx`**
 
 "Everything stays on this phone, except what Orbi needs to answer you: your totals, your Category and Account names, and any entries it looks up go to Google Gemini. Voice notes and photos you send Orbi go there to be read and aren't kept. No account. Backups go only where you send them."
 
-- [ ] **Step 9: Run every app check**
+- [x] **Step 9: Run every app check**
 
 Run: `npx expo lint && npx tsc --noEmit && npm test && npx expo-doctor`
 Expected: all pass. `expo-doctor` reports no incompatible versions.
 
-- [ ] **Step 10: Commit**
+- [x] **Step 10: Commit**
 
 ```bash
 git add package.json package-lock.json app.json src/orbi/media.ts src/orbi/media.test.ts src/orbi/useVoice.ts src/app/orbi.tsx src/db/settings.ts src/app/settings/about.tsx
@@ -284,12 +284,12 @@ git commit -m "Orbi: hold to talk and scan receipts in the chat"
 **Files:**
 - Modify: `docs/vision.md` (Decided entry), `CLAUDE.md` (current phase line), `GLOSSARY.md` (add **Scan**)
 
-- [ ] **Step 1: Deploy the server**
+- [x] **Step 1: Deploy the server**
 
 Run: `npm run deploy`
 Expected: a new Cloud Run revision, and `curl -s "$EXPO_PUBLIC_ORBI_URL/health"` prints `ok`.
 
-- [ ] **Step 2: Try it in Expo Go with the user (`npx expo start`)**
+- [x] **Step 2: Try it in Expo Go with the user (`npx expo start`)**
 
 Expected, each one checked on the phone:
 - Holding 🎤 and saying "pamasahe 40, ulam 85" shows that transcript in your bubble, then two cards.
@@ -303,13 +303,13 @@ Expected, each one checked on the phone:
 - 🎤 and 📷 do nothing while Orbi shows the thinking face.
 - The new intro shows once.
 
-- [ ] **Step 3: Record the decision in the docs**
+- [x] **Step 3: Record the decision in the docs**
 
 - `docs/vision.md` → Decided: "**Orbi voice and scanning** (2026-12-06): hold to talk or scan a payment screen or receipt; a `/read` route turns it into text that goes through the normal chat; one card per receipt, money in and transfers included; nothing kept. Full design: `docs/superpowers/specs/2026-12-06-orbi-voice-scanning-design.md`."
 - `CLAUDE.md` current phase line: Orbi part 2 (voice and scanning) is built; next is Phase 4, then the development build.
 - `GLOSSARY.md` under Orbi: "**Scan**: a photo of a payment screen or receipt the user sends Orbi, which reads it into one line and proposes one Entry. The photo is not kept. _Avoid_: OCR, upload."
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add docs/vision.md CLAUDE.md GLOSSARY.md
