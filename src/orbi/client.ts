@@ -1,15 +1,17 @@
 import type { Refusal } from './protocol';
 
-export type Post = <T>(path: '/chat' | '/home-line', body: unknown) => Promise<{ ok: true; data: T } | { ok: false; text: string }>;
+type Path = '/chat' | '/home-line' | '/read';
+export type Post = <T>(path: Path, body: unknown) => Promise<{ ok: true; data: T } | { ok: false; text: string }>;
 
 const TIMEOUT_MS = 30000;
+const READ_TIMEOUT_MS = 90000; // a photo on slow mobile data takes a while to upload
 
 export function makePost(installId: string): Post {
-  return async <T>(path: '/chat' | '/home-line', body: unknown) => {
+  return async <T>(path: Path, body: unknown) => {
     const base = process.env.EXPO_PUBLIC_ORBI_URL;
     if (!base) return { ok: false as const, text: "Orbi isn't set up yet." };
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    const timer = setTimeout(() => controller.abort(), path === '/read' ? READ_TIMEOUT_MS : TIMEOUT_MS);
     try {
       const res = await fetch(base + path, {
         method: 'POST',

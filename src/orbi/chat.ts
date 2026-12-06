@@ -41,7 +41,7 @@ export async function sendToOrbi(
   return { ok: true, history, turn: { type: 'reply', mood: 'worried', text: 'I got lost in my own orbit. Can you ask that another way?' } };
 }
 
-export type ChatMessage = { from: 'you' | 'orbi'; text: string; mood?: Mood; entries?: ProposedEntry[] };
+export type ChatMessage = { from: 'you' | 'orbi'; text: string; mood?: Mood; entries?: ProposedEntry[]; image?: string }; // image: a local file URI
 
 /** What the chat shows for a finished send: Orbi's reply or proposal, or a worried line on failure. */
 export function toMessage(sent: Sent): ChatMessage {
