@@ -17,7 +17,7 @@ import { type EntryRow, listEntries } from '../../db/entries';
 import { type AccountTotals, currentBalance } from '../../rules/balance';
 import { everythingElse, lineFill, type MonthSpending, overLines } from '../../rules/budget';
 import type { Daily } from '../../rules/daily';
-import { dateStamp, monthOf, monthRange, today } from '../../rules/dates';
+import { dateStamp, greeting, monthOf, monthRange, today } from '../../rules/dates';
 import { fonts, radii, space, type Theme } from '../../theme';
 import { useAmounts, usePrefs, useStyles, useTheme } from '../../prefs';
 
@@ -42,7 +42,6 @@ const HERO_TEXT = {
 
 /** The bento: the key number first, then what's over, the Accounts, the fastest way to log, and this month. */
 export default function HomeScreen() {
-  const styles = useStyles(makeStyles);
   const db = useSQLiteContext();
   const { name } = usePrefs();
   const [home, setHome] = useState<Home | null>(null);
@@ -70,7 +69,7 @@ export default function HomeScreen() {
   // The greeting is the title (the hero already says TODAY). It draws at once; the tiles join it when the data is in,
   // so the screen never flashes blank.
   return (
-    <Screen header={{ title: name ? `Hi, ${name}` : 'Hi there', right: <Text style={styles.date}>{dateStamp(home?.date ?? today())}</Text> }}>
+    <Screen header={{ title: greeting(name ?? ''), kicker: dateStamp(home?.date ?? today()) }}>
       {home && <HomeTiles home={home} />}
     </Screen>
   );
@@ -269,7 +268,6 @@ function AccountsTile({ accounts }: { accounts: (Account & AccountTotals)[] }) {
 }
 
 const makeStyles = (t: Theme) => StyleSheet.create({
-  date: { ...t.type.label, letterSpacing: 0.88 },
   stack: { gap: 12 },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   hero: { gap: 18, padding: space.heroPad, borderRadius: radii.hero, backgroundImage: t.heroBackground },

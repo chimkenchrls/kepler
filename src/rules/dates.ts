@@ -81,3 +81,10 @@ export function dayStamp(date: string, todayDate: string): string {
 export function dateStamp(date: string): string {
   return `${WEEKDAYS[toLocalDate(date).getDay()]} · ${date.slice(8, 10)}.${date.slice(5, 7)}.${date.slice(0, 4)}`;
 }
+
+/** The Home title: "Good morning, Charles!" Morning from 5 AM, afternoon from noon, evening from 6 PM. */
+export function greeting(name: string, now: Date = new Date()): string {
+  const hour = now.getHours();
+  const part = hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 18 ? 'afternoon' : 'evening';
+  return name ? `Good ${part}, ${name}!` : `Good ${part}!`;
+}

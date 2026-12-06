@@ -20,7 +20,7 @@ import { Label, Tile, PRESSED } from './ui';
  * A form (`crumb`): one compact row: a back arrow (`back`), `left` (e.g. a close button) or the logo, then the crumb.
  * No gear or bell there, so a stray tap can't throw away what you typed.
  */
-type Header = { title: string; back?: string; right?: React.ReactNode } | { crumb: string; back?: boolean; left?: React.ReactNode };
+type Header = { title: string; back?: string; kicker?: string; right?: React.ReactNode } | { crumb: string; back?: boolean; left?: React.ReactNode };
 
 /**
  * A themed screen: glow background, scrolling content under a solid top bar, and the grain on top.
@@ -144,8 +144,8 @@ function BellButton() {
   );
 }
 
-/** A main screen's own header, the first thing in its scroll: `← {back}`, then the title and `right`. */
-function ScreenHeader({ title, back, right }: { title: string; back?: string; right?: React.ReactNode }) {
+/** A main screen's own header, the first thing in its scroll: `← {back}` or a `kicker` label, then the title and `right`. */
+function ScreenHeader({ title, back, kicker, right }: { title: string; back?: string; kicker?: string; right?: React.ReactNode }) {
   const t = useTheme();
   const styles = useStyles(makeStyles);
   return (
@@ -156,8 +156,10 @@ function ScreenHeader({ title, back, right }: { title: string; back?: string; ri
           <Text style={t.type.label}>{back}</Text>
         </Pressable>
       )}
+      {kicker !== undefined && <Text style={t.type.label}>{kicker}</Text>}
       <View style={styles.titleRow}>
-        <Text style={[t.type.title, styles.title]} numberOfLines={1} accessibilityRole="header">{title}</Text>
+        {/* A title too long for one line shrinks to fit instead of being cut off. */}
+        <Text style={[t.type.title, styles.title]} numberOfLines={1} adjustsFontSizeToFit accessibilityRole="header">{title}</Text>
         {right}
       </View>
     </View>

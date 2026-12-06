@@ -1,4 +1,4 @@
-import { addDays, addMonths, dateStamp, dayStamp, isFuture, isMonth, monthLabel, monthName, monthOf, monthRange, today } from './dates';
+import { addDays, addMonths, dateStamp, dayStamp, greeting, isFuture, isMonth, monthLabel, monthName, monthOf, monthRange, today } from './dates';
 
 describe('today', () => {
   test('is the phone’s local calendar date, ending at midnight', () => {
@@ -92,5 +92,17 @@ describe('isMonth', () => {
     expect(isMonth('2026-00')).toBe(false);
     expect(isMonth('abc')).toBe(false);
     expect(isMonth(undefined)).toBe(false);
+  });
+});
+
+describe('greeting', () => {
+  test('follows the time of day, with the name when there is one', () => {
+    expect(greeting('Charles', new Date(2026, 11, 6, 5, 0))).toBe('Good morning, Charles!');
+    expect(greeting('Charles', new Date(2026, 11, 6, 11, 59))).toBe('Good morning, Charles!');
+    expect(greeting('Charles', new Date(2026, 11, 6, 12, 0))).toBe('Good afternoon, Charles!');
+    expect(greeting('Charles', new Date(2026, 11, 6, 17, 59))).toBe('Good afternoon, Charles!');
+    expect(greeting('Charles', new Date(2026, 11, 6, 18, 0))).toBe('Good evening, Charles!');
+    expect(greeting('Charles', new Date(2026, 11, 6, 4, 59))).toBe('Good evening, Charles!');
+    expect(greeting('', new Date(2026, 11, 6, 9, 0))).toBe('Good morning!');
   });
 });
