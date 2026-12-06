@@ -46,7 +46,7 @@
 - Produces, in `src/db/spending.ts`:
   - `export async function loadSpending(db: SQLiteDatabase, month: string): Promise<{ entries: EntryRow[]; fees: FeesCategory }>` (`listEntries(db, monthRange(month))` and `SELECT id, name, icon FROM categories WHERE built_in = 1`)
 
-- [ ] **Step 1: Write the failing tests in `src/rules/spending.test.ts`**
+- [x] **Step 1: Write the failing tests in `src/rules/spending.test.ts`**
 
 Build `EntryRow`s with a small helper (see `src/rules/orbi.test.ts` for the shape). Fees = `{ id: 'fees', name: 'Fees', icon: 'fees' }`.
 
@@ -82,21 +82,21 @@ describe('topShares', () => {
 });
 ```
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `npx jest src/rules/spending.test.ts`
 Expected: FAIL, cannot find `./spending`.
 
-- [ ] **Step 3: Implement `src/rules/spending.ts`, then `loadSpending` in `src/db/spending.ts`**
+- [x] **Step 3: Implement `src/rules/spending.ts`, then `loadSpending` in `src/db/spending.ts`**
 
 Group by `e.kind === 'transfer' ? fees.id : e.categoryId`, counting Expense amounts and Transfer fees only (the rule in `spentIn`). A line's name and icon come from its Entries, or from `fees` for the Fees id.
 
-- [ ] **Step 4: Run them and see them pass**
+- [x] **Step 4: Run them and see them pass**
 
 Run: `npx jest src/rules/spending.test.ts && npx tsc --noEmit`
 Expected: PASS, no type errors.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/rules/spending.ts src/rules/spending.test.ts src/db/spending.ts
@@ -118,11 +118,11 @@ git commit -m "Where it went: count a month's spending by Category"
   - Route `/spending?month=YYYY-MM` (Where it went) and `/spending/[categoryId]?month=YYYY-MM` (drill-down).
   - `EntryItem` gains `spent?: number` (centavos): when set, the row's amount shows `amount(-spent)` instead of its signed amount. The Entries tab passes nothing and is unchanged.
 
-- [ ] **Step 1: Add the layout and register it**
+- [x] **Step 1: Add the layout and register it**
 
 `src/app/spending/_layout.tsx` is a copy of `src/app/settings/_layout.tsx`'s `Stack` (no `unstable_settings` anchor needed). In `src/app/_layout.tsx` add `<Stack.Screen name="spending" options={{ headerShown: false }} />` next to `settings`.
 
-- [ ] **Step 2: Build `src/app/spending/index.tsx` (Where it went)**
+- [x] **Step 2: Build `src/app/spending/index.tsx` (Where it went)**
 
 - `month` from `useLocalSearchParams` (default: current month), kept in state so the header's `MonthSwitcher` can change it.
 - `Screen header={{ title: 'Where it went', back: 'BACK', right: <MonthSwitcher … /> }}`.
@@ -131,21 +131,21 @@ git commit -m "Where it went: count a month's spending by Category"
 - Each line: one `Pressable` row with `CategoryIcon`, name, `amount(line.amount) · percent(line.share)`, a chevron, and a bar `amount / lines[0].amount` wide (4–6 px high, `t.colors.text` fill on `t.colors.line` track). `accessibilityLabel`: `` `${name}, ${label(amount)}, ${percent(share)} of spending` ``, `accessibilityHint` "Shows its entries". Press → `router.push({ pathname: '/spending/[categoryId]', params: { categoryId, month } })`.
 - No spending: a `Surface` with "No spending in {monthLabel(month)}."
 
-- [ ] **Step 3: Build `src/app/spending/[categoryId].tsx` (drill-down)**
+- [x] **Step 3: Build `src/app/spending/[categoryId].tsx` (drill-down)**
 
 - `categoryId` and `month` from params. Same focus-reload pattern.
 - Title: the Category's name (from the line, or from `fees` for the Fees id, or the first Entry); `back: 'BACK'`; under the header a `Surface` with "{monthLabel(month)}" and the Category's total.
 - Rows: `entriesIn(entries, categoryId, fees.id)` in one `Surface` card with `EntryItem` (`divider={i > 0}`), passing `spent={e.fee ?? undefined}` for Transfers.
 - Empty (the last Entry was edited away): "Nothing in this Category in {monthLabel(month)}."
 
-- [ ] **Step 4: Add `spent?: number` to `EntryItem`**
+- [x] **Step 4: Add `spent?: number` to `EntryItem`**
 
-- [ ] **Step 5: Run every check**
+- [x] **Step 5: Run every check**
 
 Run: `npx expo lint && npx tsc --noEmit && npm test`
 Expected: all pass.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/app/spending src/app/_layout.tsx src/components/EntryItem.tsx
@@ -163,28 +163,28 @@ git commit -m "Where it went: the screen and each Category's entries"
 **Interfaces:**
 - Consumes: `loadSpending`, `whereItWent`, `topShares` from Task 1; the `/spending` route from Task 2.
 
-- [ ] **Step 1: Load the lines with the Budget tab's data**
+- [x] **Step 1: Load the lines with the Budget tab's data**
 
 In `load`, also `loadSpending(db, month)` and keep `whereItWent(...).lines` in state (same `Promise.all`).
 
-- [ ] **Step 2: Add a `WhereItWentTile` in `src/app/(tabs)/budget.tsx`**
+- [x] **Step 2: Add a `WhereItWentTile` in `src/app/(tabs)/budget.tsx`**
 
 - A `Tile` (from `ui.tsx`) with `Label` "Where it went", the `topShares(lines)` text, and a chevron; press → `router.push({ pathname: '/spending', params: { month } })`. `accessibilityLabel` "Where it went: " + the shares.
 - Rendered only when `lines.length > 0`, in three places: right after `<Hero …/>`; after the form's Save row when `openForm?.kind === 'budget' && budget === null`; right after the "No Monthly budget in …" `Surface`.
 
-- [ ] **Step 3: Run every check**
+- [x] **Step 3: Run every check**
 
 Run: `npx expo lint && npx tsc --noEmit && npm test`
 Expected: all pass.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add "src/app/(tabs)/budget.tsx"
 git commit -m "Where it went: open it from the Budget tab"
 ```
 
-- [ ] **Step 5: Try it in Expo Go with the user (`npx expo start`)**
+- [x] **Step 5: Try it in Expo Go with the user (`npx expo start`)**
 
 Expected, each checked on the phone:
 - The Budget tile shows the top three shares; tapping it opens Where it went on that month.
@@ -196,7 +196,7 @@ Expected, each checked on the phone:
 - Hide balances shows ₱•••• but keeps the percentages and bars.
 - Dark and Light both look right.
 
-- [ ] **Step 6: Record it in the docs and commit**
+- [x] **Step 6: Record it in the docs and commit**
 
 - `docs/vision.md` → Decided: "**Where it went** (2026-12-06): Phase 4's first chart, a screen of one month's spending by Category, biggest first, with each Category's Entries a tap away, opened from the Budget tab; counted the same way as the Budget tab. Full design: `docs/superpowers/specs/2026-12-06-where-it-went-design.md`."
 - `CLAUDE.md` current phase line: Where it went is built; the rest of Phase 4 (reminders, goals, export) next, one at a time.
