@@ -54,3 +54,23 @@ test('a failing decode throws', async () => {
   const check = createAppCheck(async () => { throw new Error('google down'); }, [CERT], () => NOW);
   await assert.rejects(check(req), /google down/);
 });
+
+import { googleDecode } from './appCheck.ts';
+const fake = (status: number, data: unknown) => {
+  const calls: any[] = [];
+  return { calls, decode: googleDecode(async (o) => { calls.push(o); return { status, data }; }) };
+};
+test('googleDecode posts integrityToken to the package URL and returns the payload', async () => {
+  const f = fake(200, { tokenPayloadExternal: { requestDetails: {} } });
+  assert.deepEqual(await f.decode('tok'), { requestDetails: {} });
+  assert.equal(f.calls[0].url, 'https://playintegrity.googleapis.com/v1/com.chimkenchrls.kepler:decodeIntegrityToken');
+  assert.deepEqual(f.calls[0].data, { integrityToken: 'tok' });
+});
+test('googleDecode: 400 is null, 2xx without a payload is null', async () => {
+  assert.equal(await fake(400, { error: { message: 'bad' } }).decode('t'), null);
+  assert.equal(await fake(200, {}).decode('t'), null);
+});
+test('googleDecode: other statuses throw (the real client rejects them via validateStatus)', async () => {
+  const decode = googleDecode(async (o) => { assert.equal(o.validateStatus(503), false); assert.equal(o.validateStatus(400), true); throw new Error('503'); });
+  await assert.rejects(decode('t'), /503/);
+});

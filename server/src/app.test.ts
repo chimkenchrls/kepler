@@ -114,6 +114,13 @@ test('main refuses to start on Cloud Run without app certificates', () => {
   assert.match(r.stderr, /ORBI_APP_CERTS/);
 });
 
+test('main refuses to start in production without app certificates', () => {
+  const env = { ...process.env, NODE_ENV: 'production', K_SERVICE: '', GEMINI_API_KEY: 'dummy', ORBI_APP_CERTS: '' };
+  const r = spawnSync(process.execPath, ['src/main.ts'], { env, encoding: 'utf8', timeout: 10_000 });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /ORBI_APP_CERTS/);
+});
+
 test('app check: false is 403, a throw is 503, limits and model never called; the exact body, path and header reach it', async () => {
   const seen: unknown[] = [];
   let touched = 0;

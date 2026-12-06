@@ -36,16 +36,20 @@ export function createAppCheck(decode: Decode, certs: string[], now: () => Date)
   };
 }
 
-export const googleDecode = (): Decode => {
-  const auth = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/playintegrity'] });
-  return async (token) => {
-    const res = await auth.request<{ tokenPayloadExternal?: Payload }>({
+type Request = (opts: { url: string; method: 'POST'; data: unknown; timeout: number; validateStatus: (s: number) => boolean }) => Promise<{ status: number; data: any }>;
+
+export const googleDecode = (request: Request = (o) => new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/playintegrity'] }).request(o)): Decode =>
+  async (token) => {
+    const res = await request({
       url: `https://playintegrity.googleapis.com/v1/${PACKAGE}:decodeIntegrityToken`,
       method: 'POST',
-      data: { integrity_token: token },
+      data: { integrityToken: token },
       timeout: 10_000,
       validateStatus: (s) => s === 400 || (s >= 200 && s < 300),
     });
-    return res.status === 400 ? null : (res.data.tokenPayloadExternal ?? null);
+    if (res.status === 400) {
+      console.warn('Google rejected the token:', res.data?.error?.message); // a setup mistake looks the same as a junk token
+      return null;
+    }
+    return (res.data?.tokenPayloadExternal as Payload | undefined) ?? null;
   };
-};

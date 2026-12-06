@@ -11,8 +11,9 @@ if (!process.env.GEMINI_API_KEY) {
   process.exit(1);
 }
 
+const guarded = Boolean(process.env.K_SERVICE) || process.env.NODE_ENV === 'production';
 const certs = (process.env.ORBI_APP_CERTS ?? '').split(',').map((c) => c.trim()).filter(Boolean);
-if (process.env.K_SERVICE && !certs.length) {
+if (guarded && !certs.length) {
   console.error('ORBI_APP_CERTS is missing. Set it to the app signing certificate (base64url SHA-256), comma-separated.');
   process.exit(1);
 }
@@ -23,8 +24,8 @@ const limits = createLimits(store, () => new Date());
 const app = createApp({
   model: geminiModel(process.env.GEMINI_MODEL ?? 'gemini-3.8-flash', limits.spend),
   limits,
-  // Locally there is no Google to ask, so every request passes. Never true on Cloud Run.
-  appCheck: process.env.K_SERVICE ? createAppCheck(googleDecode(), certs, () => new Date()) : async () => true,
+  // Locally there is no Google to ask, so every request passes. Never skipped on Cloud Run or in production.
+  appCheck: guarded ? createAppCheck(googleDecode(), certs, () => new Date()) : async () => true,
 });
 const port = Number(process.env.PORT ?? 8787);
 serve({ fetch: app.fetch, port, hostname: '0.0.0.0' });
