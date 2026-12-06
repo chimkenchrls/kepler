@@ -48,7 +48,8 @@ export default function GoalForm() {
 
   const linked = goals.find((g) => g.id === id)?.accountIds ?? [];
   const choices = accounts.filter((a) => !a.archived || linked.includes(a.id));
-  const countsInDaily = accounts.some((a) => accountIds.includes(a.id) && a.inDaily === 1);
+  const countsInDaily = accounts.some((a) => accountIds.includes(a.id) && a.inDaily === 1 && !a.archived); // archived ones never count in today's number
+  const [busy, setBusy] = useState(false); // a second tap mid-save would roll back the first save's transaction
 
   function toggle(accountId: string) {
     setAccountIds((ids) => (ids.includes(accountId) ? ids.filter((i) => i !== accountId) : [...ids, accountId]));
@@ -74,13 +75,17 @@ export default function GoalForm() {
   }
 
   async function save() {
+    if (busy) return;
     const checked = goalRefusal({ name, targetText, accountIds });
     if (!checked.ok) return setError(checked.error);
+    setBusy(true);
     try {
       await saveGoal(db, { id, name: checked.name, target: checked.target, targetDate, accountIds });
       router.back();
     } catch (e) {
-      setError(`Couldn't save: ${e instanceof Error ? e.message : String(e)}`);
+      const msg = e instanceof Error ? e.message : String(e);
+      setError(/UNIQUE/.test(msg) ? 'One of these Accounts is already in another goal.' : `Couldn't save: ${msg}`);
+      setBusy(false);
     }
   }
 
@@ -139,7 +144,7 @@ export default function GoalForm() {
         {error && <Text style={[t.type.body, styles.error]}>{text(error)}</Text>}
       </Surface>
 
-      <Pill label="Save" onPress={save} arrow />
+      <Pill label="Save" onPress={save} arrow disabled={busy} />
       {id && <Pill label="Delete goal" onPress={confirmDelete} variant="outline" />}
     </Screen>
   );

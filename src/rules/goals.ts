@@ -31,7 +31,7 @@ export function goalStatus(goal: { target: number; targetDate: string | null }, 
     noAccounts: balances.length === 0,
     saved,
     fraction,
-    percent: percent(fraction),
+    percent: percent(reached ? fraction : Math.min(fraction, 0.99)), // never "100%" before it's reached
     reached,
     passed,
     // Rounded up to the peso so following it reaches the target on time.

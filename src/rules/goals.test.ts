@@ -18,6 +18,10 @@ describe('goalStatus', () => {
     expect(goalStatus(goal, [3000000], today).reached).toBe(true);
   });
 
+  test('never says 100% before it is reached', () => {
+    expect(goalStatus(goal, [2985000], today)).toMatchObject({ percent: '99%', reached: false });
+  });
+
   test('counts an overdrawn total as nothing for the bar', () => {
     expect(goalStatus(goal, [-50000], today)).toMatchObject({ saved: -50000, fraction: 0, percent: '0%' });
   });
