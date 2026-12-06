@@ -4,9 +4,8 @@ import { ChevronRight } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
-import { getInstallId, loadSummary } from '../db/orbi';
+import { loadSummary, orbiPost } from '../db/orbi';
 import { getSetting, setSetting } from '../db/settings';
-import { makePost } from '../orbi/client';
 import { type CachedLine, lineText, parseCachedLine, shouldRefresh, summaryKey } from '../orbi/homeLine';
 import type { HomeLineResponse } from '../orbi/protocol';
 import { today } from '../rules/dates';
@@ -20,7 +19,7 @@ export function OrbiCard() {
   const db = useSQLiteContext();
   const t = useTheme();
   const styles = useStyles(makeStyles);
-  const { hideBalances } = usePrefs();
+  const { hideBalances, orbi } = usePrefs();
   const [line, setLine] = useState<CachedLine | null>(null);
   const [current, setCurrent] = useState<string | null>(null); // key of today's summary, once loaded
 
@@ -35,15 +34,15 @@ export function OrbiCard() {
         const summary = await loadSummary(db, date);
         const key = summaryKey(summary);
         if (live) setCurrent(key);
-        if (!shouldRefresh(cached, key, date)) return;
-        const res = await makePost(await getInstallId(db))<HomeLineResponse>('/home-line', { summary });
+        if (!orbi || !shouldRefresh(cached, key, date)) return;
+        const res = await orbiPost(db)<HomeLineResponse>('/home-line', { summary });
         if (!res.ok) return;
         const next: CachedLine = { text: res.data.text, mood: res.data.mood, key, day: date, count: cached?.day === date ? cached.count + 1 : 1 };
         await setSetting(db, 'orbi_line', JSON.stringify(next));
         if (live) setLine(next);
       })().catch(() => {}); // the card is a nicety: any failure leaves the cached line
       return () => { live = false; };
-    }, [db]),
+    }, [db, orbi]),
   );
 
   if (!line) return null;

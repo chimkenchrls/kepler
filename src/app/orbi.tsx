@@ -9,10 +9,9 @@ import { ProposalCards } from '../components/ProposalCards';
 import { Screen } from '../components/Screen';
 import { Input, Pill, PRESSED } from '../components/ui';
 import { loadDaily } from '../db/daily';
-import { getInstallId, loadSummary, runLookup } from '../db/orbi';
+import { loadSummary, orbiPost, runLookup } from '../db/orbi';
 import { getSetting, setSetting } from '../db/settings';
 import { sendToOrbi, toMessage, trimHistory, type ChatMessage } from '../orbi/chat';
-import { makePost } from '../orbi/client';
 import { deleteFile, pickPhoto } from '../orbi/media';
 import type { ReadRequest } from '../orbi/protocol';
 import { photoMessage, readMedia } from '../orbi/read';
@@ -71,7 +70,7 @@ export default function OrbiScreen() {
   async function ask(message: string) {
     setWaiting(true);
     try {
-      const post = makePost(await getInstallId(db));
+      const post = orbiPost(db);
       const sent = await sendToOrbi({ post, runLookup: (c) => runLookup(db, c) }, trimHistory(history), await loadSummary(db, today()), message);
       if (sent.ok) setHistory(sent.history);
       setMessages((m) => [...m, toMessage(sent)]);
@@ -87,7 +86,7 @@ export default function OrbiScreen() {
     setWaiting(true);
     const caption = text;
     try {
-      const read = await readMedia(makePost(await getInstallId(db)), media);
+      const read = await readMedia(orbiPost(db), media);
       if (!read.ok) {
         if (image) deleteFile(image);
         return say(read.text);
