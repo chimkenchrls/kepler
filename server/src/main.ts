@@ -22,7 +22,7 @@ if (guarded && !certs.length) {
 const store = process.env.K_SERVICE ? firestoreStore(new Firestore(), () => new Date()) : memoryStore();
 const limits = createLimits(store, () => new Date());
 const app = createApp({
-  model: geminiModel(process.env.GEMINI_MODEL ?? 'gemini-3.8-flash', limits.spend),
+  model: geminiModel(process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite', limits.spend),
   limits,
   // Locally there is no Google to ask, so every request passes. Never skipped on Cloud Run or in production.
   appCheck: guarded ? createAppCheck(googleDecode(), certs, () => new Date()) : async () => true,

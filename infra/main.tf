@@ -87,7 +87,7 @@ resource "google_cloud_run_v2_service" "orbi" {
 
       env {
         name  = "GEMINI_MODEL"
-        value = "gemini-3.8-flash"
+        value = "gemini-3.5-flash-lite"
       }
       # Signing certificates (base64url SHA-256), comma-separated. Google Play's gets added here in project 3.
       env {

@@ -42,7 +42,8 @@ See `CLAUDE.md` for the phase list and the current phase.
 - **Intro** (2026-12-05): every cold start opens on the Kepler mark animating (the planet orbits the sun, Kepler's second law), then the name, for 2.2 s before the app or the app lock. A tap skips it. First open still goes on to the setup. Mockups: https://claude.ai/artifact/7zdmx3QJuMNWNnkkZe7aY4 (version C).
 - **About, no T&C** (2026-12-05): Settings → About has the tagline ("Keep your money in orbit."), why the name (Kepler's second law), a one-line privacy promise (everything stays on the phone), links to the source code and GitHub's licence list, and the version. Terms and conditions wait for a Play Store release; a privacy policy waits for that or Phase 2, when text starts going to Gemini.
 - **Orbi** (2026-12-05): Phase 2 becomes Orbi, a mascot (the logo's planet) that coaches and logs, powered by Gemini through a TypeScript server on Cloud Run. Gemini gets exact summaries plus the Entries it looks up; logging and voice and scanning go through Orbi's chat, confirmed with a tap. Answers several open questions below: backend language (TypeScript), safety without login (install ID, usage counts and caps), Gemini privacy (paid tier, summaries plus look-ups), voice (audio sent to Gemini). Subscriptions are designed for a public release. Full design: `docs/superpowers/specs/2026-12-05-orbi-design.md`.
-- **Public launch** (2026-12-06): free on the Play Store for real users. Orbi gets a monthly message allowance, with the Home line on its own cheap daily limit. A paid tier waits until users ask for more. Order: development build, Orbi for the public (Play Integrity, allowance in the app, Gemini paid tier), store-ready (privacy policy, listing, production server, 14-day closed test with 12 testers), paid tier later. A landing page may offer the APK before Play. A directly downloaded APK fails Play Integrity, so Orbi needs another check for those installs, to be settled in project 2.
+- **Public launch** (2026-12-06): free on the Play Store for real users. Orbi gets a monthly message allowance, with the Home line on its own cheap daily limit. A paid tier waits until users ask for more. Order: development build, Orbi for the public (Play Integrity, allowance in the app, Gemini paid tier), store-ready (privacy policy, listing, production server, 14-day closed test with 12 testers), paid tier later. A landing page may offer the APK before Play. Orbi for the public is built (see Decided); store-ready is next.
+- **Orbi for the public** (2026-12-07): built, not yet tried on the phone or deployed. The server only answers the real Kepler app, checked with Google's app check, which also works for the APK from the website; it stops when the month's 5 USD is used, gives each install 30 messages a month shown in the app, and has a cheap daily limit for the Home line. Orbi sends nothing until the user agrees in the app, and can be turned off again. It runs on `gemini-3.5-flash-lite`: on 23 Taglish messages, twice, it matched `gemini-3.8-flash` (23/23 both times) at about an eighth of the cost and six times the speed. Full design: `docs/superpowers/specs/2026-12-07-orbi-public-design.md`.
 - **Orbi in the cloud** (2026-12-05): Orbi's server runs on Cloud Run in `kepler-app-5658` (Singapore), set up with Terraform from the start; the key is in Secret Manager, counts in Firestore, and a 5 USD (about 300 PHP) monthly budget alert. Full design: `docs/superpowers/specs/2026-12-05-orbi-cloud-design.md`.
 - **Orbi voice and scanning** (2026-12-06): hold to talk, or scan a payment screen or receipt; a `/read` route turns it into text that goes through the normal chat; one card per receipt, with money in and transfers included; nothing kept. Full design: `docs/superpowers/specs/2026-12-06-orbi-voice-scanning-design.md`.
 - **Where it went** (2026-12-06): Phase 4's first chart, a screen of one month's spending by Category, biggest first, with each Category's Entries a tap away, opened from the Budget tab; counted the same way as the Budget tab. Trends across months, weekly and yearly views wait. Full design: `docs/superpowers/specs/2026-12-06-where-it-went-design.md`.
@@ -62,18 +63,14 @@ These decisions have not been made yet. Each has some context and the options se
 
 ### Backend and security
 
-- **Which Gemini model?** `gemini-3.8-flash` for now, pending the accuracy suite. This is a trade-off between cost, speed and Taglish accuracy. The accuracy test suite can decide it with measurements instead of guesses.
-
 ### Landing page
 
 - **Where is it hosted?** It is built as plain static files in `site/` (2026-12-07). Hosting is open: GitHub Pages, or Cloud Storage or Firebase Hosting in `kepler-app-5658` with Terraform; with or without a custom domain. It goes live after the development build produces the first `kepler.apk` release.
 
 ### Before the public launch
 
-Found while writing the privacy policy (`site/privacy.html`, 2026-12-07).
+Found while writing the privacy policy (`site/privacy.html`, 2026-12-07). Asking first and the privacy wording are answered by Orbi for the public.
 
-- **Ask before Orbi sends anything.** Orbi's Home line sends the summary (name, balances, spending) to Gemini as soon as Home opens, before the chat's intro explains it. Google Play wants a disclosure inside the app and a tap to agree first. Options: ask once during setup, or keep Orbi off until the user turns it on.
-- **The privacy wording in the app is incomplete.** About and Orbi's intro leave out the name and balances.
 - **18 and over.** Google's Gemini terms don't allow apps likely to be used by under-18s, so a student audience matters. The policy says 18+; the Play listing's target age has to match.
 - **A privacy contact.** The policy points to GitHub Issues, which are public. A private email address would be better.
 

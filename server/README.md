@@ -17,6 +17,12 @@ Check it works by opening `http://<that address>:8787/health` on your phone. It 
 
 The real server runs on Google Cloud Run. How it's set up and how to deploy a new version: `infra/README.md`.
 
+A local server skips the app check (there is no Google to ask), so the phone can talk to it freely. On Cloud Run it is always on.
+
 ## Checks
 
 `npm --prefix server run typecheck` and `npm --prefix server test`.
+
+## Comparing models on Taglish
+
+`npm --prefix server run eval -- gemini-3.8-flash gemini-3.5-flash-lite` sends 23 Taglish messages to each model named, using the key in `server/.env`, and prints pass or fail per message, the score, the cost and the median seconds. It makes real, paid calls (about 0.14 USD for both models), and isn't part of `npm test`. The messages and expected answers are in `server/eval/taglish.ts`.

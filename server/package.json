@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env src/main.ts",
     "test": "node --test",
+    "eval": "node --env-file=.env eval/taglish.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
