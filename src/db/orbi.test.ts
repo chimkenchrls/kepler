@@ -41,9 +41,14 @@ describe('orbiPost', () => {
   });
   it('ignores a failed save', async () => {
     settings.set('orbi', 'on');
-    (setSetting as jest.Mock).mockRejectedValueOnce(new Error('disk')); // install id already saved below
     settings.set('install_id', 'abc');
     await orbiPost(db)('/chat', {});
-    expect(() => (makePost as jest.Mock).mock.calls[0][1]({ left: 1, of: 30 })).not.toThrow();
+    // A rejected promise nobody handles escapes unseen in jest, so check the rejection gets handled.
+    const failed = Promise.reject(new Error('disk'));
+    const catchSpy = jest.spyOn(failed, 'catch');
+    (setSetting as jest.Mock).mockReturnValueOnce(failed);
+    (makePost as jest.Mock).mock.calls[0][1]({ left: 1, of: 30 });
+    expect(catchSpy).toHaveBeenCalled();
+    await failed.catch(() => {});
   });
 });

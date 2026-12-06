@@ -64,6 +64,21 @@ describe('appCheckToken', () => {
       jest.useRealTimers();
     }
   });
+  it('prepares afresh after a hung prepare timed out', async () => {
+    jest.useFakeTimers();
+    try {
+      mockPrepare.mockReturnValueOnce(new Promise(() => {}));
+      const first = appCheckToken('id', '/chat', '{}');
+      await jest.advanceTimersByTimeAsync(10_000);
+      expect(await first).toBeNull();
+      const second = appCheckToken('id', '/chat', '{}');
+      await jest.advanceTimersByTimeAsync(0);
+      expect(await second).toBe('tok');
+      expect(mockPrepare).toHaveBeenCalledTimes(2);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });
 
 describe('appCheckToken without the native module', () => {

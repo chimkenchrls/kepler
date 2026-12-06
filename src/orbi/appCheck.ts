@@ -28,7 +28,12 @@ export async function appCheckToken(installId: string, path: string, body: strin
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const hash = await digestStringAsync(CryptoDigestAlgorithm.SHA256, `${installId}\n${path}\n${body}`);
-    const timeout = new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), WAIT_MS); });
+    const timeout = new Promise<null>((resolve) => {
+      timer = setTimeout(() => {
+        prepared = null; // a prepare that hangs must not make every later call wait too
+        resolve(null);
+      }, WAIT_MS);
+    });
     return await Promise.race([fetchToken(hash), timeout]);
   } catch {
     return null;
