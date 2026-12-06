@@ -28,6 +28,12 @@ describe('pickPhoto', () => {
     picker.launchCameraAsync.mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///a.jpg', base64: 'QUJD', mimeType: undefined, width: 1, height: 1 }] });
     expect(await pickPhoto('camera')).toEqual({ uri: 'file:///a.jpg', data: 'QUJD', mimeType: 'image/jpeg' });
   });
+  it('labels the photo by its bytes, not the file type', async () => {
+    picker.launchImageLibraryAsync.mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///s.png', base64: 'iVBORw0KGgo', mimeType: 'image/heic', width: 1, height: 1 }] });
+    expect(await pickPhoto('library')).toMatchObject({ mimeType: 'image/png' });
+    picker.launchImageLibraryAsync.mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///s.gif', base64: '/9j/4AAQ', mimeType: 'image/gif', width: 1, height: 1 }] });
+    expect(await pickPhoto('library')).toMatchObject({ mimeType: 'image/jpeg' });
+  });
   it('asks the picker for compressed base64 images', async () => {
     picker.launchImageLibraryAsync.mockResolvedValue({ canceled: true, assets: null });
     await pickPhoto('library');

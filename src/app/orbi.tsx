@@ -13,7 +13,7 @@ import { getInstallId, loadSummary, runLookup } from '../db/orbi';
 import { getSetting, setSetting } from '../db/settings';
 import { sendToOrbi, toMessage, trimHistory, type ChatMessage } from '../orbi/chat';
 import { makePost } from '../orbi/client';
-import { pickPhoto } from '../orbi/media';
+import { deleteFile, pickPhoto } from '../orbi/media';
 import type { ReadRequest } from '../orbi/protocol';
 import { photoMessage, readMedia } from '../orbi/read';
 import { useVoice } from '../orbi/useVoice';
@@ -38,9 +38,12 @@ export default function OrbiScreen() {
   const [history, setHistory] = useState<unknown[]>([]);
   const [text, setText] = useState('');
   const [waiting, setWaiting] = useState(false);
-  const voice = useVoice((data) => void readThenAsk({ kind: 'voice', mimeType: 'audio/m4a', data }));
-  const started = useRef<Promise<'ok' | 'denied'>>(null); // the release must wait for the press's start (permission prompt, prepare)
+  const voice = useVoice((data) => void readThenAsk({ kind: 'voice', mimeType: 'audio/m4a', data }), () => say(OOPS));
+  const started = useRef<Promise<'ok' | 'denied' | 'busy' | 'failed'>>(null); // the release must wait for the press's start (permission prompt, prepare)
   const micSize = useRef({ width: 0, height: 0 });
+  const photos = useRef<string[]>([]); // the picker's copies in the cache, deleted when the chat closes
+
+  useEffect(() => () => photos.current.forEach(deleteFile), []);
 
   useEffect(() => {
     void getSetting(db, 'orbi_intro_seen_2').then((seen) => {
@@ -85,11 +88,15 @@ export default function OrbiScreen() {
     const caption = text;
     try {
       const read = await readMedia(makePost(await getInstallId(db)), media);
-      if (!read.ok) return say(read.text);
+      if (!read.ok) {
+        if (image) deleteFile(image);
+        return say(read.text);
+      }
       setMessages((m) => [...m, { from: 'you', text: read.text, image }]);
-      if (media.kind === 'photo') setText('');
+      if (media.kind === 'photo') setText((now) => (now === caption ? '' : now)); // keep anything typed while reading
       await ask(media.kind === 'photo' ? photoMessage(read.text, caption) : read.text);
     } catch {
+      if (image) deleteFile(image);
       say(OOPS);
     } finally {
       setWaiting(false);
@@ -100,6 +107,7 @@ export default function OrbiScreen() {
     const pick = async (source: 'camera' | 'library') => {
       const photo = await pickPhoto(source).catch(() => (say(OOPS), null));
       if (photo === 'denied') return say(allow('camera'));
+      if (photo) photos.current.push(photo.uri);
       if (photo) await readThenAsk({ kind: 'photo', mimeType: photo.mimeType, data: photo.data }, photo.uri);
     };
     Alert.alert('Scan', undefined, [
@@ -110,7 +118,7 @@ export default function OrbiScreen() {
   }
 
   function micIn() {
-    started.current = voice.start().catch(() => (say(OOPS), 'denied' as const));
+    started.current = voice.start().catch(() => (say(OOPS), 'failed' as const));
   }
 
   async function micOut(e: GestureResponderEvent) {
@@ -118,8 +126,9 @@ export default function OrbiScreen() {
     const { width, height } = micSize.current;
     const result = await started.current;
     if (result === 'denied') return say(allow('microphone'));
+    if (result !== 'ok') return; // 'busy': this press didn't start a recording; 'failed': already said
     // RN fires onPressOut as soon as the finger slides off, so a release outside the button is a cancel.
-    if (x < 0 || y < 0 || x > width || y > height) return voice.cancel();
+    if (x < 0 || y < 0 || x > width || y > height) return voice.cancel().catch(() => say(OOPS));
     if ((await voice.finish().catch(() => (say(OOPS), 'sent'))) === 'short') say('Hold to talk');
   }
 
@@ -139,12 +148,13 @@ export default function OrbiScreen() {
         </Pressable>
         {voice.recording
           ? <Text style={[t.type.body, styles.input, styles.listening]}>Listening… {Math.floor(voice.seconds / 60)}:{String(voice.seconds % 60).padStart(2, '0')}</Text>
-          : <Input value={text} onChangeText={setText} placeholder="Ask Orbi, or say what you spent" multiline style={styles.input} accessibilityLabel="Message to Orbi" />}
+          : <Input value={text} onChangeText={setText} placeholder="Ask Orbi, or say what you spent" multiline maxLength={1500} style={styles.input} accessibilityLabel="Message to Orbi" />}
         {text.trim() && !voice.recording
           ? <Pill label="Send" onPress={send} disabled={waiting} />
           : (
             <Pressable onPressIn={micIn} onPressOut={micOut} onLayout={(e) => (micSize.current = e.nativeEvent.layout)} disabled={waiting} accessibilityRole="button" accessibilityLabel="Hold to talk to Orbi" accessibilityState={{ disabled: waiting }} style={[styles.icon, waiting && styles.disabled, voice.recording && styles.iconOn]}>
-              <Mic size={22} color={voice.recording ? t.colors.bg : t.colors.text} />
+              {/* pointerEvents none: touches land on the Pressable, so locationX/Y are measured from the button, not the icon */}
+              <View pointerEvents="none"><Mic size={22} color={voice.recording ? t.colors.bg : t.colors.text} /></View>
             </Pressable>
           )}
       </View>

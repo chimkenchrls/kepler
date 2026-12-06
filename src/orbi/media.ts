@@ -9,7 +9,17 @@ export async function pickPhoto(source: 'camera' | 'library'): Promise<{ uri: st
   const res = source === 'camera' ? await ImagePicker.launchCameraAsync(OPTIONS) : await ImagePicker.launchImageLibraryAsync(OPTIONS);
   const asset = res.canceled ? null : res.assets[0];
   if (!asset?.base64) return null;
-  return { uri: asset.uri, data: asset.base64, mimeType: asset.mimeType ?? 'image/jpeg' };
+  // The picker re-encodes: base64 is PNG or JPEG whatever the file was, so label it by its bytes, not asset.mimeType.
+  return { uri: asset.uri, data: asset.base64, mimeType: asset.base64.startsWith('iVBOR') ? 'image/png' : 'image/jpeg' };
+}
+
+/** Deletes a file if it is still there; never throws, so it is safe in cleanups. */
+export function deleteFile(uri: string) {
+  try {
+    new File(uri).delete();
+  } catch {
+    // already gone
+  }
 }
 
 /** Reads a file (a voice note) as base64, then deletes it so nothing is kept. */
@@ -18,6 +28,6 @@ export async function fileToBase64(uri: string): Promise<string> {
   try {
     return await file.base64();
   } finally {
-    file.delete();
+    deleteFile(uri);
   }
 }

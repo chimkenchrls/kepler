@@ -30,6 +30,7 @@ export function createApp(deps: { model: Model; limits: ReturnType<typeof create
     async (c: Context) => {
       const id = c.req.header('x-install-id') ?? '';
       if (!UUID.test(id)) return bad(c, 'Missing or invalid install id.');
+      if (Number(c.req.header('content-length')) > maxBody) return bad(c, 'That request is too big.'); // before reading it into memory
       const raw = await c.req.text();
       if (raw.length > maxBody) return bad(c, 'That request is too big.');
       let body: unknown;

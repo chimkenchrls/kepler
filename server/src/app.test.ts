@@ -118,3 +118,9 @@ test('read is limited like chat', async () => {
   assert.equal(r.status, 429);
   assert.deepEqual(await r.json(), { text: 'Whoa, slow down a little. Try again in a minute.' });
 });
+
+test('a declared size over the cap is refused before the body is read', async () => {
+  const r = await make().request('/chat', { method: 'POST', headers: { 'content-type': 'application/json', 'content-length': '200001', 'x-install-id': id }, body: JSON.stringify(chat) });
+  assert.equal(r.status, 400);
+  assert.deepEqual(await r.json(), { text: 'That request is too big.' });
+});
