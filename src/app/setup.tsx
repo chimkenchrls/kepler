@@ -101,7 +101,7 @@ export default function Setup() {
             <Text style={t.type.body}>Working</Text>
             <Text style={t.type.bodySmall}>I get a salary</Text>
           </Tile>
-          <Text style={t.type.bodySmall}>You can change this later in Settings → Today&apos;s number.</Text>
+          <Text style={t.type.bodySmall}>You can change this later in Settings → Safe to spend.</Text>
         </>
       )}
 
@@ -136,7 +136,7 @@ export default function Setup() {
               }}
             />
           )}
-          <Text style={t.type.bodySmall}>Today&apos;s number divides your money by the days until the next one.</Text>
+          <Text style={t.type.bodySmall}>Safe to spend is your money divided by the days until the next one.</Text>
         </>
       )}
 

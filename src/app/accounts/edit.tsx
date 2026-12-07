@@ -115,7 +115,7 @@ export default function AccountForm() {
             <Chip label="Spending" selected={inDaily === 1} onPress={() => setInDaily(1)} />
             <Chip label="Savings" selected={inDaily === 0} onPress={() => setInDaily(0)} />
           </Chips>
-          <Text style={t.type.bodySmall}>Today&apos;s number counts only Spending Accounts. Savings can hold a goal.</Text>
+          <Text style={t.type.bodySmall}>Safe to spend counts only Spending Accounts. Savings can hold a goal.</Text>
         </View>
 
         {error && <Text style={[t.type.body, styles.error]}>{text(error)}</Text>}

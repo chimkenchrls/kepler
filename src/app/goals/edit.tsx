@@ -147,7 +147,7 @@ export default function GoalForm() {
             <Text style={t.type.bodySmall}>Goals use a Savings Account. Open an Account and set it to Savings, or add a new one.</Text>
           )}
           {countsInDaily && (
-            <Text style={t.type.bodySmall}>This Account is set to Spending, so its money also counts in today&apos;s number. You can set it to Savings in the Account.</Text>
+            <Text style={t.type.bodySmall}>This Account is set to Spending, so its money also counts in Safe to spend. You can set it to Savings in the Account.</Text>
           )}
         </View>
 

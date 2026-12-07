@@ -36,8 +36,8 @@ const ACCOUNTS_SHOWN = 4;
 
 // In these states the big number is all the money in counted Accounts, not today's amount, so the hero says so.
 const HERO_TEXT = {
-  due: (kind: CycleKind) => `Your ${kind} is due today. Log it when it comes to get today's amount.`,
-  late: (kind: CycleKind) => `Your ${kind} is late. Log it when it comes to get today's amount.`,
+  due: (kind: CycleKind) => `Your ${kind} is due today. Log it when it comes to see what's safe to spend.`,
+  late: (kind: CycleKind) => `Your ${kind} is late. Log it when it comes to see what's safe to spend.`,
   empty: (kind: CycleKind) => `Nothing left to split into days until your ${kind}.`,
 };
 
@@ -141,20 +141,21 @@ function GoText({ style, size, children }: { style: StyleProp<TextStyle>; size: 
   );
 }
 
-/** Today's number (or why there isn't one), then this month's budget line. Opens Budget, or the fix for setup / noPool. */
+/** Safe to spend today (or why it isn't known), then this month's budget line. Opens Budget, or the fix for setup / noPool. */
 function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind: CycleKind; spending: MonthSpending }) {
   const t = useTheme();
   const styles = useStyles(makeStyles);
   const { amount, label } = useAmounts();
   const WORD = kind.toUpperCase();
   const open =
-    daily.state === 'setup' ? { go: () => router.navigate('/settings/daily', { withAnchor: true }), hint: "Opens Today's number" }
+    daily.state === 'setup' ? { go: () => router.navigate('/settings/daily', { withAnchor: true }), hint: 'Opens Safe to spend' }
     : daily.state === 'noPool' ? { go: () => router.navigate('/accounts'), hint: 'Opens Accounts' }
     : { go: () => router.navigate('/budget'), hint: 'Opens Budget' };
   return (
     <Tile onPress={open.go} style={styles.hero} accessibilityHint={open.hint}>
       <View style={styles.between}>
-        <Label>Today</Label>
+        {/* Due and late show all the money, which isn't all safe to spend. */}
+        <Label>{daily.state === 'due' || daily.state === 'late' ? 'Your money' : 'Safe to spend'}</Label>
         {daily.state === 'ok' && <Tag>{`${daily.daysLeft} DAY${daily.daysLeft === 1 ? '' : 'S'} TO ${WORD}`}</Tag>}
         {daily.state === 'due' && <Tag>{`${WORD} DUE TODAY`}</Tag>}
         {daily.state === 'late' && <Tag>{`${WORD} LATE`}</Tag>}
@@ -174,7 +175,7 @@ function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind
           <Text style={[t.type.heroAmount, styles.heroAmount]} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={label(daily.state === 'empty' ? 0 : daily.money)}>
             {amount(daily.state === 'empty' ? 0 : daily.money)}
           </Text>
-          <Text style={t.type.bodySmall}>in your counted Accounts</Text>
+          <Text style={t.type.bodySmall}>in your Spending Accounts</Text>
           <Text style={t.type.bodySmall}>{HERO_TEXT[daily.state](kind)}</Text>
         </View>
       )}

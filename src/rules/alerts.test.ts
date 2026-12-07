@@ -17,7 +17,7 @@ describe('listAlerts', () => {
   });
 
   test('no counted Accounts opens Accounts', () => {
-    expect(input({ daily: { state: 'noPool' } })).toMatchObject([{ text: "Set at least one Account to Spending for today's number.", href: '/accounts' }]);
+    expect(input({ daily: { state: 'noPool' } })).toMatchObject([{ text: "Set at least one Account to Spending to see what's safe to spend.", href: '/accounts' }]);
   });
 
   test.each<Daily>([

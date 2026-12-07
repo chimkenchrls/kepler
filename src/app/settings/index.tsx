@@ -10,7 +10,7 @@ import { useStyles, useTheme } from '../../prefs';
 const LINKS: { title: string; hint: string; href: Href }[] = [
   { title: 'Preferences', hint: 'Name, look, app lock, hide balances', href: '/settings/preferences' },
   { title: 'Categories', hint: 'What your money goes to and comes from', href: '/settings/categories' },
-  { title: "Today's number", hint: 'Allowance or salary, and when it last came', href: '/settings/daily' },
+  { title: 'Safe to spend', hint: 'Allowance or salary, and when it last came', href: '/settings/daily' },
   { title: 'Reminders', hint: '9 PM nudge and a tap-to-log notification', href: '/settings/reminder' },
   { title: 'Backup & export', hint: 'Save a copy of your data, bring one back, or export to CSV', href: '/settings/backup' },
   { title: 'About', hint: 'Why Kepler, your data, source code', href: '/settings/about' },

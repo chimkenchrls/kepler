@@ -32,7 +32,7 @@ export default function AboutScreen() {
         <Label>Why Kepler</Label>
         <Text style={t.type.body}>
           Kepler&apos;s second law: planets race when they&apos;re near the sun and crawl when they&apos;re far from it. Money does the same:
-          fast right after payday, slow by the end. Today&apos;s number keeps your spending at a steady pace the whole way round.
+          fast right after payday, slow by the end. Kepler shows what&apos;s safe to spend each day, so you keep a steady pace the whole way round.
         </Text>
       </Surface>
 

@@ -72,7 +72,7 @@ const tabbar = (on) => `<div class="s-tabbar">${['home', 'list', 'plus', 'pie', 
 const SCREENS = {
   home: () => `<div class="s-top"><span class="l">${logo(9)}KEPLER</span><span class="r">${orbi('happy', 16)}${ic('sliders', 12)}</span></div>
 <div class="s-head"><span class="s-title">Hi, John Doe</span><span class="s-m">SAT 6 DEC</span></div>
-<div class="s-t s-hero"><div class="s-row"><span class="s-lab">Today</span><span class="s-tag dn-days">15 DAYS TO PAYDAY</span></div><div class="s-big dn-left">₱320</div><div class="s-sm dn-sub">left of ₱320 today</div><div class="track"><i class="dn-bar" style="--f:0"></i></div><div class="s-row s-m"><span>MONTH ₱6,240 / ₱12,000</span><span>52%</span></div></div>
+<div class="s-t s-hero"><div class="s-row"><span class="s-lab">Safe to spend</span><span class="s-tag dn-days">15 DAYS TO PAYDAY</span></div><div class="s-big dn-left">₱320</div><div class="s-sm dn-sub">left of ₱320 today</div><div class="track"><i class="dn-bar" style="--f:0"></i></div><div class="s-row s-m"><span>MONTH ₱6,240 / ₱12,000</span><span>52%</span></div></div>
 <div class="s-t s-orbi">${orbi('happy', 24)}<span>₱60 under yesterday. Keep that pace!</span></div>
 <div class="s-two"><div class="s-t"><span class="s-lab">Limits</span><b>All 3 on track</b>${[['FOOD', 64], ['TRANSPORT', 40], ['LOAD', 30]].map(([n, p]) => `<div class="s-row s-m"><span>${n}</span><span class="s-v">${p}%</span></div>`).join('')}</div><div class="s-t"><span class="s-lab">Accounts</span><b class="dn-total">₱4,800</b>${ACCS.map(([n, v], i) => `<div class="s-row s-m"><span>${n.toUpperCase()}</span><span class="s-v dn-acc" data-i="${i}">${peso(v)}</span></div>`).join('')}</div></div>
 <span class="s-lab">Quick log</span><div class="s-ql">${[['food', 'Food'], ['bus', 'Transport'], ['wifi', 'Load'], ['receipt', 'Bills'], ['basket', 'Groceries']].map(([i, n]) => `<span>${ic(i, 14)}${n}</span>`).join('')}</div>${tabbar('home')}`,
@@ -155,7 +155,7 @@ $('.today .dn-left').classList.remove('dn-left');
 const MOODS = [
   ['happy', '₱60 under yesterday. Keep that pace!'],
   ['cheeky', 'Milk tea again? No judgment. Just counting.'],
-  ['thinking', '₱1,500 for shoes? That’s almost 5 days of today’s number.'],
+  ['thinking', '₱1,500 for shoes? That’s almost 5 days of what’s safe to spend.'],
   ['celebrating', 'New phone goal: 36% there!'],
   ['worried', 'Fun is ₱40 over its limit this month.'],
   ['surprised', 'Whoa, your ₱18,000 sweldo just landed!'],

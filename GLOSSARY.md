@@ -11,8 +11,8 @@ A named place where the user's money sits, of one kind: Cash, GCash, Maya or Ban
 _Avoid_: Wallet (reserved for the physical cash wallet), user account, profile
 
 **Spending Account / Savings Account**:
-Every Account is for Spending or for Savings. Today's number counts only Spending Accounts; a goal uses one Savings Account. (In the code: `in_daily` 1 or 0.)
-_Avoid_: Counted Account, "counts toward today's number", in today's number
+Every Account is for Spending or for Savings. Safe to spend counts only Spending Accounts; a goal uses one Savings Account. (In the code: `in_daily` 1 or 0.)
+_Avoid_: Counted Account
 
 **Starting balance**:
 The amount in an Account when the user first added it to Kepler. It is not Income.
@@ -21,6 +21,12 @@ _Avoid_: Opening income, initial deposit
 **Current balance**:
 What an Account holds now: its Starting balance plus everything that has flowed in, minus everything that has flowed out. It can be negative, which hints at a missing entry.
 _Avoid_: Saved balance
+
+### Spending today
+
+**Safe to spend**:
+How much the user can spend today and still have money until the next allowance or salary: the money in Spending Accounts divided by the days left. (In the code: `daily`.)
+_Avoid_: Today's number, daily number, daily budget
 
 ### Entries
 
@@ -104,7 +110,7 @@ The money coach in Kepler: a small planet character the user chats with to ask a
 _Avoid_: Assistant, bot, AI, Gemini (that is the model behind Orbi)
 
 **Summary**:
-The exact figures the app works out and sends with every message to Orbi: today's number, the Monthly budget and spending, Category limits, Account balances, and the Category and Account names. It holds no individual Entries or notes.
+The exact figures the app works out and sends with every message to Orbi: Safe to spend, the Monthly budget and spending, Category limits, Account balances, and the Category and Account names. It holds no individual Entries or notes.
 _Avoid_: Context, snapshot, report
 
 **Look-up**:

@@ -18,7 +18,7 @@ const KINDS: [CycleKind, string][] = [['allowance', 'Allowance'], ['salary', 'Sa
 
 const EVERY: [PayEvery, string][] = [['weekly', 'Weekly'], ['twice', 'Twice a month'], ['monthly', 'Monthly']];
 
-/** Settings → Today's number: what kind of money starts a cycle, which Income Category it is, and when it last came. */
+/** Settings → Safe to spend: what kind of money starts a cycle, which Income Category it is, and when it last came. */
 export default function DailySettings() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
@@ -73,7 +73,7 @@ export default function DailySettings() {
   const cycleName = categories.find((c) => c.id === cycle)?.name;
 
   return (
-    <Screen header={{ title: "Today's number", back: 'SETTINGS' }}>
+    <Screen header={{ title: 'Safe to spend', back: 'SETTINGS' }}>
       <Surface style={styles.section}>
         <Label>Money comes in as</Label>
         <Chips>
@@ -135,7 +135,7 @@ export default function DailySettings() {
       {error && <Text style={[t.type.body, styles.error]}>{error}</Text>}
 
       <Text style={t.type.bodySmall}>
-        Today&apos;s number is the money in your Spending Accounts, divided by the days until your next {word}. It&apos;s set each morning; spending counts down from it.
+        Safe to spend is the money in your Spending Accounts, divided by the days until your next {word}. It&apos;s set each morning; spending counts down from it.
       </Text>
     </Screen>
   );
