@@ -54,6 +54,7 @@ export default function AboutScreen() {
         </Tile>
       ))}
 
+      <Text style={[t.type.bodySmall, styles.independent]}>Kepler is independent and isn&apos;t affiliated with GCash, Maya or any bank.</Text>
       <Text style={[t.type.label, styles.version]}>{`Version ${Constants.expoConfig?.version ?? '?'}`}</Text>
     </Screen>
   );
@@ -65,5 +66,6 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   card: { gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   text: { flex: 1, gap: 6 },
+  independent: { textAlign: 'center', paddingTop: 16 },
   version: { textAlign: 'center', paddingVertical: 16 },
 });

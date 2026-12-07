@@ -59,6 +59,8 @@ See `CLAUDE.md` for the phase list and the current phase.
 
 - **Landing page address** (2026-12-07): https://keplerph.vercel.app, on Vercel's free plan (personal, non-commercial use only, so it needs a paid plan or another host before Orbi is paid). `kepler.vercel.app` was taken. The APK stays in GitHub Releases. Deploy: `npx vercel@latest deploy --prod --cwd site --project kepler`.
 
+- **No bank or wallet logos** (2026-12-07): Accounts show GCash, Maya and banks by name only, because logos risk a Google Play rejection and look like a scam app. A one-line disclaimer sits in the landing page's footer and About; put it in the Play listing too.
+
 ## Open questions
 
 These decisions have not been made yet. Each has some context and the options seen so far. None of them is a recommendation.
