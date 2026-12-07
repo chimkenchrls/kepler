@@ -9,27 +9,29 @@ import { formatAmount, HIDDEN_AMOUNT, maskAmounts } from './rules/money';
 import { cleanName, resolveScheme, type ThemeSetting } from './rules/prefs';
 import { type Theme, THEMES } from './theme';
 
-type Values = { name: string | null; themeSetting: ThemeSetting; hideBalances: boolean; appLock: boolean };
+type Values = { name: string | null; themeSetting: ThemeSetting; hideBalances: boolean; appLock: boolean; orbi: boolean };
 type Prefs = Values & {
   setName(text: string): Promise<void>;
   setThemeSetting(t: ThemeSetting): Promise<void>;
   setHideBalances(on: boolean): Promise<void>;
   setAppLock(on: boolean): Promise<void>;
+  setOrbi(on: boolean): Promise<void>;
   reload(): Promise<void>;
 };
 
-const DEFAULTS: Values = { name: null, themeSetting: 'dark', hideBalances: false, appLock: false };
+const DEFAULTS: Values = { name: null, themeSetting: 'dark', hideBalances: false, appLock: false, orbi: false };
 const PrefsContext = createContext<Prefs | null>(null);
 
 async function readValues(db: SQLiteDatabase): Promise<Values> {
-  const [name, theme, hide, lock] = await Promise.all(
-    (['name', 'theme', 'hide_balances', 'app_lock'] as const).map((key) => getSetting(db, key)),
+  const [name, theme, hide, lock, orbi] = await Promise.all(
+    (['name', 'theme', 'hide_balances', 'app_lock', 'orbi'] as const).map((key) => getSetting(db, key)),
   );
   return {
     name: name || null, // an empty stored name means no name
     themeSetting: theme === 'light' || theme === 'system' ? theme : 'dark',
     hideBalances: hide === 'on',
     appLock: lock === 'on',
+    orbi: orbi === 'on',
   };
 }
 
@@ -66,6 +68,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     setThemeSetting: (t) => save('theme', t, { themeSetting: t }),
     setHideBalances: (on) => save('hide_balances', on ? 'on' : 'off', { hideBalances: on }),
     setAppLock: (on) => save('app_lock', on ? 'on' : 'off', { appLock: on }),
+    setOrbi: (on) => save('orbi', on ? 'on' : 'off', { orbi: on }),
     reload: () => readValues(db).then(setValues, () => {}), // a failed re-read keeps what's shown
   };
   return <PrefsContext.Provider value={prefs}>{children}</PrefsContext.Provider>;

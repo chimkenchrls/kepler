@@ -3,7 +3,7 @@ import { backupDatabaseAsync, deserializeDatabaseAsync, type SQLiteDatabase } fr
 
 import { today } from '../rules/dates';
 import { migrate } from './migrations';
-import { setSetting } from './settings';
+import { getSetting, setSetting } from './settings';
 
 /** What Home and the Backup screen need to know about the last Backup. */
 export function getBackupStatus(db: SQLiteDatabase) {
@@ -75,6 +75,8 @@ export async function summarize(db: SQLiteDatabase) {
 export async function restoreBackup(db: SQLiteDatabase, backup: SQLiteDatabase) {
   try {
     await migrate(backup);
+    // Turning Orbi on is this phone's own choice: a Backup never switches it on.
+    await setSetting(backup, 'orbi', (await getSetting(db, 'orbi')) ?? 'off');
     await backupDatabaseAsync({ sourceDatabase: backup, destDatabase: db });
   } finally {
     await backup.closeAsync();

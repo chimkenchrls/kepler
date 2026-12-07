@@ -5,12 +5,14 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env src/main.ts",
     "test": "node --test",
+    "eval": "node --env-file=.env eval/taglish.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@google-cloud/firestore": "^9.4.1",
     "@google/genai": "^3.7.0",
     "@hono/node-server": "^2.1.11",
+    "google-auth-library": "^10.9.1",
     "hono": "^4.13.23"
   },
   "devDependencies": {

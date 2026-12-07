@@ -2,7 +2,7 @@ import type { Mood, Summary } from './protocol';
 
 export type CachedLine = { text: string; mood: Mood; key: string; day: string; count: number };
 
-const DAILY_CAP = 3;
+const DAILY_CAP = 1;
 
 /** Same summary, same string: buildSummary fixes the field order. */
 export const summaryKey = (s: Summary) => JSON.stringify(s);

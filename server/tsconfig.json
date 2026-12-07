@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["src", "../src/orbi/protocol.ts"]
+  "include": ["src", "eval", "../src/orbi/protocol.ts"]
 }

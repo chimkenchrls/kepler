@@ -3,8 +3,8 @@ import { sendToOrbi, toMessage, trimHistory, type Post } from './chat';
 
 const summary = {} as Summary;
 const call: LookupCall = { callId: 'c1', name: 'totals', args: {} };
-const reply = (text: string): ChatResponse => ({ history: [text], turn: { type: 'reply', mood: 'happy', text } });
-const lookup: ChatResponse = { history: ['l'], turn: { type: 'lookup', calls: [call] } };
+const reply = (text: string): ChatResponse => ({ history: [text], messages: { left: 29, of: 30 }, turn: { type: 'reply', mood: 'happy', text } });
+const lookup: ChatResponse = { history: ['l'], messages: { left: 29, of: 30 }, turn: { type: 'lookup', calls: [call] } };
 
 const fakePost = (...responses: ({ ok: true; data: ChatResponse } | { ok: false; text: string })[]) => {
   const bodies: any[] = [];

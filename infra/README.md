@@ -11,6 +11,7 @@ Terraform is a tool where you describe cloud things in files, and it creates the
 - **Firestore database**: the database that stores usage counters (how many requests each install made).
 - **TTL policy on `counts.expires`**: Firestore deletes old counters by itself once their `expires` time passes.
 - **Cloud Run service `orbi`**: runs the container. It sleeps at zero instances when nobody uses it (no cost) and scales to at most 2. Anyone can call it, because the app has no login; the server's limits protect it.
+- **Play Integrity API and `ORBI_APP_CERTS`**: on every request the app sends a token from Google Play Integrity. The server asks Google to decode it and only answers if it comes from the real Kepler package, signed with a certificate listed in `ORBI_APP_CERTS`, on a genuine phone. Google Play's own signing certificate gets added to that list when the app goes on the Play Store. If Google can't be reached the server answers 503, never a pass.
 - **Billing budget**: emails you at 50%, 90% and 100% of 300 a month. If your billing account is not in PHP, set `budget_amount` and `budget_currency` to the equivalent.
 
 ## One-time steps, in order

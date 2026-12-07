@@ -26,22 +26,32 @@ const now = () => new Date('2026-12-05T10:00:00.000Z');
 
 test('counts up from 1', async () => {
   const store = firestoreStore(fakeDb().db, now);
-  assert.equal(await store.increment('n:a:1'), 1);
-  assert.equal(await store.increment('n:a:1'), 2);
+  assert.equal(await store.add('n:a:1', 1), 1);
+  assert.equal(await store.add('n:a:1', 1), 2);
 });
 
 test('25 concurrent increments return exactly 1..25', async () => {
   const store = firestoreStore(fakeDb().db, now);
-  const got = await Promise.all(Array.from({ length: 25 }, () => store.increment('d:2026-12-05')));
+  const got = await Promise.all(Array.from({ length: 25 }, () => store.add('d:2026-12-05', 1)));
   assert.deepEqual([...got].sort((a, b) => a - b), Array.from({ length: 25 }, (_, i) => i + 1));
 });
 
 test('expires is set per key kind', async () => {
   const { db, docs } = fakeDb();
   const store = firestoreStore(db, now);
-  for (const k of ['n:a:1', 'd:x', 'm:a:x']) await store.increment(k);
+  for (const k of ['n:a:1', 'd:x', 'h:a:x', 's:a:x', 'c:x']) await store.add(k, 1);
   const at = (k: string) => docs.get(k)!.expires.getTime() - now().getTime();
   assert.equal(at('n:a:1'), 2 * 60_000);
   assert.equal(at('d:x'), 2 * 86_400_000);
-  assert.equal(at('m:a:x'), 40 * 86_400_000);
+  assert.equal(at('h:a:x'), 2 * 86_400_000);
+  assert.equal(at('s:a:x'), 40 * 86_400_000);
+  assert.equal(at('c:x'), 40 * 86_400_000);
+});
+
+test('get of a missing key is 0, and add(-1) undoes', async () => {
+  const store = firestoreStore(fakeDb().db, now);
+  assert.equal(await store.get('s:a:x'), 0);
+  await store.add('s:a:x', 1);
+  assert.equal(await store.add('s:a:x', -1), 0);
+  assert.equal(await store.get('s:a:x'), 0);
 });

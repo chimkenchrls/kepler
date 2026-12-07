@@ -40,8 +40,9 @@ export type Turn =
   | { type: 'lookup'; calls: LookupCall[] };
 
 export type ChatRequest = { history: unknown[]; summary: Summary; message?: string; results?: LookupResult[] };
-export type ChatResponse = { history: unknown[]; turn: Turn };
+export type Messages = { left: number; of: number }; // this month's chat messages
+export type ChatResponse = { history: unknown[]; turn: Turn; messages: Messages };
 export type HomeLineResponse = { text: string; mood: Mood };
 export type ReadRequest = { kind: 'voice' | 'photo'; mimeType: string; data: string }; // data is base64
 export type ReadResponse = { text: string }; // '' = nothing usable
-export type Refusal = { text: string }; // body of a 429 or 5xx
+export type Refusal = { text: string; messages?: Messages }; // body of a 429 or 5xx

@@ -12,6 +12,7 @@ resource "google_project_service" "apis" {
     "firestore.googleapis.com",
     "billingbudgets.googleapis.com",
     "iam.googleapis.com",
+    "playintegrity.googleapis.com",
   ])
   service            = each.key
   disable_on_destroy = false
@@ -86,7 +87,12 @@ resource "google_cloud_run_v2_service" "orbi" {
 
       env {
         name  = "GEMINI_MODEL"
-        value = "gemini-3.8-flash"
+        value = "gemini-3.5-flash-lite"
+      }
+      # Signing certificates (base64url SHA-256), comma-separated. Google Play's gets added here in project 3.
+      env {
+        name  = "ORBI_APP_CERTS"
+        value = "esPnRuRGsyn6XuGip9eekKMVACdhlQiQ_iQhQiIOAV4"
       }
       env {
         name = "GEMINI_API_KEY"
@@ -107,7 +113,7 @@ resource "google_cloud_run_v2_service" "orbi" {
   ]
 }
 
-# The app has no login; the install ID and the server's limits protect it.
+# The app has no login, so Cloud Run lets anyone in. The server itself checks a Play Integrity token and refuses anything but the real app.
 resource "google_cloud_run_v2_service_iam_member" "public" {
   name     = google_cloud_run_v2_service.orbi.name
   location = google_cloud_run_v2_service.orbi.location
