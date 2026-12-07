@@ -55,7 +55,7 @@
         "expo-image-picker",
         {
           "cameraPermission": "Allow Kepler to scan receipts and payment screens.",
-          "microphonePermission": false
+          "microphonePermission": "Allow Kepler to hear what you tell Orbi."
         }
       ]
     ],
