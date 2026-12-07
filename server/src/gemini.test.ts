@@ -11,6 +11,7 @@ test('cost counts input + tool-use as input, output + thoughts as output', () =>
 
 test('missing usage costs 10_000; fractions round up', () => {
   assert.equal(costOf(price), 10_000);
+  assert.equal(costOf(price, { total_output_tokens: 5 }), 10_000); // no input count: still a guess, never 0
   assert.equal(costOf({ in: 0.3, out: 2.5 }, { total_input_tokens: 1 }), 1);
 });
 

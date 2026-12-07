@@ -13,6 +13,7 @@ export function makePost(installId: string, onMessages?: (m: Messages) => void):
     if (!base) return { ok: false as const, text: "Orbi isn't set up yet." };
     const json = JSON.stringify(body); // the server hashes these exact characters
     const token = await appCheckToken(installId, path, json); // before the timer: the fetch gets its full time
+    if (!token && base.startsWith('https')) return { ok: false as const, text: "I couldn't check with Google Play. Check your internet and try again. Orbi needs a phone with Google Play." };
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), path === '/read' ? READ_TIMEOUT_MS : TIMEOUT_MS);
     try {

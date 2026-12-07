@@ -11,7 +11,7 @@ type Usage = { total_input_tokens?: number; total_output_tokens?: number; total_
 
 /** Micro-dollars, rounded up. tokens x USD per 1M tokens is already micro-dollars. */
 export function costOf(price: { in: number; out: number }, usage?: Usage): number {
-  if (!usage) return 10_000; // no usage reported: charge a flat guess rather than nothing
+  if (!usage?.total_input_tokens) return 10_000; // no usage (or no input count) reported: charge a flat guess rather than nothing
   const inTokens = (usage.total_input_tokens ?? 0) + (usage.total_tool_use_tokens ?? 0);
   const outTokens = (usage.total_output_tokens ?? 0) + (usage.total_thought_tokens ?? 0);
   return Math.ceil(inTokens * price.in + outTokens * price.out);

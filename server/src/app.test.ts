@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createApp } from './app.ts';
+import { createLimits, memoryStore } from './limits.ts';
 import type { Kind } from './limits.ts';
 import type { Model } from './turn.ts';
 import type { Summary } from '../../src/orbi/protocol.ts';
@@ -98,6 +99,22 @@ test('a throwing model is 502 and gives the message back once', async () => {
   assert.equal(r.status, 502);
   assert.equal(gave.length, 1);
   assert.deepEqual(await r.json(), { text: "I can't think right now. Try again in a bit." });
+});
+
+test('a failed look-up round gives the message back', async () => {
+  let calls = 0;
+  const model: Model = async () => {
+    if (++calls === 2) throw new Error('boom');
+    return { steps: [{ type: 'function_call', id: 'f1', name: 'find_entries', arguments: { from: '2026-12-01', to: '2026-12-05' } }] };
+  };
+  const app = createApp({ model, limits: createLimits(memoryStore(), () => new Date('2026-12-05T10:00:00Z')), appCheck: async () => true });
+  const first = await post(app, '/chat', chat);
+  const { history } = await first.json() as { history: unknown[] };
+  const results = [{ callId: 'f1', name: 'find_entries', result: [] }];
+  assert.equal((await post(app, '/chat', { history, summary, results })).status, 502);
+  calls = 2; // the model answers normally again
+  const next = await post(app, '/chat', chat);
+  assert.deepEqual((await next.json() as { messages: unknown }).messages, { left: 29, of: 30 });
 });
 
 test('main refuses to start without a key', () => {

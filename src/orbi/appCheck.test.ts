@@ -1,6 +1,8 @@
 const mockPrepare = jest.fn();
 const mockRequest = jest.fn();
 const mockDigest = jest.fn();
+const mockNative = jest.fn();
+jest.mock('expo', () => ({ requireOptionalNativeModule: (...a: unknown[]) => mockNative(...a) }));
 jest.mock('@expo/app-integrity', () => ({
   prepareIntegrityTokenProviderAsync: (...a: unknown[]) => mockPrepare(...a),
   requestIntegrityCheckAsync: (...a: unknown[]) => mockRequest(...a),
@@ -18,6 +20,7 @@ describe('appCheckToken', () => {
     mockPrepare.mockResolvedValue(undefined);
     mockRequest.mockResolvedValue('tok');
     mockDigest.mockResolvedValue('abc123');
+    mockNative.mockReturnValue({});
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     appCheckToken = require('./appCheck').appCheckToken;
   });
@@ -50,13 +53,13 @@ describe('appCheckToken', () => {
     expect(await appCheckToken('id', '/chat', '{}')).toBe('tok');
     expect(mockPrepare).toHaveBeenCalledTimes(2);
   });
-  it('gives null after 10 seconds when a request never settles', async () => {
+  it('gives null after 30 seconds when a request never settles', async () => {
     jest.useFakeTimers();
     try {
       mockRequest.mockReturnValue(new Promise(() => {}));
       let result: unknown;
       appCheckToken('id', '/chat', '{}').then((r) => { result = r; });
-      await jest.advanceTimersByTimeAsync(9_000);
+      await jest.advanceTimersByTimeAsync(29_000);
       expect(result).toBeUndefined();
       await jest.advanceTimersByTimeAsync(1_000);
       expect(result).toBeNull();
@@ -69,7 +72,7 @@ describe('appCheckToken', () => {
     try {
       mockPrepare.mockReturnValueOnce(new Promise(() => {}));
       const first = appCheckToken('id', '/chat', '{}');
-      await jest.advanceTimersByTimeAsync(10_000);
+      await jest.advanceTimersByTimeAsync(30_000);
       expect(await first).toBeNull();
       const second = appCheckToken('id', '/chat', '{}');
       await jest.advanceTimersByTimeAsync(0);
@@ -88,5 +91,19 @@ describe('appCheckToken without the native module', () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { appCheckToken } = require('./appCheck');
     expect(await appCheckToken('id', '/chat', '{}')).toBeNull();
+  });
+});
+
+describe('appCheckToken with the module missing from the build', () => {
+  it('gives null without requiring the package', async () => {
+    jest.resetModules();
+    mockNative.mockReturnValue(null);
+    const required = jest.fn();
+    jest.doMock('@expo/app-integrity', () => { required(); return {}; });
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { appCheckToken } = require('./appCheck');
+    expect(await appCheckToken('id', '/chat', '{}')).toBeNull();
+    expect(mockNative).toHaveBeenCalledWith('ExpoAppIntegrity');
+    expect(required).not.toHaveBeenCalled();
   });
 });

@@ -43,6 +43,7 @@ export function createLimits(
         undo = s;
       } else {
         used = await store.get(s);
+        if (kind === 'lookup' && used > 0) undo = s; // a failed look-up round gives back the message that began it
         if (kind === 'read' && used >= caps.messages) return { ok: false, reason: 'messages', messages: left(used) };
         if (kind === 'line') {
           const h = `h:${installId}:${day}`;

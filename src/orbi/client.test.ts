@@ -44,6 +44,13 @@ describe('makePost', () => {
     expect(init.body).toBe('{"a":1}');
     expect(init.headers['x-integrity-token']).toBe('tok');
   });
+  it('refuses without fetching when there is no token and the server is https', async () => {
+    mockToken.mockResolvedValue(null);
+    process.env.EXPO_PUBLIC_ORBI_URL = 'https://orbi.test';
+    globalThis.fetch = jest.fn() as never;
+    expect(await makePost('id')('/chat', {})).toEqual({ ok: false, text: "I couldn't check with Google Play. Check your internet and try again. Orbi needs a phone with Google Play." });
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+  });
   it('still sends, without the header, when there is no token', async () => {
     mockToken.mockResolvedValue(null);
     globalThis.fetch = reply(true, {});

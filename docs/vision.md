@@ -61,8 +61,6 @@ These decisions have not been made yet. Each has some context and the options se
 
 - **Automatic backup in Phase 4?** Phase 1 has a manual Backup to a file you share wherever you like (see the Phase 1 data-loss safety net ticket). Phase 4 can add an automatic copy, for example to Google Drive or the backend once it exists.
 
-### Backend and security
-
 ### Landing page
 
 - **Where is it hosted?** It is built as plain static files in `site/` (2026-12-07). Hosting is open: GitHub Pages, or Cloud Storage or Firebase Hosting in `kepler-app-5658` with Terraform; with or without a custom domain. It goes live after the development build produces the first `kepler.apk` release.

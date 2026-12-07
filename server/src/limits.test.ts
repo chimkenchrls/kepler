@@ -57,6 +57,21 @@ test('giveBack returns the message, even in the next month', async () => {
   assert.deepEqual(again.ok && again.messages, { left: 30, of: 30 });
 });
 
+test('a lookup gives back the message it follows; with none used it gives back nothing', async () => {
+  const { l } = mk();
+  assert.ok((await l.start('a', 'message')).ok);
+  const lookup = await l.start('a', 'lookup');
+  assert.ok(lookup.ok);
+  await lookup.giveBack();
+  const again = await l.start('a', 'read');
+  assert.deepEqual(again.ok && again.messages, { left: 30, of: 30 });
+  const none = await l.start('b', 'lookup');
+  assert.ok(none.ok);
+  await none.giveBack();
+  const b = await l.start('b', 'read');
+  assert.deepEqual(b.ok && b.messages, { left: 30, of: 30 });
+});
+
 test('one line a day, using no message; giveBack frees it', async () => {
   const { l, go } = mk();
   const first = await l.start('a', 'line');

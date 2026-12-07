@@ -1,12 +1,14 @@
+import { requireOptionalNativeModule } from 'expo';
 import { CryptoDigestAlgorithm, digestStringAsync } from 'expo-crypto';
 
 const PROJECT_NUMBER = '546947301549';
-const WAIT_MS = 10000;
+const WAIT_MS = 30000; // Google's check can be slow on mobile data;
 
 let prepared: Promise<void> | null = null;
 
-// Required here because importing it throws on a build without its native code; jest can't run a dynamic import().
+// Required here because importing it throws on a build without its native code (Metro shows that throw as a red screen, so check first); jest can't run a dynamic import().
 async function fetchToken(hash: string): Promise<string> {
+  if (!requireOptionalNativeModule('ExpoAppIntegrity')) throw new Error('no app integrity module in this build');
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const integrity: typeof import('@expo/app-integrity') = require('@expo/app-integrity');
   const prepare = () => (prepared ??= integrity.prepareIntegrityTokenProviderAsync(PROJECT_NUMBER).catch((e) => {
