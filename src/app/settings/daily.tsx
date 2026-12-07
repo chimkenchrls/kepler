@@ -9,11 +9,14 @@ import { Label, Surface, PRESSED } from '../../components/ui';
 import { type Category, listCategories } from '../../db/categories';
 import { type CycleKind, lastCycleIncome } from '../../db/daily';
 import { getSetting, type SettingKey, setSetting } from '../../db/settings';
+import type { PayEvery } from '../../rules/daily';
 import { shortDate, toLocalDate, today } from '../../rules/dates';
 import { fonts, radii, space, type Theme } from '../../theme';
 import { useStyles, useTheme } from '../../prefs';
 
 const KINDS: [CycleKind, string][] = [['allowance', 'Allowance'], ['salary', 'Salary']];
+
+const EVERY: [PayEvery, string][] = [['weekly', 'Weekly'], ['twice', 'Twice a month'], ['monthly', 'Monthly']];
 
 /** Settings → Today's number: what kind of money starts a cycle, which Income Category it is, and when it last came. */
 export default function DailySettings() {
@@ -22,6 +25,7 @@ export default function DailySettings() {
   const db = useSQLiteContext();
   const [categories, setCategories] = useState<Category[]>([]);
   const [kind, setKind] = useState<CycleKind>('allowance');
+  const [every, setEvery] = useState<PayEvery>('monthly');
   const [cycle, setCycle] = useState<string | null>(null);
   const [since, setSince] = useState<string | null>(null);
   const [logged, setLogged] = useState<{ cycle: string; date: string | null } | null>(null);
@@ -30,12 +34,13 @@ export default function DailySettings() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([listCategories(db, 'income'), getSetting(db, 'cycle_kind'), getSetting(db, 'cycle_category'), getSetting(db, 'allowance_since')]).then(
-      ([income, k, c, s]) => {
+    Promise.all([listCategories(db, 'income'), getSetting(db, 'cycle_kind'), getSetting(db, 'cycle_category'), getSetting(db, 'allowance_since'), getSetting(db, 'cycle_every')]).then(
+      ([income, k, c, s, e]) => {
         setCategories(income.filter((i) => !i.archived));
         setKind(k === 'salary' ? 'salary' : 'allowance');
         setCycle(c);
         setSince(s);
+        setEvery(e === 'weekly' || e === 'twice' ? e : 'monthly');
       },
     );
   }, [db]);
@@ -74,6 +79,15 @@ export default function DailySettings() {
         <Chips>
           {KINDS.map(([k, name]) => (
             <Chip key={k} label={name} selected={kind === k} onPress={() => chooseKind(k, name)} />
+          ))}
+        </Chips>
+      </Surface>
+
+      <Surface style={styles.section}>
+        <Label>How often it comes</Label>
+        <Chips>
+          {EVERY.map(([e, name]) => (
+            <Chip key={e} label={name} selected={every === e} onPress={() => { setEvery(e); save({ cycle_every: e }); }} />
           ))}
         </Chips>
       </Surface>

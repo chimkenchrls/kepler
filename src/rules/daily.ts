@@ -1,11 +1,20 @@
 // Today's number: money in counted Accounts ÷ days until the next allowance (spec: docs/superpowers/specs/2026-11-30-daily-number-design.md).
-import { today as dateOf, toLocalDate } from './dates';
+import { addDays, today as dateOf, toLocalDate } from './dates';
 
-/** The next allowance is guessed as one calendar month after the last, the day clamped to the month's length. */
-export function nextAllowance(last: string): string {
+export type PayEvery = 'weekly' | 'twice' | 'monthly';
+
+/** The next allowance is guessed from how often it comes: 7 days, the same two days each month (d <= 15 → d + 15, else d − 15 next month), or one calendar month. Days are clamped to the month's length. */
+export function nextAllowance(last: string, every: PayEvery): string {
   const [y, m, d] = last.split('-').map(Number);
-  const lastDay = new Date(y, m + 1, 0).getDate(); // m is 1-based, so this is next month's last day
-  return dateOf(new Date(y, m, Math.min(d, lastDay), 12));
+  const lastDay = new Date(y, m, 0).getDate(); // m is 1-based, so this is this month's last day
+  if (every === 'weekly') return addDays(last, 7);
+  if (every === 'twice') {
+    if (d <= 15) return dateOf(new Date(y, m - 1, Math.min(d + 15, lastDay), 12));
+    const from = d === lastDay ? 30 : d; // the month's last day counts as the 30th
+    return dateOf(new Date(y, m, from - 15, 12));
+  }
+  const nextLastDay = new Date(y, m + 1, 0).getDate();
+  return dateOf(new Date(y, m, Math.min(d, nextLastDay), 12));
 }
 
 export type DailyEntry = { kind: 'expense' | 'income' | 'transfer'; amount: number; fee: number | null; accountId: string; toAccountId: string | null; categoryId: string | null };
@@ -18,6 +27,7 @@ export type DailyInput = {
   cycleCategoryId: string | null; // null when the setting is missing or points at no Category
   lastCycleIncome: string | null; // date of the latest cycle-Category Income dated <= today, any Account
   allowanceSince: string | null; // fallback setting
+  every: PayEvery;
 };
 
 export type Daily =
@@ -54,7 +64,7 @@ export function dailyNumber(input: DailyInput): Daily {
   if (pool.size === 0) return { state: 'noPool' };
   const last = input.lastCycleIncome ?? input.allowanceSince;
   if (input.cycleCategoryId === null || last === null) return { state: 'setup' };
-  const next = nextAllowance(last);
+  const next = nextAllowance(last, input.every);
   if (input.today === next) return { state: 'due', money: input.poolBalance, next };
   if (input.today > next) return { state: 'late', money: input.poolBalance, next };
   // round: a daylight-saving shift makes some days 23 or 25 hours

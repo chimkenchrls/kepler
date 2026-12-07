@@ -19,8 +19,9 @@ export async function lastCycleIncome(db: SQLiteDatabase, categoryId: string, to
 
 /** Today's number, worked out fresh from the database on every call; nothing derived is stored. */
 export async function loadDaily(db: SQLiteDatabase, today: string): Promise<{ daily: Daily; kind: CycleKind }> {
-  const [kind, cycleSetting, allowanceSince, accounts, todays] = await Promise.all([
+  const [kind, every, cycleSetting, allowanceSince, accounts, todays] = await Promise.all([
     getSetting(db, 'cycle_kind'),
+    getSetting(db, 'cycle_every'),
     getSetting(db, 'cycle_category'),
     getSetting(db, 'allowance_since'),
     listAccounts(db),
@@ -36,6 +37,7 @@ export async function loadDaily(db: SQLiteDatabase, today: string): Promise<{ da
     cycleCategoryId: cycle?.id ?? null,
     lastCycleIncome: cycle ? await lastCycleIncome(db, cycle.id, today) : null,
     allowanceSince,
+    every: every === 'weekly' || every === 'twice' ? every : 'monthly',
   });
   return { daily, kind: kind === 'salary' ? 'salary' : 'allowance' };
 }

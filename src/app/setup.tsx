@@ -10,13 +10,14 @@ import { addAccount, listAccounts, updateAccount } from '../db/accounts';
 import { listCategories } from '../db/categories';
 import type { CycleKind } from '../db/daily';
 import { setSetting } from '../db/settings';
+import type { PayEvery } from '../rules/daily';
 import { parseAmount } from '../rules/money';
 import { toLocalDate, today } from '../rules/dates';
 import { space, type Theme } from '../theme';
 import { usePrefs, useStyles, useTheme } from '../prefs';
 import { useSingleFlight } from '../useSingleFlight';
 
-/** First open on a fresh install: four skippable questions that set up today's number, then Home. */
+/** First open on a fresh install: five skippable questions that set up today's number, then Home. */
 export default function Setup() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
@@ -56,6 +57,8 @@ export default function Setup() {
       setKind(k);
     });
 
+  const every = (e: PayEvery) => save(() => setSetting(db, 'cycle_every', e));
+
   const restore = () =>
     save(done, () => {
       router.back();
@@ -73,11 +76,11 @@ export default function Setup() {
     }, () => router.back(), true);
   }
 
-  const skip = step < 3 ? () => setStep(step + 1) : finish;
+  const skip = step < 4 ? () => setStep(step + 1) : finish;
 
   return (
     <Screen header={{ crumb: 'KEPLER / SETUP' }}>
-      <Label>{`Step ${step + 1} of 4`}</Label>
+      <Label>{`Step ${step + 1} of 5`}</Label>
 
       {step === 0 && (
         <>
@@ -104,6 +107,22 @@ export default function Setup() {
 
       {step === 2 && (
         <>
+          <Text style={t.type.title}>{`How often does your ${kind} come?`}</Text>
+          <Tile onPress={() => every('weekly')} accessibilityLabel="Every week">
+            <Text style={t.type.body}>Every week</Text>
+          </Tile>
+          <Tile onPress={() => every('twice')} accessibilityLabel="Twice a month, like the 15th and 30th">
+            <Text style={t.type.body}>Twice a month</Text>
+            <Text style={t.type.bodySmall}>Like the 15th and 30th</Text>
+          </Tile>
+          <Tile onPress={() => every('monthly')} accessibilityLabel="Once a month">
+            <Text style={t.type.body}>Once a month</Text>
+          </Tile>
+        </>
+      )}
+
+      {step === 3 && (
+        <>
           <Text style={t.type.title}>{`When did your last ${kind} come?`}</Text>
           <Pill label="Pick a date" onPress={() => setPicking(true)} arrow />
           {picking && (
@@ -121,7 +140,7 @@ export default function Setup() {
         </>
       )}
 
-      {step === 3 && (
+      {step === 4 && (
         <>
           <Text style={t.type.title}>How much cash do you have right now?</Text>
           <Input value={cash} onChangeText={setCash} placeholder="₱0" keyboardType="decimal-pad" autoFocus accessibilityLabel="Cash in pesos" />

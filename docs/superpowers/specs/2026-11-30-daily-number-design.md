@@ -151,3 +151,5 @@ Tests cover:
 2. **Data:** migration 3 with its test, the db functions, the settings keys, and the Account form switch.
 3. **Today's number settings screen:** in More.
 4. **Home hero:** today's number with all its states, and the month line.
+
+**2026-12-07:** the next allowance is now guessed from how often it comes (`cycle_every`: weekly, twice a month, monthly), not always one month after the last.

@@ -27,3 +27,5 @@ A fresh install starts with a Cash Account at ₱0, "allowance" picked, and no d
 - **Gate:** the tabs layout checks once on mount (no `setup_done`, and no Entries) and pushes `/setup` over Home, as a full-screen modal like the Add form. Finishing goes back to Home underneath.
 - **Each step saves as it goes**, through the same settings and `updateAccount` the More screens use. Skip leaves that step's value as it was.
 - **Step 3** updates the first non-archived Cash Account (the seeded one on a fresh install). If there isn't one, it adds `Cash`.
+
+**2026-12-07:** the setup is now 5 steps: a "How often does your allowance or salary come?" step (`cycle_every`) comes after "Student or working?".

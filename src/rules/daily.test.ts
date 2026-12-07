@@ -7,7 +7,29 @@ describe('nextAllowance', () => {
     ['2028-01-31', '2028-02-29'],
     ['2026-12-15', '2027-01-15'],
   ])('%s → %s (one calendar month, day clamped)', (last, next) => {
-    expect(nextAllowance(last)).toBe(next);
+    expect(nextAllowance(last, 'monthly')).toBe(next);
+  });
+
+  test.each([
+    ['2026-12-15', '2026-12-30'],
+    ['2026-12-30', '2027-01-15'],
+    ['2026-12-31', '2027-01-15'],
+    ['2026-11-30', '2026-12-15'],
+    ['2027-02-15', '2027-02-28'],
+    ['2027-02-28', '2027-03-15'],
+    ['2028-02-15', '2028-02-29'],
+    ['2026-12-10', '2026-12-25'],
+    ['2026-12-25', '2027-01-10'],
+    ['2026-12-05', '2026-12-20'],
+    ['2026-12-20', '2027-01-05'],
+    ['2026-12-01', '2026-12-16'],
+    ['2026-12-16', '2027-01-01'],
+  ])('twice a month: %s → %s', (last, next) => {
+    expect(nextAllowance(last, 'twice')).toBe(next);
+  });
+
+  test('weekly: 7 days later', () => {
+    expect(nextAllowance('2026-12-28', 'weekly')).toBe('2027-01-04');
   });
 });
 
@@ -19,6 +41,7 @@ const input = (overrides: Partial<DailyInput> = {}): DailyInput => ({
   cycleCategoryId: 'allow',
   lastCycleIncome: '2026-11-05',
   allowanceSince: null,
+  every: 'monthly',
   ...overrides,
 });
 
@@ -33,6 +56,10 @@ describe('dailyNumber', () => {
   test('divides the money by the days left, rounded down to whole pesos', () => {
     // 320000 / 6 = 53333.3 → ₱533
     expect(dailyNumber(input())).toEqual({ state: 'ok', daysLeft: 6, next: '2026-12-05', today: 53300, spent: 0, left: 53300 });
+  });
+
+  test('twice a month on payday: 15 days left', () => {
+    expect(dailyNumber(input({ today: '2026-12-15', lastCycleIncome: '2026-12-15', poolBalance: 750000, every: 'twice' }))).toMatchObject({ state: 'ok', daysLeft: 15, today: 50000 });
   });
 
   describe("today's Entries", () => {
