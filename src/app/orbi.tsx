@@ -8,6 +8,7 @@ import { Orbi } from '../components/Orbi';
 import { OrbiAsk } from '../components/OrbiAsk';
 import { ProposalCards } from '../components/ProposalCards';
 import { Screen } from '../components/Screen';
+import { TypingDots } from '../components/TypingDots';
 import { Input, Pill, PRESSED } from '../components/ui';
 import { loadDaily } from '../db/daily';
 import { loadSummary, orbiPost, runLookup } from '../db/orbi';
@@ -39,7 +40,9 @@ function OrbiChat() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const scroll = useRef<ScrollViewInstance>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const { name } = usePrefs();
+  // Orbi's hello is only on screen: it isn't sent, so it doesn't use a message.
+  const [messages, setMessages] = useState<ChatMessage[]>([{ from: 'orbi', mood: 'happy', text: `Hi${name ? ` ${name}` : ''}! Tell me what you spent, or ask me about your money. You can type, hold 🎤 to talk, or tap 📷 to scan a receipt.` }]);
   const [history, setHistory] = useState<unknown[]>([]);
   const [text, setText] = useState('');
   const [waiting, setWaiting] = useState(false);
@@ -181,6 +184,7 @@ function OrbiChat() {
       {waiting && (
         <View style={styles.row}>
           <View style={styles.face}><Orbi size={32} mood="thinking" /></View>
+          <View style={styles.bubble}><TypingDots /></View>
         </View>
       )}
     </Screen>

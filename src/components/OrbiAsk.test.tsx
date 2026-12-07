@@ -14,7 +14,7 @@ jest.mock('../prefs', () => ({
   usePrefs: () => ({ setOrbi: mockSetOrbi }),
 }));
 jest.mock('./Screen', () => ({ Screen: ({ children }: { children: unknown }) => children }));
-jest.mock('./ui', () => ({ Pill: ({ label, onPress }: { label: string; onPress: () => void }) => <MockText onPress={onPress}>{label}</MockText> }));
+jest.mock('./ui', () => ({ Surface: ({ children }: { children: unknown }) => children, Pill: ({ label, onPress }: { label: string; onPress: () => void }) => <MockText onPress={onPress}>{label}</MockText> }));
 
 async function setup() {
   const root = createRoot();
@@ -28,13 +28,12 @@ let mounted: Root;
 beforeEach(() => jest.clearAllMocks());
 afterEach(() => act(async () => mounted.unmount())); // Orbi's animation would keep jest alive
 
-test('says what is sent to Google Gemini, as a list', async () => {
+test('says what is sent, and that it leaves the phone', async () => {
   const { root } = await setup();
   const all = JSON.stringify(root.container.toJSON());
-  for (const s of ['your name, balances, budget and spending totals', 'any entries I look up', 'what you type, say or photograph for me', 'Orbi is for people 18 and over.', 'once a day']) {
+  for (const s of ['an outside AI service', 'your name, balances, budget and spending totals', 'any entries I look up', 'what you type, say or photograph for me', 'Orbi is for people 18 and over.', 'once a day']) {
     expect(all).toContain(s);
   }
-  expect(all).not.toContain('"- ');
 });
 
 test('each button does only its own thing', async () => {

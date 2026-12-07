@@ -98,7 +98,7 @@ export default function Preferences() {
           <Chip label="On" selected={prefs.orbi} onPress={() => (prefs.orbi ? undefined : router.push('/orbi'))} />
           <Chip label="Off" selected={!prefs.orbi} onPress={() => prefs.setOrbi(false)} />
         </Chips>
-        <Text style={t.type.bodySmall}>Your money helper. When it&apos;s off, nothing is sent to Google.</Text>
+        <Text style={t.type.bodySmall}>Your money helper. When it&apos;s off, it sends nothing.</Text>
       </Surface>
     </Screen>
   );

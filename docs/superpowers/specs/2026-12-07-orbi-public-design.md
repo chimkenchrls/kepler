@@ -90,7 +90,7 @@ Home card:   (Orbi)  Meet Orbi, your money helper      >
 
 Chat, the first time:
    (Orbi)   Hi! I'm Orbi.
-            To help you, I send these to Google Gemini:
+            To help you, I send these to an outside AI service:
             - your name, balances, budget and spending totals
             - any entries I look up
             - what you type, say or photograph for me

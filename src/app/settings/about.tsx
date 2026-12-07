@@ -38,7 +38,7 @@ export default function AboutScreen() {
 
       <Surface style={styles.card}>
         <Label>Your data</Label>
-        <Text style={t.type.body}>Everything stays on this phone unless you turn on Orbi. Then your name, balances, budget, spending totals and any entries it looks up go to Google Gemini to answer you, and so do the messages, voice notes and photos you send it. Kepler&apos;s server keeps none of them. No account. Backups go only where you send them.</Text>
+        <Text style={t.type.body}>Everything stays on this phone unless you turn on Orbi. Then your name, balances, budget, spending totals and any entries it looks up go to an outside AI service to answer you, and so do the messages, voice notes and photos you send it. Kepler&apos;s server keeps none of them. No account. Backups go only where you send them.</Text>
       </Surface>
 
       {LINKS.map((l) => (
