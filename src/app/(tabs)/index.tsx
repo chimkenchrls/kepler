@@ -1,20 +1,23 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { ChevronRight } from 'lucide-react-native';
-import { useCallback, useState } from 'react';
-import { Pressable, type StyleProp, StyleSheet, Text, type TextStyle, View } from 'react-native';
+import { useCallback, useContext, useRef, useState } from 'react';
+import { Pressable, type ScrollViewInstance, type StyleProp, StyleSheet, Text, type TextStyle, View } from 'react-native';
 
 import { CategoryIcon } from '../../components/CategoryIcon';
 import { EntryItem } from '../../components/EntryItem';
 import { OrbiCard } from '../../components/OrbiCard';
 import { Screen } from '../../components/Screen';
 import { Loading, useLoaded } from '../../components/Spinner';
+import { TabBarContext } from '../../components/TabBar';
+import { tourTarget } from '../../components/Tour';
 import { Label, ProgressTrack, Surface, Tag, Tile, PRESSED } from '../../components/ui';
 import { type Account, listAccounts } from '../../db/accounts';
 import { monthSpending } from '../../db/budget';
 import { type Category, listCategories } from '../../db/categories';
 import { type CycleKind, loadDaily } from '../../db/daily';
 import { type EntryRow, listEntries } from '../../db/entries';
+import { getSetting, setSetting } from '../../db/settings';
 import { type AccountTotals, currentBalance } from '../../rules/balance';
 import { everythingElse, lineFill, type MonthSpending, overLines } from '../../rules/budget';
 import type { Daily } from '../../rules/daily';
@@ -30,6 +33,7 @@ type Home = {
   quickLog: Category[];
   accounts: (Account & AccountTotals)[];
   entries: EntryRow[];
+  tourDue: boolean;
 };
 
 const ACCOUNTS_SHOWN = 4;
@@ -53,8 +57,8 @@ export default function HomeScreen() {
     useCallback(() => {
       const date = today();
       const month = monthOf(date);
-      Promise.all([monthSpending(db, month), listCategories(db, 'expense'), listAccounts(db), listEntries(db, monthRange(month)), loadDaily(db, date)]).then(
-        ([spending, categories, accounts, entries, { daily, kind }]) =>
+      Promise.all([monthSpending(db, month), listCategories(db, 'expense'), listAccounts(db), listEntries(db, monthRange(month)), loadDaily(db, date), getSetting(db, 'tour')]).then(
+        ([spending, categories, accounts, entries, { daily, kind }, tour]) =>
           setHome({
             date,
             spending,
@@ -63,15 +67,38 @@ export default function HomeScreen() {
             quickLog: categories.filter((c) => !c.archived).slice(0, 5),
             accounts: accounts.filter((a) => !a.archived),
             entries: entries.slice(0, 5),
+            tourDue: tour === 'due',
           }),
       );
     }, [db]),
   );
 
+  // Orbi's tour, once the tiles are up. Marked done before it starts, so a crash in it can't bring it back.
+  const { setTouring } = useContext(TabBarContext);
+  const scroll = useRef<ScrollViewInstance>(null);
+  const tourDue = shown && home?.tourDue;
+  useFocusEffect(
+    useCallback(() => {
+      if (!tourDue) return;
+      let focused = true;
+      setSetting(db, 'tour', 'done').then(() => {
+        if (!focused) return;
+        setHome((h) => h && { ...h, tourDue: false });
+        scroll.current?.scrollTo({ y: 0, animated: false });
+        setTouring(true);
+      }).catch(() => {}); // no tour now; still due the next time Home comes into view
+      return () => {
+        focused = false;
+      };
+    }, [db, tourDue, setTouring]),
+  );
+  // Leaving Home (say, by tapping a notification) ends it, so it never waits under another screen.
+  useFocusEffect(useCallback(() => () => setTouring(false), [setTouring]));
+
   // The greeting is the title (the hero already says TODAY). It draws at once; the tiles join it when the data is in,
   // so the screen never flashes blank.
   return (
-    <Screen header={{ title: greeting(name ?? ''), kicker: dateStamp(home?.date ?? today()) }}>
+    <Screen header={{ title: greeting(name ?? ''), kicker: dateStamp(home?.date ?? today()) }} scrollRef={scroll} orbiRef={tourTarget('orbi')}>
       {home && shown ? <HomeTiles home={home} /> : <Loading />}
     </Screen>
   );
@@ -83,7 +110,9 @@ function HomeTiles({ home }: { home: Home }) {
   const { spending } = home;
   return (
     <>
-      <Hero daily={home.daily} kind={home.kind} spending={spending} />
+      <View ref={tourTarget('number')} collapsable={false}>
+        <Hero daily={home.daily} kind={home.kind} spending={spending} />
+      </View>
 
       <OrbiCard />
 

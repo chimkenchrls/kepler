@@ -2,7 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { ArrowLeft, Bell, ChevronRight, Settings, X } from 'lucide-react-native';
 import { useCallback, useContext, useState, type Ref } from 'react';
-import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Orbi } from './Orbi';
@@ -25,8 +25,9 @@ type Header = { title: string; back?: string; kicker?: string; right?: React.Rea
 /**
  * A themed screen: glow background, scrolling content under a solid top bar, and the grain on top.
  * `overlay` floats over the content (e.g. a Save pill); `bottom` is extra room it needs at the end of the scroll.
+ * `orbiRef` is the top bar's Orbi icon.
  */
-export function Screen({ header, children, overlay, bottom = 0, scrollRef }: { header: Header; children: React.ReactNode; overlay?: React.ReactNode; bottom?: number; scrollRef?: Ref<ScrollViewInstance> }) {
+export function Screen({ header, children, overlay, bottom = 0, scrollRef, orbiRef }: { header: Header; children: React.ReactNode; overlay?: React.ReactNode; bottom?: number; scrollRef?: Ref<ScrollViewInstance>; orbiRef?: Ref<ViewInstance> }) {
   const styles = useStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -46,7 +47,7 @@ export function Screen({ header, children, overlay, bottom = 0, scrollRef }: { h
           {children}
         </ScrollView>
       </View>
-      <TopBar header={header} onHeight={setHeaderHeight} />
+      <TopBar header={header} onHeight={setHeaderHeight} orbiRef={orbiRef} />
       {overlay}
       {/* The wrapper lets taps through: Android's Image ignores pointerEvents, a View honours it. */}
       <View style={styles.grain}>
@@ -60,7 +61,7 @@ export function Screen({ header, children, overlay, bottom = 0, scrollRef }: { h
  * The top bar: solid page colour with a hairline under it, so content scrolls under it cleanly (changed 2026-12-05:
  * the frosted glass read as a grey slab, lighter than the cards in Dark).
  */
-function TopBar({ header, onHeight }: { header: Header; onHeight: (h: number) => void }) {
+function TopBar({ header, onHeight, orbiRef }: { header: Header; onHeight: (h: number) => void; orbiRef?: Ref<ViewInstance> }) {
   const t = useTheme();
   const styles = useStyles(makeStyles);
   const insets = useSafeAreaInsets();
@@ -70,7 +71,7 @@ function TopBar({ header, onHeight }: { header: Header; onHeight: (h: number) =>
         <View style={styles.compactRow}>
           <Logo height={18} />
           <Text style={styles.brand} numberOfLines={1}>KEPLER</Text>
-          <Pressable onPress={() => router.navigate('/orbi')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Talk to Orbi" style={({ pressed }) => [styles.icon, pressed && PRESSED]}>
+          <Pressable ref={orbiRef} onPress={() => router.navigate('/orbi')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Talk to Orbi" style={({ pressed }) => [styles.icon, pressed && PRESSED]}>
             <Orbi size={22} still />
           </Pressable>
           <Pressable onPress={() => router.navigate('/settings')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Settings" style={({ pressed }) => [styles.icon, pressed && PRESSED]}>

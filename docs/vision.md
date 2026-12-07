@@ -51,6 +51,7 @@ See `CLAUDE.md` for the phase list and the current phase.
 
 - **Landing page** (2026-12-06): one static page to learn about Kepler and download the APK (Play Store "coming soon"), dark and monochrome like the app. It has a big ₱320 daily number, an orbit behind the page that turns as you scroll (Kepler's second law), a phone beside the text whose screen swaps by section, sliders driving a live "₱4,800 ÷ 15 = ₱320" sum, a tappable Orbi that cycles its six faces, and the About screen's privacy wording. Chosen from three directions as "A+B Mix", then critiqued and built in `site/` (2026-12-07): direct APK link with install steps, honest privacy wording, the orbit always fully on screen, a "Tomorrow" result for the sliders, four feature tiles. Mockups: https://claude.ai/artifact/AUSM5RF9o5oTKAddHDhS28. Full design: `docs/superpowers/specs/2026-12-06-landing-page-design.md`.
 
+- **Orbi's tour** (2026-12-07): after setup, Home dims and Orbi points out five things: the big number, +, Budget, Orbi and Accounts. Settings → Show me around plays it again. Full design: `docs/superpowers/specs/2026-12-07-tour-design.md`.
 - **App Store line** (2026-12-07): the landing page keeps "Coming soon to Google Play and the App Store". The iPhone version isn't scheduled yet; Kepler is Android only until then.
 
 ## Open questions

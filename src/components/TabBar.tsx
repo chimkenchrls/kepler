@@ -6,13 +6,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radii, space, type Theme } from '../theme';
 import { useStyles, useTheme } from '../prefs';
+import { tourTarget } from './Tour';
 
 const BAR_HEIGHT = 64;
 const BAR_BOTTOM = 20;
 const DOT = 44;
 
-/** What the tab layout shares with its screens: the room to leave at the bottom for the floating bar. */
-export const TabBarContext = createContext({ space: 0 });
+/** What the tab layout shares with its screens: the room to leave at the bottom for the floating bar, and Orbi's tour. */
+export const TabBarContext = createContext({ space: 0, setTouring: (_on: boolean) => {} });
 
 /** Room the floating bar takes from the bottom of the screen, plus a little breathing space. */
 export function useTabBarRoom() {
@@ -58,6 +59,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
           return (
             <Pressable
               key={route.key}
+              ref={tourTarget(route.name)}
               onPress={onPress}
               style={styles.slot}
               accessibilityRole={isAdd ? 'button' : 'tab'}

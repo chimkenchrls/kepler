@@ -46,7 +46,12 @@ export default function Setup() {
     }, leaves);
 
   const done = () => setSetting(db, 'setup_done', 'yes');
-  const finish = () => save(done, () => router.back(), true); // Home is underneath
+  // Home is underneath, and plays Orbi's tour. Restoring a Backup skips it.
+  const doneWithTour = async () => {
+    await setSetting(db, 'tour', 'due');
+    await done();
+  };
+  const finish = () => save(doneWithTour, () => router.back(), true);
 
   // The same choice as Settings → Today's number: the kind, plus the Income Category of that name.
   const choose = (k: CycleKind, name: string) =>
@@ -72,7 +77,7 @@ export default function Setup() {
       const account = (await listAccounts(db)).find((a) => a.kind === 'cash' && a.archived === 0);
       if (account) await updateAccount(db, { ...account, startingBalance: amount.centavos });
       else await addAccount(db, { name: 'Cash', kind: 'cash', startingBalance: amount.centavos, inDaily: 1 });
-      await done();
+      await doneWithTour();
     }, () => router.back(), true);
   }
 
