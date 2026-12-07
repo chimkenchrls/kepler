@@ -7,7 +7,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const peso = (n) => '₱' + Math.round(n).toLocaleString('en-PH');
 const EASE = 'cubic-bezier(.23,1,.32,1)';
 
-// ---------- The orbit maths, ported from src/rules/orbit.ts ----------
+// ---------- The orbit maths, as in src/rules/orbit.ts but for the page's own orbit, with the sun right at the focus ----------
 // The sun sits at a focus, so the planet races near it and crawls far away (Kepler's second law).
 const OA = 320, OB = 215, ECC = Math.sqrt(OA * OA - OB * OB) / OA, TILT = (-24 * Math.PI) / 180, TAU = 2 * Math.PI;
 function orbitPoint(m) {
@@ -16,7 +16,7 @@ function orbitPoint(m) {
   const x = -OA * Math.cos(e), y = -OB * Math.sin(e);
   return { x: x * Math.cos(TILT) - y * Math.sin(TILT), y: x * Math.sin(TILT) + y * Math.cos(TILT) };
 }
-const HOME = (() => { // the time along the orbit at which the planet sits in its logo spot, (276, 35)
+const HOME = (() => { // the time along the orbit at which the planet starts, at (276, 35)
   const x = 276 * Math.cos(-TILT) - 35 * Math.sin(-TILT), y = 276 * Math.sin(-TILT) + 35 * Math.cos(-TILT);
   const e = Math.atan2(y / OB, x / OA) - Math.PI;
   return e - ECC * Math.sin(e);
@@ -39,7 +39,7 @@ const ICON = {
   basket: '<path d="M5 11l4-7M19 11l-4-7M2 11h20M3.5 11l1.6 7.4A2 2 0 0 0 7 20h10a2 2 0 0 0 2-1.6l1.6-7.4"/>',
 };
 const ic = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
-const logo = (h) => `<svg width="${(h * 700) / 560}" height="${h}" viewBox="-350 -280 700 560" aria-hidden="true"><g transform="rotate(-24)"><path d="M 139.5 193.5 A 320 215 0 1 1 307.6 59.2" fill="none" stroke="currentColor" stroke-width="48"/></g><circle cx="-217" cy="96" r="76" fill="currentColor"/><circle cx="276" cy="35" r="66" fill="currentColor"/></svg>`;
+const logo = (h) => `<svg width="${(h * 746) / 610}" height="${h}" viewBox="-345 -305 746 610" aria-hidden="true"><g transform="rotate(-24)" fill="currentColor"><path d="M 306.9 142.1 A 352 290 0 1 1 334.3 -90.7 A 118 118 0 0 0 300.2 -85.7 A 280 232 0 1 0 273.3 128.3 A 118 118 0 0 0 306.9 142.1 Z"/><circle cx="-118" cy="0" r="92"/><circle cx="334.3" cy="27.3" r="82"/></g></svg>`;
 
 // Orbi's six faces, copied from src/components/Orbi.tsx. Highlights use #F4F4F5, not pure white.
 const SPARKLES = ['M 30 31 Q 30 40 39 40 Q 30 40 30 49 Q 30 40 21 40 Q 30 40 30 31 Z', 'M 172 39 Q 172 46 179 46 Q 172 46 172 53 Q 172 46 165 46 Q 172 46 172 39 Z', 'M 176 141 Q 176 150 185 150 Q 176 150 176 159 Q 176 150 167 150 Q 176 150 176 141 Z', 'M 22 134 Q 22 140 28 140 Q 22 140 22 146 Q 22 140 16 140 Q 22 140 22 134 Z'];

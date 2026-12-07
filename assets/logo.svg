@@ -1,10 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- Kepler: an orbit with the sun at one focus and a planet on the ring (Kepler's first law). -->
-  <defs><mask id="gap"><rect width="1024" height="1024" fill="#fff"/><circle cx="787.8" cy="546.7" r="64" fill="#000"/></mask></defs>
-  
-  <g transform="translate(512 512) scale(1.0) translate(-512 -512)" fill="#F4F4F5">
-    <g mask="url(#gap)"><ellipse cx="512" cy="512" rx="320" ry="215" transform="rotate(-24 512 512)" fill="none" stroke="#F4F4F5" stroke-width="30"/></g>
-    <circle cx="295.5" cy="608.4" r="46"/>
-    <circle cx="787.8" cy="546.7" r="40"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-484.0 -512.0 1024 1024">
+  <!-- Kepler: an orbit that swings wide round the sun, and a planet on it. The app and the site draw this same path. -->
+  <g transform="rotate(-24)" fill="#F4F4F5"><path d="M 306.9 142.1 A 352 290 0 1 1 334.3 -90.7 A 118 118 0 0 0 300.2 -85.7 A 280 232 0 1 0 273.3 128.3 A 118 118 0 0 0 306.9 142.1 Z"/><circle cx="-118" cy="0" r="92"/><circle cx="334.3" cy="27.3" r="82"/></g>
 </svg>

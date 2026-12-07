@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { cancelAnimation, Easing, useAnimatedProps, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
-import Svg, { Circle, Ellipse } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { useTheme } from '../prefs';
 import { HOME, orbitPoint } from '../rules/orbit';
+import { GAP_R, PLANET_R, RING, SUN } from './Logo';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -38,12 +39,12 @@ export function Spinner({ size = 16, color, halo }: { size?: number; color?: str
   });
 
   return (
-    // Wider than the logo's box: the planet swings past its edge. A heavier ring when small, as in Logo.
-    <Svg width={(size * 760) / 620} height={size} viewBox="-380 -310 760 620" aria-hidden>
-      <Ellipse rx={320} ry={215} transform="rotate(-24)" fill="none" stroke={color} strokeWidth={size < 20 ? 64 : 48} />
-      <AnimatedCircle animatedProps={haloProps} r={110} fill={halo} />
-      <AnimatedCircle animatedProps={planetProps} r={66} fill={color} />
-      <Circle cx={-217} cy={96} r={76} fill={color} />
+    // Wider than the logo's box: the planet swings past its edge.
+    <Svg width={(size * 840) / 736} height={size} viewBox="-420 -368 840 736" aria-hidden>
+      <Path d={RING} fillRule="evenodd" transform="rotate(-24)" fill={color} />
+      <AnimatedCircle animatedProps={haloProps} r={GAP_R} fill={halo} />
+      <AnimatedCircle animatedProps={planetProps} r={PLANET_R} fill={color} />
+      <Circle {...SUN} fill={color} />
     </Svg>
   );
 }

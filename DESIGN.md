@@ -57,7 +57,7 @@ Precise readouts on layered charcoal: mono labels, hairlines, crosshair marks, o
 - Monochrome; red only for "over" and negative amounts.
 - The daily number leads every glance at Home.
 - Motion is quiet and instant: feedback you barely notice, nothing on high-frequency taps.
-- The one exception is the intro on every cold start (`src/components/Intro.tsx`): the mark draws itself and its planet orbits the sun at its focus, faster near it (Kepler's second law), for 2.2 s, then the name. A tap skips it; reduce motion shows it still.
+- The one exception is the intro on every cold start (`src/components/Intro.tsx`): the mark draws itself and its planet orbits the sun, faster near it (Kepler's second law), for 2.2 s, then the name. A tap skips it; reduce motion shows it still.
 
 ## Colors
 

@@ -11,14 +11,15 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Circle, Ellipse } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { useStyles, useTheme } from '../prefs';
 import { HOME, orbitPoint } from '../rules/orbit';
 import { fonts, type Theme } from '../theme';
+import { GAP_R, PLANET_R, RING, SUN } from './Logo';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);
+const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const LAP_MS = 10_000;
 const SHOW_MS = 2200;
@@ -45,11 +46,11 @@ export function Intro({ onDone }: { onDone: () => void }) {
     return () => clearTimeout(timer);
   }, [still, onDone, sun, planet, ring, lap]);
 
-  const sunProps = useAnimatedProps(() => ({ r: 76 * sun.get() }));
-  const ringProps = useAnimatedProps(() => ({ strokeOpacity: ring.get() }));
+  const sunProps = useAnimatedProps(() => ({ r: SUN.r * sun.get() }));
+  const ringProps = useAnimatedProps(() => ({ fillOpacity: ring.get() }));
   const planetProps = useAnimatedProps(() => {
     const p = orbitPoint(HOME + 2 * Math.PI * lap.get());
-    return { cx: p.x, cy: p.y, r: 66 * planet.get() };
+    return { cx: p.x, cy: p.y, r: PLANET_R * planet.get() };
   });
   // A disc the colour of the page rides with the planet and keeps the logo's gap in the ring round it. Not a mask:
   // react-native-svg on Android gets rotated masks wrong (see Logo).
@@ -62,11 +63,11 @@ export function Intro({ onDone }: { onDone: () => void }) {
     <Animated.View exiting={FadeOut.duration(250)} style={[StyleSheet.absoluteFill, styles.cover]}>
       <Pressable onPress={onDone} style={styles.fill} accessibilityRole="button" accessibilityLabel="Kepler. Tap to skip">
         {/* Wider than the logo's own box: the planet swings past its edge on the way round. */}
-        <Svg width={190} height={155} viewBox="-380 -310 760 620" aria-hidden>
-          <AnimatedEllipse animatedProps={ringProps} rx={320} ry={215} transform="rotate(-24)" fill="none" stroke={t.colors.text} strokeWidth={48} />
-          <AnimatedCircle animatedProps={haloProps} r={110} fill={t.colors.bg} />
+        <Svg width={210} height={184} viewBox="-420 -368 840 736" aria-hidden>
+          <AnimatedPath animatedProps={ringProps} d={RING} fillRule="evenodd" transform="rotate(-24)" fill={t.colors.text} />
+          <AnimatedCircle animatedProps={haloProps} r={GAP_R} fill={t.colors.bg} />
           <AnimatedCircle animatedProps={planetProps} fill={t.colors.text} />
-          <AnimatedCircle animatedProps={sunProps} cx={-217} cy={96} fill={t.colors.text} />
+          <AnimatedCircle animatedProps={sunProps} cx={SUN.cx} cy={SUN.cy} fill={t.colors.text} />
         </Svg>
         <Animated.View entering={FadeInDown.delay(900).duration(450)}>
           <Text style={styles.word}>Kepler</Text>

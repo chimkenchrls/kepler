@@ -55,6 +55,8 @@ See `CLAUDE.md` for the phase list and the current phase.
 - **App Store line** (2026-12-07): the landing page keeps "Coming soon to Google Play and the App Store". The iPhone version isn't scheduled yet; Kepler is Android only until then.
 - **New version notice** (2026-12-07): the website's app (the `public` EAS profile only, via `EXPO_PUBLIC_UPDATE_CHECK`; never a Google Play version) asks GitHub's latest release once a day and adds a bell alert that opens `kepler.apk` in the browser. Each release needs a higher `version` in `app.json` and a GitHub release tagged with it, holding `kepler.apk`.
 
+- **New logo** (2026-12-07): "Swing", picked from four mockups (https://claude.ai/artifact/AaEdY3TFLyBj4V6vDyZqmt). Same orbit, sun and planet, but the orbit is thick by the sun and thin on the far side, so it reads at small sizes. Source: `assets/logo.svg`; the app draws it in `src/components/Logo.tsx`.
+
 ## Open questions
 
 These decisions have not been made yet. Each has some context and the options seen so far. None of them is a recommendation.
