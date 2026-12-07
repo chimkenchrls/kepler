@@ -11,6 +11,7 @@ import { ICON_KEYS, iconKey } from '../../rules/icons';
 import { removal } from '../../rules/lifecycle';
 import { radii, type Theme } from '../../theme';
 import { useAmounts, useStyles, useTheme } from '../../prefs';
+import { useSingleFlight } from '../../useSingleFlight';
 
 /** Adds a Category to the ?type=… list, or renames, re-icons, archives or deletes the ?id=… one in it. */
 export default function CategoryForm() {
@@ -62,14 +63,19 @@ export default function CategoryForm() {
     );
   }
 
+  const run = useSingleFlight();
+
   async function save() {
     if (name.trim() === '') return setError('Enter a name.');
-    try {
-      await (id ? updateCategory(db, id, name.trim(), icon) : addCategory(db, type === 'income' ? 'income' : 'expense', name.trim(), icon));
-      router.back();
-    } catch (e) {
-      setError(`Couldn't save: ${e instanceof Error ? e.message : String(e)}`);
-    }
+    await run(async () => {
+      try {
+        await (id ? updateCategory(db, id, name.trim(), icon) : addCategory(db, type === 'income' ? 'income' : 'expense', name.trim(), icon));
+        router.back();
+      } catch (e) {
+        setError(`Couldn't save: ${e instanceof Error ? e.message : String(e)}`);
+        return false;
+      }
+    }, true);
   }
 
   const crumb = `KEPLER / ${id ? 'EDIT CATEGORY' : type === 'income' ? 'NEW INCOME CATEGORY' : 'NEW EXPENSE CATEGORY'}`;

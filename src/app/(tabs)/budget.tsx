@@ -16,6 +16,7 @@ import { budgetRefusal, everythingElse, lineFill, limitRefusal, type MonthSpendi
 import { monthLabel, monthName, monthOf, today } from '../../rules/dates';
 import { formatAmount, parseAmount } from '../../rules/money';
 import { type SpendingLine, topShares, whereItWent } from '../../rules/spending';
+import { useSingleFlight } from '../../useSingleFlight';
 import { fonts, radii, space, type Theme } from '../../theme';
 import { useAmounts, useStyles, useTheme } from '../../prefs';
 
@@ -74,15 +75,19 @@ export default function BudgetScreen() {
     setError(null);
   }
 
-  async function save(write: () => Promise<void>) {
-    try {
-      await write();
-    } catch (e) {
-      return setError(`Couldn't save: ${e instanceof Error ? e.message : String(e)}`);
-    }
-    open(null, null);
-    await load();
-  }
+  const run = useSingleFlight();
+
+  const save = (write: () => Promise<void>) =>
+    run(async () => {
+      try {
+        await write();
+      } catch (e) {
+        setError(`Couldn't save: ${e instanceof Error ? e.message : String(e)}`);
+        return false;
+      }
+      open(null, null);
+      await load();
+    });
 
   function submit() {
     const parsed = parseAmount(amount);

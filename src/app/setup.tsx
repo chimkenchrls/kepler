@@ -14,6 +14,7 @@ import { parseAmount } from '../rules/money';
 import { toLocalDate, today } from '../rules/dates';
 import { space, type Theme } from '../theme';
 import { usePrefs, useStyles, useTheme } from '../prefs';
+import { useSingleFlight } from '../useSingleFlight';
 
 /** First open on a fresh install: four skippable questions that set up today's number, then Home. */
 export default function Setup() {
@@ -26,21 +27,25 @@ export default function Setup() {
   const [cash, setCash] = useState('');
   const [name, setName] = useState('');
   const { setName: saveName } = usePrefs();
+  const run = useSingleFlight();
   const [error, setError] = useState<string | null>(null);
 
   // Runs one step's saving; on success moves on, on failure stays and says why.
-  async function save(work: () => Promise<void>, next = () => setStep((s) => s + 1)) {
-    try {
-      await work();
-      setError(null);
-      next();
-    } catch (e) {
-      setError(`Couldn't save: ${e instanceof Error ? e.message : String(e)}`);
-    }
-  }
+  // `leaves`: next closes the screen, so it stays blocked after success.
+  const save = (work: () => Promise<void>, next = () => setStep((s) => s + 1), leaves = false) =>
+    run(async () => {
+      try {
+        await work();
+        setError(null);
+        next();
+      } catch (e) {
+        setError(`Couldn't save: ${e instanceof Error ? e.message : String(e)}`);
+        return false;
+      }
+    }, leaves);
 
   const done = () => setSetting(db, 'setup_done', 'yes');
-  const finish = () => save(done, () => router.back()); // Home is underneath
+  const finish = () => save(done, () => router.back(), true); // Home is underneath
 
   // The same choice as Settings → Today's number: the kind, plus the Income Category of that name.
   const choose = (k: CycleKind, name: string) =>
@@ -55,7 +60,7 @@ export default function Setup() {
     save(done, () => {
       router.back();
       router.navigate('/settings/backup', { withAnchor: true });
-    });
+    }, true);
 
   function saveCash() {
     const amount = parseAmount(cash, { allowZero: true });
@@ -65,7 +70,7 @@ export default function Setup() {
       if (account) await updateAccount(db, { ...account, startingBalance: amount.centavos });
       else await addAccount(db, { name: 'Cash', kind: 'cash', startingBalance: amount.centavos, inDaily: 1 });
       await done();
-    }, () => router.back());
+    }, () => router.back(), true);
   }
 
   const skip = step < 3 ? () => setStep(step + 1) : finish;

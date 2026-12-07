@@ -8,6 +8,7 @@ import { Alert, Pressable, StyleSheet, Text, TextInput, ToastAndroid, View } fro
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useSingleFlight } from '../useSingleFlight';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { Screen } from '../components/Screen';
 import { Input, Label, Pill, Surface, PRESSED } from '../components/ui';
@@ -128,23 +129,28 @@ export default function EntryScreen() {
     ]),
   );
 
+  const run = useSingleFlight();
+
   async function save() {
     const result = validateEntry(form, today(), { archived, saved: saved ?? undefined });
     if (!result.ok) return setError(result.error);
-    // Only the Entry's own month can newly go over: a date moved out of a month only lowers that month.
-    const month = monthOf(result.entry.date);
-    let before;
-    try {
-      before = await monthSpending(db, month);
-      await (id ? updateEntry(db, id, result.entry) : addEntry(db, result.entry));
-    } catch (e) {
-      return setError(`Couldn't save: ${e instanceof Error ? e.message : String(e)}`);
-    }
-    // Saved already, so a failed re-read only skips the warning.
-    const after = await monthSpending(db, month).catch(() => null);
-    const warning = after && newlyOver(month, before, after, monthOf(today()));
-    const message = `Saved ${shown(result.entry.amount)}`;
-    leave(warning ? `${message}. ${warning}.` : message, warning ? ToastAndroid.LONG : ToastAndroid.SHORT);
+    await run(async () => {
+      // Only the Entry's own month can newly go over: a date moved out of a month only lowers that month.
+      const month = monthOf(result.entry.date);
+      let before;
+      try {
+        before = await monthSpending(db, month);
+        await (id ? updateEntry(db, id, result.entry) : addEntry(db, result.entry));
+      } catch (e) {
+        setError(`Couldn't save: ${e instanceof Error ? e.message : String(e)}`);
+        return false;
+      }
+      // Saved already, so a failed re-read only skips the warning.
+      const after = await monthSpending(db, month).catch(() => null);
+      const warning = after && newlyOver(month, before, after, monthOf(today()));
+      const message = `Saved ${shown(result.entry.amount)}`;
+      leave(warning ? `${message}. ${warning}.` : message, warning ? ToastAndroid.LONG : ToastAndroid.SHORT);
+    }, true);
   }
 
   // After a save or a delete went through. The haptic confirms it even when the keyboard hides the Save pill.
@@ -163,14 +169,16 @@ export default function EntryScreen() {
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: async () => {
-          try {
-            await deleteEntry(db, id);
-          } catch (e) {
-            return setError(`Couldn't delete: ${e instanceof Error ? e.message : String(e)}`);
-          }
-          leave(`Deleted ${what}`);
-        },
+        onPress: () =>
+          run(async () => {
+            try {
+              await deleteEntry(db, id);
+            } catch (e) {
+              setError(`Couldn't delete: ${e instanceof Error ? e.message : String(e)}`);
+              return false;
+            }
+            leave(`Deleted ${what}`);
+          }, true),
       },
     ]);
   }

@@ -13,6 +13,7 @@ import { removal } from '../../rules/lifecycle';
 import { formatAmount, parseAmount } from '../../rules/money';
 import { type Theme } from '../../theme';
 import { useAmounts, useStyles, useTheme } from '../../prefs';
+import { useSingleFlight } from '../../useSingleFlight';
 
 /** Adds an Account, or edits one when opened with ?id=… */
 export default function AccountForm() {
@@ -67,17 +68,22 @@ export default function AccountForm() {
     );
   }
 
+  const run = useSingleFlight();
+
   async function save() {
     if (name.trim() === '') return setError('Enter a name.');
     const balance = parseAmount(balanceText, { allowZero: true });
     if (!balance.ok) return setError(balance.error);
     const account = { name: name.trim(), kind, startingBalance: balance.centavos, inDaily };
-    try {
-      await (id ? updateAccount(db, { id, ...account }) : addAccount(db, account));
-      router.back();
-    } catch (e) {
-      setError(`Couldn't save: ${e instanceof Error ? e.message : String(e)}`);
-    }
+    await run(async () => {
+      try {
+        await (id ? updateAccount(db, { id, ...account }) : addAccount(db, account));
+        router.back();
+      } catch (e) {
+        setError(`Couldn't save: ${e instanceof Error ? e.message : String(e)}`);
+        return false;
+      }
+    }, true);
   }
 
   return (
