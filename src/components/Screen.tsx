@@ -1,3 +1,4 @@
+import * as Linking from 'expo-linking';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { ArrowLeft, Bell, ChevronRight, Settings, X } from 'lucide-react-native';
@@ -7,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Orbi } from './Orbi';
 import { loadAlerts } from '../db/alerts';
+import { checkForUpdate } from '../db/update';
 import type { Alert } from '../rules/alerts';
 import { fonts, radii, space, type Theme } from '../theme';
 import { useAmounts, useStyles, useTheme } from '../prefs';
@@ -101,11 +103,17 @@ function BellButton() {
   const { text } = useAmounts();
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [open, setOpen] = useState(false);
-  useFocusEffect(useCallback(() => void loadAlerts(db).then(setAlerts), [db]));
+  useFocusEffect(useCallback(() => {
+    const load = () => loadAlerts(db).then(setAlerts);
+    void load();
+    // In the background, so the other alerts show at once; the update alert joins when the check lands.
+    void checkForUpdate(db).then(load);
+  }, [db]));
   const count = alerts.length;
 
   function go(href: Alert['href']) {
     setOpen(false);
+    if (typeof href === 'string' && href.startsWith('https://')) return void Linking.openURL(href);
     // Settings screens need the Settings list under them, so Back lands there.
     if (typeof href === 'string' && href.startsWith('/settings/')) router.navigate(href, { withAnchor: true });
     else router.navigate(href);

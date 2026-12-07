@@ -84,4 +84,5 @@ test('maskAmounts hides every amount and its sign', () => {
   expect(maskAmounts('Food is ₱200 over its limit. Only ₱1,000 room left.'))
     .toBe('Food is ₱•••• over its limit. Only ₱•••• room left.');
   expect(maskAmounts('No amounts here')).toBe('No amounts here');
+  expect(maskAmounts('Kepler 1.2.0 is out.')).toBe('Kepler 1.2.0 is out.');
 });

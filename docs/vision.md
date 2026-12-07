@@ -53,6 +53,7 @@ See `CLAUDE.md` for the phase list and the current phase.
 
 - **Orbi's tour** (2026-12-07): after setup, Home dims and Orbi points out five things: the big number, +, Budget, Orbi and Accounts. Settings → Show me around plays it again. Full design: `docs/superpowers/specs/2026-12-07-tour-design.md`.
 - **App Store line** (2026-12-07): the landing page keeps "Coming soon to Google Play and the App Store". The iPhone version isn't scheduled yet; Kepler is Android only until then.
+- **New version notice** (2026-12-07): the website's app (the `public` EAS profile only, via `EXPO_PUBLIC_UPDATE_CHECK`; never a Google Play version) asks GitHub's latest release once a day and adds a bell alert that opens `kepler.apk` in the browser. Each release needs a higher `version` in `app.json` and a GitHub release tagged with it, holding `kepler.apk`.
 
 ## Open questions
 

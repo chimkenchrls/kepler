@@ -19,7 +19,10 @@
     },
     "public": {
       "extends": "base",
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_UPDATE_CHECK": "1"
+      }
     }
   }
 }

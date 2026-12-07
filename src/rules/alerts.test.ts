@@ -52,3 +52,14 @@ describe('listAlerts', () => {
     expect(new Set(alerts.map((a) => a.key)).size).toBe(alerts.length);
   });
 });
+
+describe('update alert', () => {
+  test('comes last and opens the download', () => {
+    expect(input({ backup: { nudge: true, label: 'Today' }, update: '1.2.0' }).map((a) => a.key)).toEqual(['backup', 'update']);
+    expect(input({ update: '1.2.0' })).toEqual([{
+      key: 'update',
+      text: 'Kepler 1.2.0 is out. Tap to download it, then install it over this one.',
+      href: 'https://github.com/chimkenchrls/kepler/releases/latest/download/kepler.apk',
+    }]);
+  });
+});
