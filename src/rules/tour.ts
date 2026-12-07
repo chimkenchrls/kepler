@@ -2,7 +2,7 @@
 export type Stop = 'number' | 'add' | 'budget' | 'orbi' | 'accounts';
 
 export const STOPS: { key: Stop; text: string }[] = [
-  { key: 'number', text: "This is what's safe to spend today. Stay under it and your money lasts until payday." },
+  { key: 'number', text: "Here you'll see what's safe to spend each day, so your money lasts until payday." },
   { key: 'add', text: 'Spent something? Tap + to log it. Money coming in goes here too.' },
   { key: 'budget', text: 'Set a budget for the month here, and see where your money went.' },
   { key: 'orbi', text: 'This is me! Turn me on and I can log things for you. Just tell me what you spent.' },
