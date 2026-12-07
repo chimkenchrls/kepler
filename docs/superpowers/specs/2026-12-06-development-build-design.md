@@ -55,3 +55,9 @@ Interactive, so they run them with `!` in Claude Code or in their own terminal:
 - Exact `eas.json` fields for the installed eas-cli (28.x) and SDK 58: check the versioned docs.
 - Whether `npx expo start` needs `--dev-client` with SDK 58 to open in the build instead of Expo Go.
 - Updating `docs/vision.md` (the public-launch decision) and CLAUDE.md's current phase and "Next" line.
+
+## 2026-12-07: the `public` profile
+
+`eas.json` now has a `public` profile: a standalone, release-mode Android APK for downloading from a website, signed with the same key EAS already holds (the one Orbi's server accepts). Build it with `npx eas-cli@latest build --profile public --platform android`. It raises the Android version code each build. `development` and `public` both extend a shared `base`.
+
+Never publish the development APK: it can run any code under Kepler's signing key.

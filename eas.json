@@ -4,8 +4,7 @@
     "appVersionSource": "remote"
   },
   "build": {
-    "development": {
-      "developmentClient": true,
+    "base": {
       "distribution": "internal",
       "android": {
         "buildType": "apk"
@@ -13,6 +12,14 @@
       "env": {
         "EXPO_PUBLIC_ORBI_URL": "https://orbi-ieikby47ya-as.a.run.app"
       }
+    },
+    "development": {
+      "extends": "base",
+      "developmentClient": true
+    },
+    "public": {
+      "extends": "base",
+      "autoIncrement": true
     }
   }
 }
