@@ -106,7 +106,11 @@ export default function AccountForm() {
         <View style={styles.field}>
           <Label>Starting balance (₱)</Label>
           <Input value={balanceText} onChangeText={setBalanceText} keyboardType="decimal-pad" selectTextOnFocus accessibilityLabel="Starting balance in pesos" />
-          <Text style={t.type.bodySmall}>What the Account holds today. It doesn&apos;t count as Income.</Text>
+          <Text style={t.type.bodySmall}>
+            {id
+              ? "What it held when you first added it. If today's balance is off, log the difference as Untracked instead."
+              : "What the Account holds today. It doesn't count as Income."}
+          </Text>
         </View>
 
         <View style={styles.field}>

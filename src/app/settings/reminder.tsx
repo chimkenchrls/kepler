@@ -11,8 +11,7 @@ import { type Theme } from '../../theme';
 import { useStyles, useTheme } from '../../prefs';
 
 const BLOCKED = 'Notifications are off for Kepler. Turn them on in Android Settings → Apps → Kepler → Notifications.';
-// Expo Go 58 on Android can't create notification channels (expo/expo#53907); a development build can.
-const FAILED = "Couldn't change this. Notifications don't work in Expo Go right now because of an Expo bug. They will in Kepler's own app build.";
+const FAILED = "Couldn't change this. Close Kepler, open it, and try again.";
 
 /** Settings → Reminders: the 9 PM nudge (On schedules it on the phone, Off cancels it) and the pinned quick log notification. */
 export default function ReminderSettings() {

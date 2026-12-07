@@ -11,6 +11,7 @@ import { useStyles, useTheme } from '../../prefs';
 
 const REPO = 'https://github.com/chimkenchrls/kepler';
 const LINKS = [
+  { title: 'Privacy policy', hint: 'What stays on your phone and what Orbi sends', url: 'https://chimkenchrls.github.io/kepler/privacy.html' },
   { title: 'Source code', hint: 'Kepler on GitHub', url: REPO },
   // GitHub's dependency graph lists every library with its licence, so this never goes stale.
   { title: 'Open-source licences', hint: 'The free libraries Kepler is built with', url: `${REPO}/network/dependencies` },

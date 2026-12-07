@@ -18,7 +18,8 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.chimkenchrls.kepler"
+      "package": "com.chimkenchrls.kepler",
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -48,7 +49,8 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Allow Kepler to hear what you tell Orbi."
+          "microphonePermission": "Allow Kepler to hear what you tell Orbi.",
+          "enableBackgroundPlayback": false
         }
       ],
       [

@@ -97,13 +97,13 @@ export default function Setup() {
 
       {step === 1 && (
         <>
-          <Text style={t.type.title}>Student or working?</Text>
-          <Tile onPress={() => choose('allowance', 'Allowance')} accessibilityLabel="Student, I get an allowance">
-            <Text style={t.type.body}>Student</Text>
+          <Text style={t.type.title}>Allowance or salary?</Text>
+          <Tile onPress={() => choose('allowance', 'Allowance')} accessibilityLabel="Allowance, I get an allowance">
+            <Text style={t.type.body}>Allowance</Text>
             <Text style={t.type.bodySmall}>I get an allowance</Text>
           </Tile>
-          <Tile onPress={() => choose('salary', 'Salary')} accessibilityLabel="Working, I get a salary">
-            <Text style={t.type.body}>Working</Text>
+          <Tile onPress={() => choose('salary', 'Salary')} accessibilityLabel="Salary, I get a salary">
+            <Text style={t.type.body}>Salary</Text>
             <Text style={t.type.bodySmall}>I get a salary</Text>
           </Tile>
           <Text style={t.type.bodySmall}>You can change this later in Settings → Safe to spend.</Text>
