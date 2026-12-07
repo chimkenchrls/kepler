@@ -57,6 +57,8 @@ See `CLAUDE.md` for the phase list and the current phase.
 
 - **New logo** (2026-12-07): "Swing", picked from four mockups (https://claude.ai/artifact/AaEdY3TFLyBj4V6vDyZqmt). Same orbit, sun and planet, but the orbit is thick by the sun and thin on the far side, so it reads at small sizes. Source: `assets/logo.svg`; the app draws it in `src/components/Logo.tsx`.
 
+- **Landing page address** (2026-12-07): https://keplerph.vercel.app, on Vercel's free plan (personal, non-commercial use only, so it needs a paid plan or another host before Orbi is paid). `kepler.vercel.app` was taken. The APK stays in GitHub Releases. Deploy: `npx vercel@latest deploy --prod --cwd site --project kepler`.
+
 ## Open questions
 
 These decisions have not been made yet. Each has some context and the options seen so far. None of them is a recommendation.

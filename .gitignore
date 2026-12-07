@@ -57,3 +57,6 @@ yarn-error.*
 
 # brainstorm mockups
 .superpowers/
+
+# Vercel
+.vercel
