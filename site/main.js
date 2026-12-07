@@ -295,8 +295,6 @@ const openSteps = () => { if (location.hash === '#install') $('#install').open =
 $$('a[href="#install"]').forEach((a) => a.addEventListener('click', () => { $('#install').open = true; }));
 openSteps();
 
-// Set to true with the first release: it decides what Download does when GitHub can't be reached.
-const RELEASED = false;
 // The latest GitHub release gives the APK's address, size and version.
 // Resolves to the address, to null when there's no APK yet, or to undefined when GitHub can't be reached.
 const release = fetch('https://api.github.com/repos/chimkenchrls/kepler/releases/latest', { headers: { Accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(5000) })
@@ -320,7 +318,7 @@ $$('[data-apk]').forEach((a) => a.addEventListener('click', async (e) => {
   e.preventDefault();
   const url = await release;
   if (url) location.href = url;
-  else if (url === undefined && RELEASED) location.href = a.href;
+  else if (url === undefined) location.href = a.href;
   else openTemplate('soon');
 }));
 }
