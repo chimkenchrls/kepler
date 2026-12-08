@@ -27,7 +27,7 @@ async function readValues(db: SQLiteDatabase): Promise<Values> {
     (['name', 'theme', 'hide_balances', 'app_lock', 'orbi'] as const).map((key) => getSetting(db, key)),
   );
   return {
-    name: name || null, // an empty stored name means no name
+    name: cleanName(name ?? ''), // an empty stored name means no name; one saved before names were capitalized is tidied here
     themeSetting: theme === 'light' || theme === 'system' ? theme : 'dark',
     hideBalances: hide === 'on',
     appLock: lock === 'on',

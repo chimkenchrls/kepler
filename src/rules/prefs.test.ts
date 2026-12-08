@@ -12,7 +12,8 @@ test('cleanName', () => {
   expect(cleanName('  Charles ')).toBe('Charles');
   expect(cleanName('   ')).toBeNull();
   expect(cleanName('')).toBeNull();
-  expect(cleanName('x'.repeat(31))).toBe('x'.repeat(30));
+  expect(cleanName('X'.repeat(31))).toBe('X'.repeat(30));
+  expect(cleanName('juan dela cruz')).toBe('Juan Dela Cruz');
 });
 test('shouldLock', () => {
   const on = { lockOn: true, hasScreenLock: true, coldStart: false, awayMs: 0 };

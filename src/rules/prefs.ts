@@ -1,4 +1,5 @@
 // Preference rules (docs/superpowers/specs/2026-12-04-preferences-design.md).
+import { tidyName } from './names';
 
 export type ThemeSetting = 'dark' | 'light' | 'system';
 export type Scheme = 'dark' | 'light';
@@ -10,9 +11,9 @@ export function resolveScheme(setting: string | null, phone: 'light' | 'dark' | 
   return 'dark';
 }
 
-/** A trimmed name of at most 30 characters, or null when there's nothing left. */
+/** A trimmed, capitalized name of at most 30 characters, or null when there's nothing left. */
 export function cleanName(text: string): string | null {
-  return text.trim().slice(0, 30).trimEnd() || null;
+  return tidyName(text).slice(0, 30).trimEnd() || null;
 }
 
 // Long enough to ride out the phone's own PIN screen, a share sheet or a quick switch to GCash.

@@ -101,7 +101,7 @@ export default function GoalForm() {
       <Surface style={styles.form}>
         <View style={styles.field}>
           <Label>Name</Label>
-          <Input value={name} onChangeText={setName} placeholder="e.g. Laptop" autoFocus={!id} accessibilityLabel="Name" />
+          <Input value={name} onChangeText={setName} placeholder="e.g. Laptop" autoCapitalize="words" autoFocus={!id} accessibilityLabel="Name" />
         </View>
 
         <View style={styles.field}>

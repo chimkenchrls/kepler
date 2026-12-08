@@ -317,3 +317,22 @@ describe('migration 6: a goal can start from ₱0', () => {
     expect(await db.getFirstAsync('SELECT baseline FROM goal_accounts')).toEqual({ baseline: 500000 });
   });
 });
+
+describe('migration 7: GCash and Maya Accounts saved as the wrong kind', () => {
+  test('an exact name gets its kind and spelling; any other Account is left alone', async () => {
+    const db = openTestDb();
+    for (let v = 0; v < 6; v++) await MIGRATIONS[v](db);
+    await db.execAsync('PRAGMA user_version = 6');
+    for (const [id, name, kind] of [['a', 'Gcash ', 'cash'], ['b', 'maya', 'bank'], ['c', 'GCash', 'gcash'], ['d', 'Gcash ni Mama', 'cash']]) {
+      await db.runAsync("INSERT INTO accounts (id, name, kind, starting_balance, position, updated_at) VALUES (?, ?, ?, 5000, 1, 'now')", id, name, kind);
+    }
+    await migrate(db);
+    expect(await db.getAllAsync("SELECT id, name, kind, starting_balance AS b, updated_at = 'now' AS same FROM accounts WHERE length(id) = 1 ORDER BY id")).toEqual([
+      { id: 'a', name: 'GCash', kind: 'gcash', b: 5000, same: 0 },
+      { id: 'b', name: 'Maya', kind: 'maya', b: 5000, same: 0 },
+      { id: 'c', name: 'GCash', kind: 'gcash', b: 5000, same: 1 },
+      { id: 'd', name: 'Gcash ni Mama', kind: 'cash', b: 5000, same: 1 },
+    ]);
+    expect(await version(db)).toBe(SCHEMA_VERSION);
+  });
+});

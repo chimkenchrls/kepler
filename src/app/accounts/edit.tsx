@@ -10,6 +10,7 @@ import { Input, Label, Pill, Surface } from '../../components/ui';
 import { type AccountKind, addAccount, archiveAccount, deleteAccount, listAccounts, updateAccount } from '../../db/accounts';
 import { currentBalance } from '../../rules/balance';
 import { removal } from '../../rules/lifecycle';
+import { BANKS, kindOf, tidyName } from '../../rules/names';
 import { formatAmount, parseAmount } from '../../rules/money';
 import { type Theme } from '../../theme';
 import { useAmounts, useStyles, useTheme } from '../../prefs';
@@ -69,10 +70,18 @@ export default function AccountForm() {
   }
 
   function pickKind(k: AccountKind) {
+    if (k === kind) return;
     setKind(k);
-    // A new Account is named after its kind; a name you typed stays, and a bank needs its own.
-    const filledIn = Object.values(ACCOUNT_KINDS).some((x) => x.label === name);
+    // A new Account is named after its kind (a bank, after the one picked below it); a name you typed stays.
+    const filledIn = BANKS.includes(name) || Object.values(ACCOUNT_KINDS).some((x) => x.label === name);
     if (!id && (name === '' || filledIn)) setName(k === 'bank' ? '' : ACCOUNT_KINDS[k].label);
+  }
+
+  // Typing "gcash" picks GCash; a chip tapped after that still wins.
+  function rename(text: string) {
+    setName(text);
+    const known = kindOf(text);
+    if (known) setKind(known);
   }
 
   const run = useSingleFlight();
@@ -82,7 +91,7 @@ export default function AccountForm() {
     if (name.trim() === '') return setError('Enter a name.');
     const balance = parseAmount(balanceText, { allowZero: true });
     if (!balance.ok) return setError(balance.error);
-    const account = { name: name.trim(), kind, startingBalance: balance.centavos, inDaily };
+    const account = { name: tidyName(name), kind, startingBalance: balance.centavos, inDaily };
     await run(async () => {
       try {
         await (id ? updateAccount(db, { id, ...account }) : addAccount(db, account));
@@ -106,9 +115,20 @@ export default function AccountForm() {
           </Chips>
         </View>
 
+        {!id && kind === 'bank' && (
+          <View style={styles.field}>
+            <Label>Bank</Label>
+            <Chips>
+              {BANKS.map((b) => (
+                <Chip key={b} label={b} selected={name === b} onPress={() => setName(b)} />
+              ))}
+            </Chips>
+          </View>
+        )}
+
         <View style={styles.field}>
           <Label>Name</Label>
-          <Input value={name} onChangeText={setName} placeholder="e.g. BPI Savings" accessibilityLabel="Name" />
+          <Input value={name} onChangeText={rename} placeholder="e.g. BPI Savings" autoCapitalize="words" accessibilityLabel="Name" />
         </View>
 
         <View style={styles.field}>

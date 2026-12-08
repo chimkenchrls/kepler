@@ -60,8 +60,8 @@ describe('goalRefusal', () => {
     expect(goalRefusal({ ...form, accountIds: [] })).toEqual({ ok: false, error: 'Pick an Account.' });
   });
 
-  test('trims the name and returns the target in centavos', () => {
-    expect(goalRefusal({ ...form, name: ' Laptop ' })).toEqual({ ok: true, name: 'Laptop', target: 3000000 });
+  test('tidies the name and returns the target in centavos', () => {
+    expect(goalRefusal({ ...form, name: ' laptop ' })).toEqual({ ok: true, name: 'Laptop', target: 3000000 });
   });
 });
 

@@ -8,7 +8,7 @@ import { hasScreenLock } from '../../components/LockGate';
 import { Screen } from '../../components/Screen';
 import { Input, Label, Surface } from '../../components/ui';
 import { usePrefs, useStyles, useTheme } from '../../prefs';
-import { type ThemeSetting } from '../../rules/prefs';
+import { cleanName, type ThemeSetting } from '../../rules/prefs';
 import { type Theme } from '../../theme';
 
 const LOOKS: { label: string; value: ThemeSetting }[] = [
@@ -32,7 +32,7 @@ export default function Preferences() {
     latest.current = prefs;
   });
   function saveName() {
-    if (typed.current !== (latest.current.name ?? '')) latest.current.setName(typed.current);
+    if (cleanName(typed.current) !== latest.current.name) latest.current.setName(typed.current);
   }
   useEffect(() => saveName, []);
 
@@ -57,10 +57,14 @@ export default function Preferences() {
             typed.current = text;
             setName(text);
           }}
-          onBlur={saveName}
+          onBlur={() => {
+            saveName();
+            setName(cleanName(typed.current) ?? ''); // show it as saved
+          }}
           onSubmitEditing={saveName}
           placeholder="What should we call you?"
           maxLength={30}
+          autoCapitalize="words"
           accessibilityLabel="Your name"
         />
         <Text style={t.type.bodySmall}>Home says hi with it.</Text>

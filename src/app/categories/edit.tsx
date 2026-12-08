@@ -9,6 +9,7 @@ import { Input, Label, Pill, Surface, PRESSED } from '../../components/ui';
 import { addCategory, archiveCategory, type CategoryType, deleteCategory, listCategories, updateCategory } from '../../db/categories';
 import { ICON_KEYS, iconKey } from '../../rules/icons';
 import { removal } from '../../rules/lifecycle';
+import { tidyName } from '../../rules/names';
 import { radii, type Theme } from '../../theme';
 import { useAmounts, useStyles, useTheme } from '../../prefs';
 import { useSingleFlight } from '../../useSingleFlight';
@@ -69,7 +70,7 @@ export default function CategoryForm() {
     if (name.trim() === '') return setError('Enter a name.');
     await run(async () => {
       try {
-        await (id ? updateCategory(db, id, name.trim(), icon) : addCategory(db, type === 'income' ? 'income' : 'expense', name.trim(), icon));
+        await (id ? updateCategory(db, id, tidyName(name), icon) : addCategory(db, type === 'income' ? 'income' : 'expense', tidyName(name), icon));
         router.back();
       } catch (e) {
         setError(`Couldn't save: ${e instanceof Error ? e.message : String(e)}`);
@@ -86,7 +87,7 @@ export default function CategoryForm() {
         <View style={styles.previewIcon}>
           <CategoryIcon icon={icon} size={26} color={t.colors.bg} />
         </View>
-        <Input style={styles.name} value={name} onChangeText={setName} placeholder="e.g. Ulam" autoFocus accessibilityLabel="Name" />
+        <Input style={styles.name} value={name} onChangeText={setName} placeholder="e.g. Ulam" autoCapitalize="words" autoFocus accessibilityLabel="Name" />
       </Surface>
       {!id && <Text style={[t.type.bodySmall, styles.note]}>New Categories start with the dot. Pick an icon if you like.</Text>}
 

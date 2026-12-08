@@ -1,5 +1,6 @@
 // Savings goals (spec: docs/superpowers/specs/2026-12-06-savings-goals-design.md).
 import { parseAmount } from './money';
+import { tidyName } from './names';
 import { percent } from './spending';
 
 /** What each of a goal's Accounts added since it joined: its balance minus the starting point it was given. A missing Account counts as ₱0. */
@@ -48,7 +49,7 @@ export function goalStatus(goal: { target: number; targetDate: string | null }, 
 /** Checks the goal form: a name, a target above ₱0 and at least one Account. */
 export function goalRefusal(form: { name: string; targetText: string; accountIds: readonly string[] }):
   { ok: true; name: string; target: number } | { ok: false; error: string } {
-  const name = form.name.trim();
+  const name = tidyName(form.name);
   if (name === '') return { ok: false, error: 'Give the goal a name.' };
   const target = parseAmount(form.targetText);
   if (!target.ok) return target;

@@ -171,6 +171,16 @@ export const MIGRATIONS: ((db: SQLiteDatabase) => Promise<void>)[] = [
   async (db) => {
     await db.execAsync('ALTER TABLE goal_accounts ADD COLUMN baseline INTEGER NOT NULL DEFAULT 0');
   },
+
+  // 7: the Account form used to start on Cash, so an Account named "Gcash" could be saved as Cash. Only exact names, so nothing is guessed.
+  async (db) => {
+    for (const [name, kind] of [['GCash', 'gcash'], ['Maya', 'maya']]) {
+      await db.runAsync(
+        'UPDATE accounts SET name = ?, kind = ?, updated_at = ? WHERE lower(trim(name)) = ? AND (name <> ? OR kind <> ?)',
+        name, kind, new Date().toISOString(), kind, name, kind,
+      );
+    }
+  },
 ];
 
 /** The schema version a fully migrated database has. */

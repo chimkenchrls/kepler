@@ -36,9 +36,16 @@ async function setup() {
 
 beforeEach(() => jest.clearAllMocks());
 
+test('typing a known name picks its kind and saves it spelled right', async () => {
+  const { press, type } = await setup();
+  await type('gcash');
+  await press('Save');
+  expect(addAccount).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ name: 'GCash', kind: 'gcash' }));
+});
+
 test('a new Account is never Cash by accident: the kind has to be picked', async () => {
   const { shown, press, type } = await setup();
-  await type('Gcash');
+  await type('ipon');
   await press('Save');
   expect(addAccount).not.toHaveBeenCalled();
   expect(shown()).toContain('Pick a kind.');
@@ -54,11 +61,13 @@ test('picking a kind names the Account after it, and follows a change of mind', 
   expect(addAccount).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ name: 'GCash', kind: 'gcash' }));
 });
 
-test('a bank is left for the user to name, and a typed name is kept', async () => {
+test('a bank is picked from the list or typed, and a typed name is kept', async () => {
   const { press, type, name } = await setup();
   await press('GCash');
   await press('Bank');
   expect(name()).toBe('');
+  await press('BDO');
+  expect(name()).toBe('BDO');
   await type('BPI Savings');
   await press('Cash');
   expect(name()).toBe('BPI Savings');
