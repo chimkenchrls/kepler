@@ -77,15 +77,14 @@ describe('validateEntry: a Transfer', () => {
     ['no From Account', { accountId: null }, 'Pick a From Account.'],
     ['no To Account', { toAccountId: null }, 'Pick a To Account.'],
     ['the same From and To', { toAccountId: 'bpi' }, 'From and To must be different Accounts.'],
-    ['a ₱0 Fee', { feeText: '0' }, 'Fee: Enter an amount more than ₱0.'],
     ['a Fee that isn’t a number', { feeText: 'abc' }, 'Fee: Enter an amount like 40 or 40.50.'],
     ['a Fee over ₱10M', { feeText: '10000001' }, 'Fee: The most you can enter is ₱10,000,000.'],
   ])('is refused with %s', (_, changes, error) => {
     expect(validateEntry(transfer(changes), TODAY)).toEqual({ ok: false, error });
   });
 
-  test('treats a blank Fee as no Fee', () => {
-    expect(validateEntry(transfer({ feeText: '  ' }), TODAY)).toMatchObject({ ok: true, entry: { fee: null } });
+  test.each(['  ', '0', '0.00'])('treats a blank or ₱0 Fee as no Fee: %p', (feeText) => {
+    expect(validateEntry(transfer({ feeText }), TODAY)).toMatchObject({ ok: true, entry: { fee: null } });
   });
 });
 

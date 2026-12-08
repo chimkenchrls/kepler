@@ -1,4 +1,3 @@
-import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -12,6 +11,7 @@ import { type EntryRow, listEntries } from '../../db/entries';
 import { dayStamp, monthLabel, monthName, monthOf, monthRange, today } from '../../rules/dates';
 import { type Theme } from '../../theme';
 import { useStyles, useTheme } from '../../prefs';
+import { useReload } from '../../useReload';
 
 export default function EntriesScreen() {
   const t = useTheme();
@@ -23,7 +23,7 @@ export default function EntriesScreen() {
   const [loaded, setLoaded] = useState<{ month: string; entries: EntryRow[] } | null>(null);
 
   // Reload on coming back into view (e.g. after logging an Entry) and on a month change.
-  useFocusEffect(
+  useReload(
     useCallback(() => {
       let live = true; // a slower, older load must not land after a newer one
       setTodayDate(today());

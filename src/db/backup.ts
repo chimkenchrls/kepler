@@ -23,15 +23,27 @@ export function getBackupStatus(db: SQLiteDatabase) {
   `);
 }
 
-/** Records the Backup time, then copies the whole database into a dated file in the cache. */
+/**
+ * Copies the whole database into a dated file in the cache. It isn't a Backup yet: call `done` once the file is
+ * somewhere safe, so a cancelled share never counts as one.
+ */
 export async function writeBackup(db: SQLiteDatabase) {
   const now = new Date();
-  // Recorded first, so the file itself knows when it was made (the Restore summary shows it).
-  await setSetting(db, 'last_backup', now.toISOString());
+  const madeAt = now.toISOString();
+  const before = await getSetting(db, 'last_backup');
+  // Set just for the copy, so the file itself knows when it was made (the Restore summary shows it).
+  await setSetting(db, 'last_backup', madeAt);
+  let bytes: Uint8Array;
+  try {
+    bytes = await db.serializeAsync();
+  } finally {
+    if (before === null) await db.runAsync("DELETE FROM settings WHERE key = 'last_backup'");
+    else await setSetting(db, 'last_backup', before);
+  }
   const file = new File(Paths.cache, `kepler-backup-${today(now)}.db`);
   file.create({ overwrite: true });
-  await file.write(await db.serializeAsync());
-  return file;
+  await file.write(bytes);
+  return { file, done: () => setSetting(db, 'last_backup', madeAt) };
 }
 
 export type OpenedBackup = {

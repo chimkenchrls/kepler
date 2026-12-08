@@ -48,20 +48,21 @@ export default function BackupScreen() {
     run('save', async () => {
       let folder: Directory;
       try {
-        folder = await Directory.pickDirectoryAsync(); // picked first, so a cancel records no Backup
+        folder = await Directory.pickDirectoryAsync();
       } catch {
         return; // no folder chosen
       }
-      const file = await writeBackup(db);
+      const { file, done } = await writeBackup(db);
       await folder.createFile(file.name, 'application/octet-stream').write(await file.bytes());
+      await done();
       setMessage({ text: `Saved ${file.name}. Keep a copy off this phone too, like on Google Drive.` });
     });
 
   const share = () =>
     run('share', async () => {
-      const file = await writeBackup(db);
-      load();
+      const { file, done } = await writeBackup(db);
       await shareAsync(file.uri, { mimeType: 'application/octet-stream', dialogTitle: 'Send your Kepler Backup' });
+      if (await confirmSent()) await done();
     });
 
   const exportToPhone = () =>
@@ -155,6 +156,21 @@ async function confirmReplace(db: SQLiteDatabase, backup: SQLiteDatabase) {
       [
         { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
         { text: 'Replace my data', style: 'destructive', onPress: () => resolve(true) },
+      ],
+      { cancelable: true, onDismiss: () => resolve(false) },
+    ),
+  );
+}
+
+/** Android doesn't say whether a share went through, so ask. Anything but Yes is no. */
+function confirmSent() {
+  return new Promise<boolean>((resolve) =>
+    Alert.alert(
+      'Did your Backup send?',
+      'Kepler counts it as backed up only if it did.',
+      [
+        { text: 'No', style: 'cancel', onPress: () => resolve(false) },
+        { text: 'Yes, it sent', onPress: () => resolve(true) },
       ],
       { cancelable: true, onDismiss: () => resolve(false) },
     ),

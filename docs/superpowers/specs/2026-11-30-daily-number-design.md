@@ -123,7 +123,7 @@ Tests cover:
   - **States:**
     - `due`: Tag `ALLOWANCE DUE TODAY` (not red), big amount = the money you have, then "in your counted Accounts" and "Your allowance is due today. Log it when it comes to get today's amount."
     - `late`: Tag `ALLOWANCE LATE` (not red: red is only for over and negative), big amount = the money you have, then "in your counted Accounts" and "Your allowance is late. Log it when it comes to get today's amount."
-    - `empty`: big ₱0, then "in your counted Accounts" and "Nothing left to split into days until your allowance."
+    - `empty`: the money you have (2026-12-08; it was always ₱0, which was wrong when money came in today), then "in your counted Accounts" and "Nothing left to split into days until your allowance.", or that it counts from tomorrow when there is some.
     - Why the extra line (2026-12-04): without it, the big number under TODAY read as money to spend today.
     - `setup`: the text "When did your last allowance come?" with a chevron icon. It opens the setup.
     - `noPool`: the text "Pick which Accounts count" with a chevron icon. It opens Accounts.

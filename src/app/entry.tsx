@@ -36,13 +36,14 @@ const itemLabel = (item: Item) => (item.archived ? `${item.name} (Archived)` : i
 // Spring for the grid opening and the sections below it moving: critically damped, settles in about 220 ms.
 const layout = LinearTransition.springify().damping(36).stiffness(330);
 
-/** Adds an Entry of any kind (an Expense in ?categoryId=… when given, for Home's Quick log), or edits one when opened with ?id=… */
+/** Adds an Entry of any kind (an Expense in ?categoryId=… when given, for Home's Quick log), or edits one when opened with ?id=…
+ * Orbi's card opens it with ?draft=…, and ?newId=… so the card can tell whether it was saved. */
 export default function EntryScreen() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
   const { amount: shown, text } = useAmounts();
   const db = useSQLiteContext();
-  const { id, categoryId, draft } = useLocalSearchParams<{ id?: string; categoryId?: string; draft?: string }>();
+  const { id, categoryId, draft, newId } = useLocalSearchParams<{ id?: string; categoryId?: string; draft?: string; newId?: string }>();
   const [categories, setCategories] = useState<Record<'expense' | 'income', Category[]>>({ expense: [], income: [] });
   const [accounts, setAccounts] = useState<AccountRow[]>([]);
   const [saved, setSaved] = useState<EntryRow | null>(null); // the Entry being edited, as stored
@@ -65,7 +66,10 @@ export default function EntryScreen() {
   // Grid motion only after More/Less: opening Add (tens of times a day) and switching kind stay instant.
   const [animateGrid, setAnimateGrid] = useState(false);
   const insets = useSafeAreaInsets();
-  const set = (changes: Partial<EntryForm>) => setForm((f) => ({ ...f, ...changes }));
+  const set = (changes: Partial<EntryForm>) => {
+    setError(null);
+    setForm((f) => ({ ...f, ...changes }));
+  };
 
   useEffect(() => {
     Promise.all([listCategories(db, 'expense'), listCategories(db, 'income'), listAccounts(db), getSetting(db, 'last_used_account')]).then(
@@ -101,6 +105,7 @@ export default function EntryScreen() {
     requestAnimationFrame(() => setExpanded((e) => !e));
   }
   function pickKind(kind: EntryForm['kind']) {
+    setError(null);
     if (!animateGrid) return setForm((f) => switchKind(f, kind));
     setAnimateGrid(false);
     requestAnimationFrame(() => setForm((f) => switchKind(f, kind)));
@@ -140,7 +145,7 @@ export default function EntryScreen() {
       let before;
       try {
         before = await monthSpending(db, month);
-        await (id ? updateEntry(db, id, result.entry) : addEntry(db, result.entry));
+        await (id ? updateEntry(db, id, result.entry) : addEntry(db, result.entry, newId));
       } catch (e) {
         setError(`Couldn't save: ${e instanceof Error ? e.message : String(e)}`);
         return false;
@@ -215,6 +220,7 @@ export default function EntryScreen() {
 
   const save_ = (
     <View style={[styles.saveBar, { paddingBottom: insets.bottom + 24 }]}>
+      {error && <Text style={[t.type.body, styles.error]} accessibilityLiveRegion="polite">{text(error)}</Text>}
       <View style={styles.saveShadow}>
         <Pill label={amount.ok && amount.centavos > 0 ? `Save ${formatAmount(amount.centavos)}` : 'Save'} onPress={save} arrow large />
       </View>
@@ -232,7 +238,7 @@ export default function EntryScreen() {
         ),
       }}
       overlay={save_}
-      bottom={96}
+      bottom={error ? 160 : 96}
     >
       <View style={[styles.segment, locked && styles.locked]} accessibilityRole="radiogroup" accessibilityLabel="Kind">
         {KINDS.map(([kind, label]) => {
@@ -345,8 +351,6 @@ export default function EntryScreen() {
           />
         )}
 
-        {error && <Text style={[t.type.body, styles.danger]}>{text(error)}</Text>}
-
         {id && <Pill label="Delete" variant="outline" onPress={confirmDelete} disabled={locked} />}
       </Animated.View>
     </Screen>
@@ -431,6 +435,7 @@ const makeStyles = (t: Theme) => {
   noteInput: { flex: 1, fontFamily: fonts.regular, fontSize: 15, color: t.colors.text, paddingVertical: 12 },
   // box-none: the fade lets taps through to what scrolls behind it; only the pill catches them.
   saveBar: { pointerEvents: 'box-none', position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 48, paddingHorizontal: space.gutter, backgroundImage: `linear-gradient(180deg, ${t.colors.bg}00 0%, ${t.colors.bg}EB 55%, ${t.colors.bg} 100%)` },
+  error: { marginBottom: 10, paddingHorizontal: 14, paddingVertical: 10, borderRadius: radii.small, overflow: 'hidden', backgroundColor: t.colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.line, color: t.colors.danger },
   saveShadow: { borderRadius: radii.pill, boxShadow: t.shadow },
   });
 };

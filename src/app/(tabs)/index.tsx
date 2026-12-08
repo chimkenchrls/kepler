@@ -24,6 +24,7 @@ import type { Daily } from '../../rules/daily';
 import { dateStamp, greeting, monthOf, monthRange, today } from '../../rules/dates';
 import { fonts, radii, space, type Theme } from '../../theme';
 import { useAmounts, usePrefs, useStyles, useTheme } from '../../prefs';
+import { useReload } from '../../useReload';
 
 type Home = {
   date: string;
@@ -42,7 +43,8 @@ const ACCOUNTS_SHOWN = 4;
 const HERO_TEXT = {
   due: (kind: CycleKind) => `Your ${kind} is due today. Log it when it comes to see what's safe to spend.`,
   late: (kind: CycleKind) => `Your ${kind} is late. Log it when it comes to see what's safe to spend.`,
-  empty: (kind: CycleKind) => `Nothing left to split into days until your ${kind}.`,
+  // Money can still be there: what came in today isn't split until tomorrow.
+  empty: (kind: CycleKind, money: number) => money > 0 ? 'This came in today, so it counts in Safe to spend from tomorrow.' : `Nothing left to split into days until your ${kind}.`,
 };
 
 /** The bento: the key number first, then what's over, the Accounts, the fastest way to log, and this month. */
@@ -52,8 +54,8 @@ export default function HomeScreen() {
   const [home, setHome] = useState<Home | null>(null);
   const shown = useLoaded(home !== null);
 
-  // Reload on coming back into view, so every save, edit or delete shows here at once.
-  useFocusEffect(
+  // Reload on coming back into view, so every save, edit or delete shows here at once, and on reopening Kepler: it may be a new day.
+  useReload(
     useCallback(() => {
       const date = today();
       const month = monthOf(date);
@@ -183,8 +185,8 @@ function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind
   return (
     <Tile onPress={open.go} style={styles.hero} accessibilityHint={open.hint}>
       <View style={styles.between}>
-        {/* Due and late show all the money, which isn't all safe to spend. */}
-        <Label>{daily.state === 'due' || daily.state === 'late' ? 'Your money' : 'Safe to spend'}</Label>
+        {/* Due, late and empty show all the money, which isn't all safe to spend. */}
+        <Label>{daily.state === 'due' || daily.state === 'late' || daily.state === 'empty' ? 'Your money' : 'Safe to spend'}</Label>
         {daily.state === 'ok' && <Tag>{`${daily.daysLeft} DAY${daily.daysLeft === 1 ? '' : 'S'} TO ${WORD}`}</Tag>}
         {daily.state === 'due' && <Tag>{`${WORD} DUE TODAY`}</Tag>}
         {daily.state === 'late' && <Tag>{`${WORD} LATE`}</Tag>}
@@ -201,11 +203,11 @@ function Hero({ daily, kind, spending: { budget, spent } }: { daily: Daily; kind
       )}
       {(daily.state === 'due' || daily.state === 'late' || daily.state === 'empty') && (
         <View style={styles.trackBlock}>
-          <Text style={[t.type.heroAmount, styles.heroAmount]} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={label(daily.state === 'empty' ? 0 : daily.money)}>
-            {amount(daily.state === 'empty' ? 0 : daily.money)}
+          <Text style={[t.type.heroAmount, styles.heroAmount, daily.money < 0 && styles.danger]} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={label(daily.money)}>
+            {amount(daily.money)}
           </Text>
           <Text style={t.type.bodySmall}>in your Spending Accounts</Text>
-          <Text style={t.type.bodySmall}>{HERO_TEXT[daily.state](kind)}</Text>
+          <Text style={t.type.bodySmall}>{HERO_TEXT[daily.state](kind, daily.money)}</Text>
         </View>
       )}
       {daily.state === 'setup' && <GoText style={t.type.title} size={28}>{`When did your last ${kind} come?`}</GoText>}

@@ -1,5 +1,5 @@
 import * as Linking from 'expo-linking';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { ArrowLeft, Bell, ChevronRight, Settings, X } from 'lucide-react-native';
 import { useCallback, useContext, useState, type Ref } from 'react';
@@ -12,6 +12,7 @@ import { checkForUpdate } from '../db/update';
 import type { Alert } from '../rules/alerts';
 import { fonts, radii, space, type Theme } from '../theme';
 import { useAmounts, useStyles, useTheme } from '../prefs';
+import { useReload } from '../useReload';
 import { Logo } from './Logo';
 import { TabBarContext } from './TabBar';
 import { Label, Tile, PRESSED } from './ui';
@@ -95,7 +96,7 @@ function TopBar({ header, onHeight, orbiRef }: { header: Header; onHeight: (h: n
   );
 }
 
-/** The bell, with a dot while anything needs you; it opens the alerts in a card in the middle of the screen. Re-checks each time its screen comes into view, so a fixed alert's dot goes. */
+/** The bell, with a dot while anything needs you; it opens the alerts in a card in the middle of the screen. Re-checks each time its screen comes into view or Kepler is reopened, so a fixed alert's dot goes. */
 function BellButton() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
@@ -103,7 +104,7 @@ function BellButton() {
   const { text } = useAmounts();
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [open, setOpen] = useState(false);
-  useFocusEffect(useCallback(() => {
+  useReload(useCallback(() => {
     const load = () => loadAlerts(db).then(setAlerts);
     void load();
     // In the background, so the other alerts show at once; the update alert joins when the check lands.

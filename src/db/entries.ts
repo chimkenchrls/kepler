@@ -12,14 +12,14 @@ const values = (entry: ValidEntry) => [
   entry.kind === 'transfer' ? entry.fee : null,
 ];
 
-/** Saves a new Entry and remembers its Account as the last-used one, together. */
-export async function addEntry(db: SQLiteDatabase, entry: ValidEntry) {
+/** Saves a new Entry and remembers its Account as the last-used one, together. With an `id`, a second save of it fails. */
+export async function addEntry(db: SQLiteDatabase, entry: ValidEntry, id: string = randomUUID()) {
   const now = new Date().toISOString();
   await db.withTransactionAsync(async () => {
     await db.runAsync(
       `INSERT INTO entries (kind, amount, date, note, account_id, to_account_id, category_id, fee, id, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      ...values(entry), randomUUID(), now, now,
+      ...values(entry), id, now, now,
     );
     await setSetting(db, 'last_used_account', entry.accountId);
   });

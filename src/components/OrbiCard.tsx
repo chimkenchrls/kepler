@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { ChevronRight } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
@@ -11,6 +11,7 @@ import type { HomeLineResponse } from '../orbi/protocol';
 import { today } from '../rules/dates';
 import { space, type Theme } from '../theme';
 import { useStyles, usePrefs, useTheme } from '../prefs';
+import { useReload } from '../useReload';
 import { Orbi } from './Orbi';
 import { Tile } from './ui';
 
@@ -23,7 +24,7 @@ export function OrbiCard() {
   const [line, setLine] = useState<CachedLine | null>(null);
   const [current, setCurrent] = useState<string | null>(null); // key of today's summary, once loaded
 
-  useFocusEffect(
+  useReload(
     useCallback(() => {
       let live = true;
       (async () => {

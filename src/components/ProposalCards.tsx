@@ -1,11 +1,12 @@
-import { router } from 'expo-router';
+import { randomUUID } from 'expo-crypto';
+import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { listAccounts } from '../db/accounts';
 import { listCategories } from '../db/categories';
-import { addEntry } from '../db/entries';
+import { addEntry, getEntry } from '../db/entries';
 import type { ProposedEntry } from '../orbi/protocol';
 import { useAmounts, useStyles, useTheme } from '../prefs';
 import { shortDate, today } from '../rules/dates';
@@ -14,7 +15,7 @@ import { space, type Theme } from '../theme';
 import { CategoryIcon } from './CategoryIcon';
 import { Pill, Surface } from './ui';
 
-type Status = 'new' | 'saved' | 'opened';
+type Status = 'new' | 'saved' | 'opened' | 'edited'; // opened: in the Add form now; edited: saved from there
 type Active = { id: string; name: string; icon?: string | null; archived: number }[];
 
 /** What Orbi proposes, one row each. Nothing is saved until Save all, and a row that can't be saved shows why. */
@@ -25,9 +26,10 @@ export function ProposalCards({ entries, onSaved }: { entries: ProposedEntry[]; 
   const db = useSQLiteContext();
   const [lists, setLists] = useState<{ expense: Active; income: Active; accounts: Active } | null>(null);
   const [status, setStatus] = useState<Status[]>(() => entries.map(() => 'new'));
+  const [ids] = useState(() => entries.map(() => randomUUID())); // each row's Entry id, so it can only ever be saved once
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const done = useRef(new Map<number, 'saved' | 'opened'>()); // rows handled, readable mid-loop
+  const done = useRef(new Map<number, Exclude<Status, 'new'>>()); // rows handled, readable mid-loop
   const guard = useRef<(() => Promise<void>) | null>(null); // a ref, not state: a same-frame double tap is blocked too
 
   useEffect(() => {
@@ -35,6 +37,21 @@ export function ProposalCards({ entries, onSaved }: { entries: ProposedEntry[]; 
       setLists({ expense, income, accounts }),
     );
   }, [db]);
+
+  function mark(i: number, next: Status) {
+    if (next === 'new') done.current.delete(i);
+    else done.current.set(i, next);
+    setStatus((s) => s.map((x, j) => (j === i ? next : x)));
+  }
+
+  // Back from the Add form: a row saved there is done; one backed out of can be saved or edited again.
+  useFocusEffect(
+    useCallback(() => {
+      for (const [i, s] of done.current) {
+        if (s === 'opened') getEntry(db, ids[i]).then((e) => mark(i, e ? 'edited' : 'new'), () => mark(i, 'new'));
+      }
+    }, [db, ids]),
+  );
 
   const cards = useMemo(() => {
     if (!lists) return [];
@@ -54,13 +71,12 @@ export function ProposalCards({ entries, onSaved }: { entries: ProposedEntry[]; 
       for (const [i, c] of cards.entries()) {
         if (done.current.has(i) || !c.result.ok) continue;
         try {
-          await addEntry(db, c.result.entry);
+          await addEntry(db, c.result.entry, ids[i]);
         } catch (e) {
           const saved = cards.filter((_, j) => done.current.get(j) === 'saved').map((c) => amount(c.centavos ?? 0));
           return setProblem(`Couldn't save one${e instanceof Error ? ` (${e.message})` : ''}. ${saved.length ? `Saved: ${saved.join(', ')}.` : 'Nothing was saved.'}`);
         }
-        done.current.set(i, 'saved');
-        setStatus((s) => s.map((x, j) => (j === i ? 'saved' : x)));
+        mark(i, 'saved');
         count++;
       }
       setProblem(null);
@@ -71,9 +87,8 @@ export function ProposalCards({ entries, onSaved }: { entries: ProposedEntry[]; 
   }
 
   function edit(i: number) {
-    done.current.set(i, 'opened');
-    setStatus((s) => s.map((x, j) => (j === i ? 'opened' : x)));
-    router.push({ pathname: '/entry', params: { draft: JSON.stringify(cards[i].form) } });
+    mark(i, 'opened');
+    router.push({ pathname: '/entry', params: { draft: JSON.stringify(cards[i].form), newId: ids[i] } });
   }
 
   return (
@@ -92,6 +107,7 @@ export function ProposalCards({ entries, onSaved }: { entries: ProposedEntry[]; 
               {status[i] === 'new' && !c.result.ok && <Text style={[t.type.bodySmall, styles.danger]}>{c.result.error}</Text>}
               {status[i] === 'saved' && <Text style={t.type.bodySmall}>Saved</Text>}
               {status[i] === 'opened' && <Text style={t.type.bodySmall}>Opened in the form</Text>}
+              {status[i] === 'edited' && <Text style={t.type.bodySmall}>Saved from the form</Text>}
             </View>
             {c.centavos !== null && <Text style={[t.type.mono, done && styles.done]}>{amount(c.centavos)}</Text>}
             {!done && <Pill label="Edit" variant="outline" onPress={() => edit(i)} />}

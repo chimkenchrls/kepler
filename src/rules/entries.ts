@@ -48,9 +48,9 @@ export function validateEntry(form: EntryForm, todayDate: string, { archived, sa
   if (isNewlyArchived('accountId') || isNewlyArchived('toAccountId')) return archivedAccount;
   let fee: number | null = null;
   if (form.feeText.trim() !== '') {
-    const parsed = parseAmount(form.feeText);
+    const parsed = parseAmount(form.feeText, { allowZero: true });
     if (!parsed.ok) return { ok: false, error: `Fee: ${parsed.error}` };
-    fee = parsed.centavos;
+    fee = parsed.centavos || null; // ₱0 is no Fee
   }
   return { ok: true, entry: { ...base, kind: 'transfer', accountId: form.accountId, toAccountId: form.toAccountId, fee } };
 }

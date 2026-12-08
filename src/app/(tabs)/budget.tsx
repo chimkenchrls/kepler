@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { ChevronRight } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
@@ -16,6 +16,7 @@ import { budgetRefusal, everythingElse, lineFill, limitRefusal, type MonthSpendi
 import { monthLabel, monthName, monthOf, today } from '../../rules/dates';
 import { formatAmount, parseAmount } from '../../rules/money';
 import { type SpendingLine, topShares, whereItWent } from '../../rules/spending';
+import { useReload } from '../../useReload';
 import { useSingleFlight } from '../../useSingleFlight';
 import { fonts, radii, space, type Theme } from '../../theme';
 import { useAmounts, useStyles, useTheme } from '../../prefs';
@@ -48,7 +49,7 @@ export default function BudgetScreen() {
   }, [db, month]);
 
   // Reload on coming back into view (e.g. after logging an Entry) and on a month change.
-  useFocusEffect(
+  useReload(
     useCallback(() => {
       let live = true;
       setCurrentMonth(monthOf(today()));
