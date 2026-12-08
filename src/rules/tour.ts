@@ -6,7 +6,7 @@ export const STOPS: { key: Stop; text: string }[] = [
   { key: 'add', text: 'Spent something? Tap + to log it. Money coming in goes here too.' },
   { key: 'budget', text: 'Set a budget for the month here, and see where your money went.' },
   { key: 'orbi', text: 'This is me! Turn me on and I can log things for you. Just tell me what you spent.' },
-  { key: 'accounts', text: 'Last one! Add your GCash, Maya or bank here to see all your money in one place.' },
+  { key: 'accounts', text: 'Last one! See your cash, GCash, Maya and bank here, all in one place.' },
 ];
 
 export type Box = { x: number; y: number; width: number; height: number };

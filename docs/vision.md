@@ -61,6 +61,9 @@ See `CLAUDE.md` for the phase list and the current phase.
 
 - **No bank or wallet logos** (2026-12-07): Accounts show GCash, Maya and banks by name only, because logos risk a Google Play rejection and look like a scam app. A one-line disclaimer sits in the landing page's footer and About; put it in the Play listing too.
 
+- **Setup asks for all your money** (2026-12-08): its last step takes Cash, GCash, Maya and bank amounts, any of them blank, so the first Safe to spend isn't only the cash.
+- **Account names** (2026-12-08): adding an Account offers Cash, GCash, Maya or Bank (then common banks, by name), and typing a known name picks its kind. Account, Category and goal names, and the user's own name, are saved capitalized ("gcash" → "GCash", "bpi savings" → "BPI Savings").
+
 ## Open questions
 
 These decisions have not been made yet. Each has some context and the options seen so far. None of them is a recommendation.

@@ -18,7 +18,7 @@ Skip, "2 of 5" and Next. All five things are on Home, so the tour never changes 
 | 2 | The + button | Spent something? Tap + to log it. Money coming in goes here too. |
 | 3 | The Budget tab | Set a budget for the month here, and see where your money went. |
 | 4 | The Orbi icon, top right | This is me! Turn me on and I can log things for you. Just tell me what you spent. |
-| 5 | The Accounts tab | Last one! Add your GCash, Maya or bank here to see all your money in one place. |
+| 5 | The Accounts tab | Last one! See your cash, GCash, Maya and bank here, all in one place. |
 
 The last bubble's buttons are **Done** and **Add an Account**, which opens the Add Account form. Accounts comes last, so
 the tour ends with doing it *(Claude's call)*.

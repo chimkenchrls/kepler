@@ -4,18 +4,22 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { ACCOUNT_KINDS } from '../components/accountKinds';
 import { Screen } from '../components/Screen';
 import { Input, Label, Pill, Tile, PRESSED } from '../components/ui';
-import { addAccount, listAccounts, updateAccount } from '../db/accounts';
+import type { AccountKind } from '../db/accounts';
 import { listCategories } from '../db/categories';
 import type { CycleKind } from '../db/daily';
 import { setSetting } from '../db/settings';
+import { saveMoney } from '../db/setup';
 import type { PayEvery } from '../rules/daily';
 import { parseAmount } from '../rules/money';
 import { toLocalDate, today } from '../rules/dates';
 import { space, type Theme } from '../theme';
 import { usePrefs, useStyles, useTheme } from '../prefs';
 import { useSingleFlight } from '../useSingleFlight';
+
+const MONEY_ROWS: AccountKind[][] = [['cash', 'gcash'], ['maya', 'bank']]; // two by two, so the keyboard doesn't cover any
 
 /** First open on a fresh install: five skippable questions that set up today's number, then Home. */
 export default function Setup() {
@@ -25,7 +29,7 @@ export default function Setup() {
   const [step, setStep] = useState(0);
   const [kind, setKind] = useState<CycleKind>('allowance');
   const [picking, setPicking] = useState(false);
-  const [cash, setCash] = useState('');
+  const [money, setMoney] = useState<Record<AccountKind, string>>({ cash: '', gcash: '', maya: '', bank: '' });
   const [name, setName] = useState('');
   const { setName: saveName } = usePrefs();
   const run = useSingleFlight();
@@ -70,13 +74,18 @@ export default function Setup() {
       router.navigate('/settings/backup', { withAnchor: true });
     }, true);
 
-  function saveCash() {
-    const amount = parseAmount(cash, { allowZero: true });
-    if (!amount.ok) return setError(amount.error);
+  // A blank box is a kind of Account they don't use; all blank is the same as Skip.
+  function finishWithMoney() {
+    const filled: Parameters<typeof saveMoney>[1] = [];
+    for (const kind of MONEY_ROWS.flat()) {
+      if (money[kind].trim() === '') continue;
+      const name = ACCOUNT_KINDS[kind].label;
+      const amount = parseAmount(money[kind], { allowZero: true });
+      if (!amount.ok) return setError(`${name}: ${amount.error}`);
+      filled.push({ name, kind, startingBalance: amount.centavos });
+    }
     save(async () => {
-      const account = (await listAccounts(db)).find((a) => a.kind === 'cash' && a.archived === 0);
-      if (account) await updateAccount(db, { ...account, startingBalance: amount.centavos });
-      else await addAccount(db, { name: 'Cash', kind: 'cash', startingBalance: amount.centavos, inDaily: 1 });
+      await saveMoney(db, filled);
       await doneWithTour();
     }, () => router.back(), true);
   }
@@ -90,7 +99,7 @@ export default function Setup() {
       {step === 0 && (
         <>
           <Text style={t.type.title}>What should we call you?</Text>
-          <Input value={name} onChangeText={setName} placeholder="Your name" maxLength={30} autoFocus accessibilityLabel="Your name" />
+          <Input value={name} onChangeText={setName} placeholder="Your name" maxLength={30} autoCapitalize="words" autoFocus accessibilityLabel="Your name" />
           <Pill label="Next" onPress={() => save(() => saveName(name))} arrow />
         </>
       )}
@@ -147,10 +156,19 @@ export default function Setup() {
 
       {step === 4 && (
         <>
-          <Text style={t.type.title}>How much cash do you have right now?</Text>
-          <Input value={cash} onChangeText={setCash} placeholder="₱0" keyboardType="decimal-pad" autoFocus accessibilityLabel="Cash in pesos" />
-          <Pill label="Done" onPress={saveCash} arrow />
-          <Text style={t.type.bodySmall}>Add GCash, Maya or bank Accounts later in the Accounts tab.</Text>
+          <Text style={t.type.title}>How much money do you have right now?</Text>
+          {MONEY_ROWS.map((row) => (
+            <View key={row[0]} style={styles.moneyRow}>
+              {row.map((k) => (
+                <View key={k} style={styles.money}>
+                  <Label>{ACCOUNT_KINDS[k].label}</Label>
+                  <Input value={money[k]} onChangeText={(text) => setMoney((m) => ({ ...m, [k]: text }))} placeholder="₱0" keyboardType="decimal-pad" autoFocus={k === 'cash'} accessibilityLabel={`${ACCOUNT_KINDS[k].label} in pesos`} />
+                </View>
+              ))}
+            </View>
+          ))}
+          <Pill label="Done" onPress={finishWithMoney} arrow />
+          <Text style={t.type.bodySmall}>Only money you can spend: leave savings out, and leave blank what you don&apos;t use. You can add more later in the Accounts tab.</Text>
         </>
       )}
 
@@ -173,5 +191,7 @@ export default function Setup() {
 const makeStyles = (t: Theme) => StyleSheet.create({
   links: { alignItems: 'flex-start', marginTop: space.gap },
   link: { minHeight: 48, justifyContent: 'center' }, // Android's 48 dp tap size
+  moneyRow: { flexDirection: 'row', gap: space.gap },
+  money: { flex: 1, gap: 8 },
   error: { color: t.colors.danger },
 });
