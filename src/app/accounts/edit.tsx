@@ -23,7 +23,7 @@ export default function AccountForm() {
   const db = useSQLiteContext();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const [name, setName] = useState('');
-  const [kind, setKind] = useState<AccountKind>('cash');
+  const [kind, setKind] = useState<AccountKind | null>(null); // none picked for you: a GCash Account left on Cash was the easy mistake
   const [balanceText, setBalanceText] = useState('0');
   const [inDaily, setInDaily] = useState(1);
   const [error, setError] = useState<string | null>(null);
@@ -68,9 +68,17 @@ export default function AccountForm() {
     );
   }
 
+  function pickKind(k: AccountKind) {
+    setKind(k);
+    // A new Account is named after its kind; a name you typed stays, and a bank needs its own.
+    const filledIn = Object.values(ACCOUNT_KINDS).some((x) => x.label === name);
+    if (!id && (name === '' || filledIn)) setName(k === 'bank' ? '' : ACCOUNT_KINDS[k].label);
+  }
+
   const run = useSingleFlight();
 
   async function save() {
+    if (!kind) return setError('Pick a kind.');
     if (name.trim() === '') return setError('Enter a name.');
     const balance = parseAmount(balanceText, { allowZero: true });
     if (!balance.ok) return setError(balance.error);
@@ -90,17 +98,17 @@ export default function AccountForm() {
     <Screen header={{ crumb: id ? 'KEPLER / EDIT ACCOUNT' : 'KEPLER / NEW ACCOUNT', back: true }}>
       <Surface style={styles.form}>
         <View style={styles.field}>
-          <Label>Name</Label>
-          <Input value={name} onChangeText={setName} placeholder="e.g. BPI Savings" autoFocus={!id} accessibilityLabel="Name" />
-        </View>
-
-        <View style={styles.field}>
           <Label>Kind</Label>
           <Chips>
             {(Object.keys(ACCOUNT_KINDS) as AccountKind[]).map((k) => (
-              <Chip key={k} label={ACCOUNT_KINDS[k].label} selected={kind === k} onPress={() => setKind(k)} />
+              <Chip key={k} label={ACCOUNT_KINDS[k].label} selected={kind === k} onPress={() => pickKind(k)} />
             ))}
           </Chips>
+        </View>
+
+        <View style={styles.field}>
+          <Label>Name</Label>
+          <Input value={name} onChangeText={setName} placeholder="e.g. BPI Savings" accessibilityLabel="Name" />
         </View>
 
         <View style={styles.field}>

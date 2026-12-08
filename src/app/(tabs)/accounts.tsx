@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ACCOUNT_KINDS } from '../../components/accountKinds';
+import { ACCOUNT_KINDS, kindAbove } from '../../components/accountKinds';
 import { Screen } from '../../components/Screen';
 import { Loading, useLoaded } from '../../components/Spinner';
 import { Label, Pill, ProgressTrack, Surface, Tag, Tile, PRESSED } from '../../components/ui';
@@ -81,6 +81,7 @@ export default function AccountsScreen() {
       <Label>Accounts</Label>
       {accounts.map((a) => {
         const balance = currentBalance(a);
+        const kind = kindAbove(a);
         return (
           <Tile
             key={a.id}
@@ -90,7 +91,7 @@ export default function AccountsScreen() {
             accessibilityHint="Edits this Account"
           >
             <View style={styles.tileText}>
-              <Label>{ACCOUNT_KINDS[a.kind].label}</Label>
+              {kind && <Label>{kind}</Label>}
               <Text style={styles.name} numberOfLines={1}>{a.name}</Text>
               {a.inDaily === 0 && <View style={styles.tag}><Tag tone="muted">SAVINGS</Tag></View>}
             </View>
@@ -113,7 +114,7 @@ export default function AccountsScreen() {
             <View key={a.id} style={[styles.row, i > 0 && styles.divider]}>
               {/* Muted rather than faded, so the text keeps 4.5:1 contrast. */}
               <View style={styles.tileText}>
-                <Label>{ACCOUNT_KINDS[a.kind].label}</Label>
+                {kindAbove(a) && <Label>{ACCOUNT_KINDS[a.kind].label}</Label>}
                 <Text style={t.type.bodySmall} numberOfLines={1}>{a.name}</Text>
               </View>
               <Pressable onPress={() => unarchiveAccount(db, a.id).then(load)} accessibilityRole="button" accessibilityLabel={`Unarchive ${a.name}`} hitSlop={8} style={({ pressed }) => pressed && PRESSED}>

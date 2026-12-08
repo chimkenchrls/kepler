@@ -7,3 +7,9 @@ export const ACCOUNT_KINDS: Record<AccountKind, { label: string }> = {
   maya: { label: 'Maya' },
   bank: { label: 'Bank' },
 };
+
+/** The kind to show above an Account's name, or null when it would only repeat the name (GCASH / GCash). */
+export function kindAbove({ kind, name }: { kind: AccountKind; name: string }): string | null {
+  const { label } = ACCOUNT_KINDS[kind];
+  return name.trim().toLowerCase() === label.toLowerCase() ? null : label;
+}
