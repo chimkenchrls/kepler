@@ -7,24 +7,26 @@ import { Appearance, useColorScheme } from 'react-native';
 import { getSetting, type SettingKey, setSetting } from './db/settings';
 import { formatAmount, HIDDEN_AMOUNT, maskAmounts } from './rules/money';
 import { cleanName, resolveScheme, type ThemeSetting } from './rules/prefs';
+import { type Outfit, OUTFITS } from './rules/streak';
 import { type Theme, THEMES } from './theme';
 
-type Values = { name: string | null; themeSetting: ThemeSetting; hideBalances: boolean; appLock: boolean; orbi: boolean };
+type Values = { name: string | null; themeSetting: ThemeSetting; hideBalances: boolean; appLock: boolean; orbi: boolean; outfit: Outfit | null };
 type Prefs = Values & {
   setName(text: string): Promise<void>;
   setThemeSetting(t: ThemeSetting): Promise<void>;
   setHideBalances(on: boolean): Promise<void>;
   setAppLock(on: boolean): Promise<void>;
   setOrbi(on: boolean): Promise<void>;
+  setOutfit(o: Outfit | null): Promise<void>;
   reload(): Promise<void>;
 };
 
-const DEFAULTS: Values = { name: null, themeSetting: 'dark', hideBalances: false, appLock: false, orbi: false };
+const DEFAULTS: Values = { name: null, themeSetting: 'dark', hideBalances: false, appLock: false, orbi: false, outfit: null };
 const PrefsContext = createContext<Prefs | null>(null);
 
 async function readValues(db: SQLiteDatabase): Promise<Values> {
-  const [name, theme, hide, lock, orbi] = await Promise.all(
-    (['name', 'theme', 'hide_balances', 'app_lock', 'orbi'] as const).map((key) => getSetting(db, key)),
+  const [name, theme, hide, lock, orbi, outfit] = await Promise.all(
+    (['name', 'theme', 'hide_balances', 'app_lock', 'orbi', 'outfit'] as const).map((key) => getSetting(db, key)),
   );
   return {
     name: cleanName(name ?? ''), // an empty stored name means no name; one saved before names were capitalized is tidied here
@@ -32,6 +34,7 @@ async function readValues(db: SQLiteDatabase): Promise<Values> {
     hideBalances: hide === 'on',
     appLock: lock === 'on',
     orbi: orbi === 'on',
+    outfit: OUTFITS.find((o) => o.key === outfit)?.key ?? null,
   };
 }
 
@@ -69,6 +72,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     setHideBalances: (on) => save('hide_balances', on ? 'on' : 'off', { hideBalances: on }),
     setAppLock: (on) => save('app_lock', on ? 'on' : 'off', { appLock: on }),
     setOrbi: (on) => save('orbi', on ? 'on' : 'off', { orbi: on }),
+    setOutfit: (o) => save('outfit', o ?? 'none', { outfit: o }),
     reload: () => readValues(db).then(setValues, () => {}), // a failed re-read keeps what's shown
   };
   return <PrefsContext.Provider value={prefs}>{children}</PrefsContext.Provider>;

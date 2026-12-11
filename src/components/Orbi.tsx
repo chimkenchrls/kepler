@@ -13,7 +13,9 @@ import Animated, {
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, Path, RadialGradient, Stop } from 'react-native-svg';
 
 import type { Mood } from '../orbi/protocol';
-import { useTheme } from '../prefs';
+import { usePrefs, useTheme } from '../prefs';
+import type { Outfit } from '../rules/streak';
+import { OutfitArt } from './outfits';
 
 const AnimatedG = Animated.createAnimatedComponent(G);
 
@@ -137,8 +139,10 @@ function face(mood: Mood) {
 }
 
 /** Orbi, the money coach: a round body with a ring, drawn the same in both looks apart from a Light outline. */
-export function Orbi({ mood = 'happy', size, still = false }: { mood?: Mood; size: number; still?: boolean }) {
+export function Orbi({ mood = 'happy', size, still = false, outfit }: { mood?: Mood; size: number; still?: boolean; outfit?: Outfit | null }) {
   const light = useTheme().scheme === 'light';
+  const saved = usePrefs().outfit;
+  const worn = size < 32 ? null : outfit === undefined ? saved : outfit;
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const reduce = useReducedMotion();
   const move = !still && !reduce && size >= 32;
@@ -162,7 +166,7 @@ export function Orbi({ mood = 'happy', size, still = false }: { mood?: Mood; siz
 
   return (
     <Animated.View style={move ? bob : undefined} accessible accessibilityRole="image" accessibilityLabel="Orbi">
-      <Svg width={size} height={size} viewBox="0 0 200 200" style={{ overflow: 'visible' }}>
+      <Svg width={size} height={size} viewBox={worn ? '-15 -30 230 230' : '0 0 200 200'} style={{ overflow: 'visible' }}>
         <Defs>
           <RadialGradient id={`b${id}`} cx={0.36} cy={0.3} r={0.8}>
             <Stop offset={0} stopColor="#FFFFFF" />
@@ -185,6 +189,7 @@ export function Orbi({ mood = 'happy', size, still = false }: { mood?: Mood; siz
         <AnimatedG animatedProps={openProps}>{eyes}</AnimatedG>
         <AnimatedG animatedProps={lidProps}>{lids}</AnimatedG>
         {rest}
+        {worn && <OutfitArt outfit={worn} />}
         <Path d="M 6.9 131.2 A 96 22 -14 0 0 193.1 84.8" fill="none" stroke="#A1A1AA" strokeWidth={6} strokeLinecap="round" />
       </Svg>
     </Animated.View>

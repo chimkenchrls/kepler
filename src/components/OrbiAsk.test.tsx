@@ -11,7 +11,7 @@ jest.mock('expo-router', () => ({ router: { back: jest.fn() } }));
 jest.mock('../prefs', () => ({
   useTheme: () => ({ scheme: 'light', type: {} }),
   useStyles: () => ({}),
-  usePrefs: () => ({ setOrbi: mockSetOrbi }),
+  usePrefs: () => ({ setOrbi: mockSetOrbi, outfit: null }),
 }));
 jest.mock('./Screen', () => ({ Screen: ({ children }: { children: unknown }) => children }));
 jest.mock('./ui', () => ({ Surface: ({ children }: { children: unknown }) => children, Pill: ({ label, onPress }: { label: string; onPress: () => void }) => <MockText onPress={onPress}>{label}</MockText> }));

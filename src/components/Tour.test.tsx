@@ -12,6 +12,7 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({
 jest.mock('../prefs', () => ({
   useTheme: () => ({ scheme: 'light', type: {}, colors: {} }),
   useStyles: () => ({}),
+  usePrefs: () => ({ outfit: null }),
 }));
 jest.mock('./ui', () => ({ Label: ({ children }: { children: string }) => <MockText>{children}</MockText>, Pill: ({ label, onPress }: { label: string; onPress: () => void }) => <MockText onPress={onPress}>{label}</MockText> }));
 
