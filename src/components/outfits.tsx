@@ -8,7 +8,7 @@ export function OutfitArt({ outfit }: { outfit: Outfit }): ReactElement {
   switch (outfit) {
     case 'party':
       return (
-        <G rotation={12} origin="100, 102">
+        <G transform="rotate(12 100 102)">
           <Path d="M 74 52 Q 100 62 126 52 L 100 -14 Z" fill="#D4D4D8" stroke="#71717A" strokeWidth={2.5} strokeLinejoin="round" />
           <Path d="M 80.5 35 Q 100 44 119.5 35 L 114 21 Q 100 28 86 21 Z" fill="#52525B" />
           <Path d="M 92 6 Q 100 10 108 6 L 104 -4 Q 100 -2 96 -4 Z" fill="#52525B" />
