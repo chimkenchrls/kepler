@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'test-renderer';
 
 import type { StreakState } from '../db/streak';
 import { THEMES as mockThemes } from '../theme';
-import { StreakCard } from './StreakCard';
+import { StreakCard, StreakNumber } from './StreakCard';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('../prefs', () => ({ useTheme: () => mockThemes.dark, useStyles: (make: (t: typeof mockThemes.dark) => unknown) => make(mockThemes.dark) }));
@@ -58,4 +58,15 @@ test('the button saves the day, the rest opens the Streak screen', async () => {
   expect(router.push).toHaveBeenCalledWith('/streak');
   expect(onSpentNothing).toHaveBeenCalledTimes(1);
   expect(JSON.stringify(button('Streak: 18 days').toJSON())).not.toContain('I spent nothing today'); // TalkBack can't reach a button inside a button
+});
+
+test('the small number opens the Streak screen, and shows even at 0', async () => {
+  root = createRoot();
+  const number = (days: number, todayCounts: boolean) => act(async () => root.render(<StreakNumber days={days} todayCounts={todayCounts} />));
+  await number(18, true);
+  expect(JSON.stringify(root.container.toJSON())).toContain('"18"');
+  await press('Streak: 18 days. Done for today');
+  expect(router.push).toHaveBeenCalledWith('/streak');
+  await number(0, false);
+  expect(button('Start a streak today. Today not counted yet')).toBeDefined();
 });

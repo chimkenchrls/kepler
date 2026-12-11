@@ -23,7 +23,7 @@ import { Label, Tile, PRESSED } from './ui';
  * A form (`crumb`): one compact row: a back arrow (`back`), `left` (e.g. a close button) or the logo, then the crumb.
  * No gear or bell there, so a stray tap can't throw away what you typed.
  */
-type Header = { title: string; back?: string; kicker?: string; right?: React.ReactNode } | { crumb: string; back?: boolean; left?: React.ReactNode };
+type Header = { title: string; back?: string; kicker?: string; kickerRight?: React.ReactNode; right?: React.ReactNode } | { crumb: string; back?: boolean; left?: React.ReactNode };
 
 /**
  * A themed screen: glow background, scrolling content under a solid top bar, and the grain on top.
@@ -155,7 +155,7 @@ function BellButton() {
 }
 
 /** A main screen's own header, the first thing in its scroll: `← {back}` or a `kicker` label, then the title and `right`. */
-function ScreenHeader({ title, back, kicker, right }: { title: string; back?: string; kicker?: string; right?: React.ReactNode }) {
+function ScreenHeader({ title, back, kicker, kickerRight, right }: { title: string; back?: string; kicker?: string; kickerRight?: React.ReactNode; right?: React.ReactNode }) {
   const t = useTheme();
   const styles = useStyles(makeStyles);
   return (
@@ -166,7 +166,12 @@ function ScreenHeader({ title, back, kicker, right }: { title: string; back?: st
           <Text style={t.type.label}>{back}</Text>
         </Pressable>
       )}
-      {kicker !== undefined && <Text style={t.type.label}>{kicker}</Text>}
+      {kicker !== undefined && (
+        <View style={styles.kickerRow}>
+          <Text style={t.type.label}>{kicker}</Text>
+          {kickerRight}
+        </View>
+      )}
       <View style={styles.titleRow}>
         {/* A title too long for one line shrinks to fit instead of being cut off. */}
         <Text style={[t.type.title, styles.title]} numberOfLines={1} adjustsFontSizeToFit accessibilityRole="header">{title}</Text>
@@ -195,6 +200,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   alertText: { flex: 1 },
   screenHeader: { gap: 12, paddingBottom: 6 },
   backLink: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
+  kickerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   titleRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
   title: { flex: 1 },
   brand: { flex: 1, fontFamily: fonts.monoMedium, fontSize: 12, letterSpacing: 1.7, color: t.colors.text },

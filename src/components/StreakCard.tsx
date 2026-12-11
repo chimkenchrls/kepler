@@ -42,6 +42,25 @@ export function StreakCard({ streak: { days, todayCounts, planets, best, week },
   );
 }
 
+/** The streak as a small number, by Home's date: a solid flame once today counts. */
+export function StreakNumber({ days, todayCounts }: { days: number; todayCounts: boolean }) {
+  const t = useTheme();
+  const styles = useStyles(makeStyles);
+  return (
+    <Pressable
+      onPress={() => router.push('/streak')}
+      hitSlop={10}
+      accessibilityRole="button"
+      accessibilityLabel={`${days > 0 ? `Streak: ${streakLabel(days)}` : streakLabel(days)}. ${todayCounts ? 'Done for today' : 'Today not counted yet'}`}
+      accessibilityHint="Opens your streak"
+      style={({ pressed }) => [styles.number, pressed && PRESSED]}
+    >
+      <Flame size={15} color={t.colors.text} fill={todayCounts ? t.colors.text : 'none'} />
+      <Text style={styles.numberText}>{days}</Text>
+    </Pressable>
+  );
+}
+
 const makeStyles = (t: Theme) => StyleSheet.create({
   card: { gap: 14 },
   top: { gap: 14 },
@@ -55,5 +74,8 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   on: { backgroundColor: t.colors.text },
   today: { backgroundColor: 'transparent', borderWidth: 2, borderColor: t.colors.muted },
   letter: { fontFamily: fonts.mono, fontSize: 11, color: t.colors.muted },
+  // The margin keeps the date line its own height, so the greeting doesn't jump when the number loads in.
+  number: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32, marginVertical: -9, paddingHorizontal: 12, borderRadius: radii.pill, backgroundColor: t.colors.highlight, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.line },
+  numberText: { fontFamily: fonts.mono, fontSize: 14, color: t.colors.text },
   done: { textAlign: 'center', paddingVertical: 14 },
 });

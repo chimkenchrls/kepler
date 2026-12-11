@@ -36,6 +36,9 @@ export function streakLabel(days: number): string {
   return days === 0 ? 'Start a streak today' : days === 1 ? '1 day' : `${days} days`;
 }
 
+/** What Home shows of the streak: the card, the small number by the date, or both. */
+export type StreakOnHome = 'card' | 'number' | 'both';
+
 export type Outfit = 'party' | 'salakot' | 'shades' | 'helmet' | 'crown';
 
 /** `won` is how the celebration names it. */

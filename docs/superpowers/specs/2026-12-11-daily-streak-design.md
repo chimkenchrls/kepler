@@ -42,6 +42,14 @@ Under Limits and Accounts (moved from under Orbi's card, the user's choice, 2026
 - After the last planet, the tag shows the next outfit ("CROWN IN 16 DAYS"), then goes away.
 - Tapping the card anywhere else opens the Streak screen.
 
+### Choosing how it shows (added 2026-12-11)
+
+The user found the card big and asked for a choice: Settings → Preferences → **Streak on Home**: Card, Small number or Both. It starts on Both.
+
+- The small number is a flame and the days, on the date line above the greeting (beside the greeting it would shrink a long name). The flame is solid once today counts. It opens the Streak screen.
+- It shows at 0 too: with the card hidden, it's the only way to the Streak screen.
+- "I spent nothing today" is also at the top of the Streak screen, for anyone who hides the card. Orbi celebrates on the next visit to Home.
+
 ### Every day: the celebration
 
 The first time Home is in view after today counts, Orbi celebrates over Home for about 1.7 seconds: "19 days!" and "See you tomorrow." On a day that wins an outfit, the second line names it: "Orbi got a salakot!"

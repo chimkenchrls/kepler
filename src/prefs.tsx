@@ -7,10 +7,10 @@ import { Appearance, useColorScheme } from 'react-native';
 import { getSetting, type SettingKey, setSetting } from './db/settings';
 import { formatAmount, HIDDEN_AMOUNT, maskAmounts } from './rules/money';
 import { cleanName, resolveScheme, type ThemeSetting } from './rules/prefs';
-import { type Outfit, OUTFITS } from './rules/streak';
+import { type Outfit, OUTFITS, type StreakOnHome } from './rules/streak';
 import { type Theme, THEMES } from './theme';
 
-type Values = { name: string | null; themeSetting: ThemeSetting; hideBalances: boolean; appLock: boolean; orbi: boolean; outfit: Outfit | null };
+type Values = { name: string | null; themeSetting: ThemeSetting; hideBalances: boolean; appLock: boolean; orbi: boolean; outfit: Outfit | null; streakOnHome: StreakOnHome };
 type Prefs = Values & {
   setName(text: string): Promise<void>;
   setThemeSetting(t: ThemeSetting): Promise<void>;
@@ -18,15 +18,16 @@ type Prefs = Values & {
   setAppLock(on: boolean): Promise<void>;
   setOrbi(on: boolean): Promise<void>;
   setOutfit(o: Outfit | null): Promise<void>;
+  setStreakOnHome(s: StreakOnHome): Promise<void>;
   reload(): Promise<void>;
 };
 
-const DEFAULTS: Values = { name: null, themeSetting: 'dark', hideBalances: false, appLock: false, orbi: false, outfit: null };
+const DEFAULTS: Values = { name: null, themeSetting: 'dark', hideBalances: false, appLock: false, orbi: false, outfit: null, streakOnHome: 'both' };
 const PrefsContext = createContext<Prefs | null>(null);
 
 async function readValues(db: SQLiteDatabase): Promise<Values> {
-  const [name, theme, hide, lock, orbi, outfit] = await Promise.all(
-    (['name', 'theme', 'hide_balances', 'app_lock', 'orbi', 'outfit'] as const).map((key) => getSetting(db, key)),
+  const [name, theme, hide, lock, orbi, outfit, streak] = await Promise.all(
+    (['name', 'theme', 'hide_balances', 'app_lock', 'orbi', 'outfit', 'streak_on_home'] as const).map((key) => getSetting(db, key)),
   );
   return {
     name: cleanName(name ?? ''), // an empty stored name means no name; one saved before names were capitalized is tidied here
@@ -35,6 +36,7 @@ async function readValues(db: SQLiteDatabase): Promise<Values> {
     appLock: lock === 'on',
     orbi: orbi === 'on',
     outfit: OUTFITS.find((o) => o.key === outfit)?.key ?? null,
+    streakOnHome: streak === 'card' || streak === 'number' ? streak : 'both',
   };
 }
 
@@ -73,6 +75,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     setAppLock: (on) => save('app_lock', on ? 'on' : 'off', { appLock: on }),
     setOrbi: (on) => save('orbi', on ? 'on' : 'off', { orbi: on }),
     setOutfit: (o) => save('outfit', o ?? 'none', { outfit: o }),
+    setStreakOnHome: (s) => save('streak_on_home', s, { streakOnHome: s }),
     reload: () => readValues(db).then(setValues, () => {}), // a failed re-read keeps what's shown
   };
   return <PrefsContext.Provider value={prefs}>{children}</PrefsContext.Provider>;
