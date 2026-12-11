@@ -148,12 +148,12 @@ function HomeTiles({ home, onSpentNothing }: { home: Home; onSpentNothing: () =>
 
       <OrbiCard />
 
-      <StreakCard streak={home.streak} onSpentNothing={onSpentNothing} />
-
       <View style={styles.halves}>
         <OverTile spending={spending} />
         <AccountsTile accounts={home.accounts} />
       </View>
+
+      <StreakCard streak={home.streak} onSpentNothing={onSpentNothing} />
 
       <Surface style={styles.stack}>
         <Label>Quick log</Label>

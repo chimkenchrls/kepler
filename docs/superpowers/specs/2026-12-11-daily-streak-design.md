@@ -35,7 +35,7 @@ The user wants people to enjoy opening Kepler every day, instead of forgetting t
 
 ### Home: the streak card
 
-Under Orbi's card. A flame and "18 days", a tag "PLANET IN 3 DAYS", this week Monday to Sunday (filled = counted, ring = today, faint = missed or still to come), then the button **I spent nothing today**.
+Under Limits and Accounts (moved from under Orbi's card, the user's choice, 2026-12-11). A flame and "18 days", a tag "PLANET IN 3 DAYS", this week Monday to Sunday (filled = counted, ring = today, faint = missed or still to come), then the button **I spent nothing today**.
 
 - Once today counts, the button becomes "Done for today".
 - At 0, the number reads "Start a streak today". At 1, "1 day".
