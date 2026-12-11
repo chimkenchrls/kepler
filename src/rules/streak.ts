@@ -28,7 +28,7 @@ export function weekOf(dates: string[], today: string): WeekDay[] {
   const monday = addDays(today, -((toLocalDate(today).getDay() + 6) % 7));
   return [...'MTWTFSS'].map((letter, i) => {
     const d = addDays(monday, i);
-    return { letter, state: dates.includes(d) ? 'on' : d === today ? 'today' : 'off' };
+    return { letter, state: d <= today && dates.includes(d) ? 'on' : d === today ? 'today' : 'off' };
   });
 }
 

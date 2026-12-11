@@ -25,6 +25,7 @@ test('the week runs Monday to Sunday', () => {
   expect(weekOf(run('2026-12-10', 18), T).map((d) => d.state)).toEqual(['on', 'on', 'on', 'on', 'today', 'off', 'off']);
   expect(weekOf([T], T)[4].state).toBe('on');
   expect(weekOf([], '2026-12-13')[6].state).toBe('today');
+  expect(weekOf(['2026-12-12'], T)[5].state).toBe('off'); // a later date lights nothing
   expect(weekOf([], T).map((d) => d.letter).join('')).toBe('MTWTFSS');
 });
 
