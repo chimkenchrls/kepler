@@ -2,7 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { addDays } from '../rules/dates';
 import { getSetting, setSetting } from './settings';
-import { loadStreak, spendNothing, takeNews } from './streak';
+import { joinNews, loadStreak, type News, spendNothing, takeNews } from './streak';
 
 jest.mock('./settings');
 
@@ -88,4 +88,12 @@ describe('takeNews', () => {
     settings.set('planets', '0');
     expect(await takeNews(db, T)).toMatchObject({ cheer: false, wear: null, outfit: null, planet: 1 });
   });
+});
+
+test('news still waiting is kept when more arrives', () => {
+  const old: News = { days: 14, cheer: true, wear: 'shades', outfit: 'shades', planet: 1 };
+  // Not counted yet on the new day: the waiting cheer keeps its own number.
+  expect(joinNews(old, { days: 0, cheer: false, wear: null, outfit: null, planet: 2 })).toMatchObject({ days: 14, cheer: true, outfit: 'shades', planet: 2 });
+  expect(joinNews(old, { days: 15, cheer: true, wear: null, outfit: null, planet: null })).toMatchObject({ days: 15, cheer: true, outfit: 'shades', planet: 1 });
+  expect(joinNews(null, old)).toEqual(old);
 });

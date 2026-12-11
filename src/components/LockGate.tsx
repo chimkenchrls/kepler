@@ -21,6 +21,13 @@ export function useLocked(): boolean {
   return useContext(LockedContext);
 }
 
+const CoveredContext = createContext(false);
+
+/** True while locked (useLocked), or while the intro plays: nothing should pop up over either. */
+export function useCovered(): boolean {
+  return useContext(CoveredContext);
+}
+
 /**
  * Covers the app on a cold start and after 60 s away, until the phone's fingerprint or screen lock says it's the user.
  * `hold` puts off the cover and its prompt (while the intro plays); the screens still wait for the unlock.
@@ -92,7 +99,7 @@ export function LockGate({ children, hold }: { children: ReactNode; hold: boolea
 
   return (
     <LockedContext.Provider value={shut || away}>
-      {!(shut && cold) && children}
+      <CoveredContext.Provider value={hold || shut || away}>{!(shut && cold) && children}</CoveredContext.Provider>
       <Modal visible={cover} statusBarTranslucent navigationBarTranslucent onRequestClose={() => {}}>
         <View style={styles.cover}>
           <Logo height={40} />

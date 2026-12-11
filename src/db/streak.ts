@@ -58,6 +58,12 @@ export async function takeNews(db: SQLiteDatabase, today: string): Promise<News 
   return { days: state.days, cheer, wear, outfit: first ? null : wear, planet };
 }
 
+/** News not shown yet, with what came after it: the latest of each kind. */
+export function joinNews(old: News | null, next: News): News {
+  if (!old) return next;
+  return { ...next, days: next.cheer ? next.days : old.days, cheer: next.cheer || old.cheer, outfit: next.outfit ?? old.outfit, planet: next.planet ?? old.planet };
+}
+
 /** Counts today as a day with no spending. Safe to call twice. */
 export async function spendNothing(db: SQLiteDatabase, today: string): Promise<void> {
   const days = await noSpendDays(db);

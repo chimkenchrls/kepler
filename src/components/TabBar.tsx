@@ -13,7 +13,7 @@ const BAR_BOTTOM = 20;
 const DOT = 44;
 
 /** What the tab layout shares with its screens: the room to leave at the bottom for the floating bar, and Orbi's tour. */
-export const TabBarContext = createContext({ space: 0, setTouring: (_on: boolean) => {} });
+export const TabBarContext = createContext({ space: 0, touring: false, setTouring: (_on: boolean) => {} });
 
 /** Room the floating bar takes from the bottom of the screen, plus a little breathing space. */
 export function useTabBarRoom() {

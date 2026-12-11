@@ -1,14 +1,18 @@
-import { router, useFocusEffect } from 'expo-router';
+import { AndroidHaptics, performAndroidHapticsAsync } from 'expo-haptics';
+import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { ChevronRight } from 'lucide-react-native';
 import { useCallback, useContext, useRef, useState } from 'react';
 import { Pressable, type ScrollViewInstance, type StyleProp, StyleSheet, Text, type TextStyle, View } from 'react-native';
 
 import { CategoryIcon } from '../../components/CategoryIcon';
+import { Celebration } from '../../components/Celebration';
 import { EntryItem } from '../../components/EntryItem';
+import { useCovered } from '../../components/LockGate';
 import { OrbiCard } from '../../components/OrbiCard';
 import { Screen } from '../../components/Screen';
 import { Loading, useLoaded } from '../../components/Spinner';
+import { StreakCard } from '../../components/StreakCard';
 import { TabBarContext } from '../../components/TabBar';
 import { tourTarget } from '../../components/Tour';
 import { Label, ProgressTrack, Surface, Tag, Tile, PRESSED } from '../../components/ui';
@@ -18,6 +22,7 @@ import { type Category, listCategories } from '../../db/categories';
 import { type CycleKind, loadDaily } from '../../db/daily';
 import { type EntryRow, listEntries } from '../../db/entries';
 import { getSetting, setSetting } from '../../db/settings';
+import { joinNews, loadStreak, type News, spendNothing, type StreakState, takeNews } from '../../db/streak';
 import { type AccountTotals, currentBalance } from '../../rules/balance';
 import { everythingElse, lineFill, type MonthSpending, overLines } from '../../rules/budget';
 import type { Daily } from '../../rules/daily';
@@ -34,6 +39,7 @@ type Home = {
   quickLog: Category[];
   accounts: (Account & AccountTotals)[];
   entries: EntryRow[];
+  streak: StreakState;
   tourDue: boolean;
 };
 
@@ -50,33 +56,45 @@ const HERO_TEXT = {
 /** The bento: the key number first, then what's over, the Accounts, the fastest way to log, and this month. */
 export default function HomeScreen() {
   const db = useSQLiteContext();
-  const { name } = usePrefs();
+  const { name, setOutfit } = usePrefs();
   const [home, setHome] = useState<Home | null>(null);
+  const [news, setNews] = useState<News | null>(null); // the streak's, until it has been shown
   const shown = useLoaded(home !== null);
 
   // Reload on coming back into view, so every save, edit or delete shows here at once, and on reopening Kepler: it may be a new day.
-  useReload(
-    useCallback(() => {
-      const date = today();
-      const month = monthOf(date);
-      Promise.all([monthSpending(db, month), listCategories(db, 'expense'), listAccounts(db), listEntries(db, monthRange(month)), loadDaily(db, date), getSetting(db, 'tour')]).then(
-        ([spending, categories, accounts, entries, { daily, kind }, tour]) =>
-          setHome({
-            date,
-            spending,
-            daily,
-            kind,
-            quickLog: categories.filter((c) => !c.archived).slice(0, 5),
-            accounts: accounts.filter((a) => !a.archived),
-            entries: entries.slice(0, 5),
-            tourDue: tour === 'due',
-          }),
-      );
-    }, [db]),
-  );
+  const reload = useCallback(() => {
+    const date = today();
+    const month = monthOf(date);
+    Promise.all([monthSpending(db, month), listCategories(db, 'expense'), listAccounts(db), listEntries(db, monthRange(month)), loadDaily(db, date), loadStreak(db, date), getSetting(db, 'tour')]).then(
+      ([spending, categories, accounts, entries, { daily, kind }, streak, tour]) => {
+        setHome({
+          date,
+          spending,
+          daily,
+          kind,
+          quickLog: categories.filter((c) => !c.archived).slice(0, 5),
+          accounts: accounts.filter((a) => !a.archived),
+          entries: entries.slice(0, 5),
+          streak,
+          tourDue: tour === 'due',
+        });
+        takeNews(db, date).then((fresh) => {
+          if (!fresh) return;
+          setNews((old) => joinNews(old, fresh));
+          if (fresh.wear) return setOutfit(fresh.wear);
+        }).catch(() => {}); // no celebration now; Home is already up
+      },
+    );
+  }, [db, setOutfit]);
+  useReload(reload);
+
+  function spentNothing() {
+    performAndroidHapticsAsync(AndroidHaptics.Confirm).catch(() => {}); // the buzz a saved Entry gives
+    spendNothing(db, today()).then(reload);
+  }
 
   // Orbi's tour, once the tiles are up. Marked done before it starts, so a crash in it can't bring it back.
-  const { setTouring } = useContext(TabBarContext);
+  const { touring, setTouring } = useContext(TabBarContext);
   const scroll = useRef<ScrollViewInstance>(null);
   const tourDue = shown && home?.tourDue;
   useFocusEffect(
@@ -97,16 +115,23 @@ export default function HomeScreen() {
   // Leaving Home (say, by tapping a notification) ends it, so it never waits under another screen.
   useFocusEffect(useCallback(() => () => setTouring(false), [setTouring]));
 
+  const focused = useIsFocused();
+  const covered = useCovered();
+  const endNews = useCallback(() => setNews(null), []);
+
   // The greeting is the title (the hero already says TODAY). It draws at once; the tiles join it when the data is in,
   // so the screen never flashes blank.
   return (
-    <Screen header={{ title: greeting(name ?? ''), kicker: dateStamp(home?.date ?? today()) }} scrollRef={scroll} orbiRef={tourTarget('orbi')}>
-      {home && shown ? <HomeTiles home={home} /> : <Loading />}
-    </Screen>
+    <>
+      <Screen header={{ title: greeting(name ?? ''), kicker: dateStamp(home?.date ?? today()) }} scrollRef={scroll} orbiRef={tourTarget('orbi')}>
+        {home && shown ? <HomeTiles home={home} onSpentNothing={spentNothing} /> : <Loading />}
+      </Screen>
+      {news && <Celebration news={news} visible={focused && shown && !tourDue && !touring && !covered} onDone={endNews} />}
+    </>
   );
 }
 
-function HomeTiles({ home }: { home: Home }) {
+function HomeTiles({ home, onSpentNothing }: { home: Home; onSpentNothing: () => void }) {
   const t = useTheme();
   const styles = useStyles(makeStyles);
   const { spending } = home;
@@ -117,6 +142,8 @@ function HomeTiles({ home }: { home: Home }) {
       </View>
 
       <OrbiCard />
+
+      <StreakCard streak={home.streak} onSpentNothing={onSpentNothing} />
 
       <View style={styles.halves}>
         <OverTile spending={spending} />

@@ -21,7 +21,7 @@ export default function TabLayout() {
   }, [db]);
   const [touring, setTouring] = useState(false);
   const endTour = useCallback(() => setTouring(false), []);
-  const shared = useMemo(() => ({ space, setTouring }), [space]);
+  const shared = useMemo(() => ({ space, touring, setTouring }), [space, touring]);
 
   return (
     <TabBarContext.Provider value={shared}>
