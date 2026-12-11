@@ -93,6 +93,24 @@ _Avoid_: Overdraft, deficit, rollover
 The state of an Account or Category the user no longer uses but which still has Entries. It is hidden when logging something new, and its past Entries keep it. The user can unarchive it to use it again.
 _Avoid_: Deleted, hidden, inactive
 
+### Streak
+
+**Streak**:
+How many days in a row count, up to today. A day counts when it has an Entry dated that day or the user said they spent nothing. A missed day starts it again from 0, and prizes already won stay.
+_Avoid_: Chain, combo, score
+
+**No-spend day**:
+A day the user marks with "I spent nothing today", so it counts toward the Streak without an Entry.
+_Avoid_: Empty day, skipped day, free day
+
+**Planet**:
+A real Kepler-found world the user discovers for every 7 days of Streak, in a fixed order. It is added to their Streak screen and stays.
+_Avoid_: Badge, trophy, achievement
+
+**Outfit**:
+Something Orbi wears, won at 3, 7, 14, 30 and 100 days of Streak. The user can put it on or take it off from the Streak screen.
+_Avoid_: Skin, costume, reward
+
 ### Backup
 
 **Backup**:
