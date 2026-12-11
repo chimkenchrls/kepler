@@ -37,6 +37,7 @@ export function Wardrobe({ best }: { best: number }) {
             </Pressable>
           );
         })}
+        <View style={styles.spacer} />
       </View>
     </Surface>
   );
@@ -47,6 +48,7 @@ const makeStyles = (t: Theme) => StyleSheet.create({
   // A third of the row each; a name that wraps stretches its row, so every tile in it is as tall.
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tile: { flexGrow: 1, flexBasis: '30%', alignItems: 'center', gap: 8, paddingTop: 22, paddingBottom: 10, paddingHorizontal: 4, borderRadius: radii.small, backgroundColor: t.colors.raised, borderWidth: 1, borderColor: 'transparent' },
+  spacer: { flexGrow: 1, flexBasis: '30%' }, // five outfits: keeps the last two at a third each
   worn: { borderColor: t.colors.text },
   orbi: { height: 60, justifyContent: 'center' },
   locked: { opacity: 0.28 },
