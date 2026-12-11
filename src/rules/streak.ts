@@ -69,9 +69,23 @@ export const PLANETS: { name: string; fact: string }[] = [
 
 const inDays = (n: number) => `${n} ${n === 1 ? 'DAY' : 'DAYS'}`;
 
+/** Days until a streak's next planet. */
+export function daysToPlanet(days: number): number {
+  return 7 - (days % 7);
+}
+
 /** The Home tag: the next planet, then the next outfit, then nothing. */
 export function nextPrize(days: number, planets: number, best: number): string | null {
-  if (planets < PLANETS.length) return `PLANET IN ${inDays(7 - (days % 7))}`;
+  if (planets < PLANETS.length) return `PLANET IN ${inDays(daysToPlanet(days))}`;
   const outfit = OUTFITS.find((o) => o.days > best);
   return outfit ? `${outfit.name.toUpperCase()} IN ${inDays(outfit.days - days)}` : null;
+}
+
+/** The Streak screen's solar system. Orbits from the inside out, two planets to each; `a` is the half-width. Dashed: no planet yet. */
+export function systemLayout(planets: number): { orbits: { a: number; dashed: boolean }[]; places: { orbit: number; phase: number }[] } {
+  const k = Math.min(6, Math.floor(planets / 2) + 1);
+  return {
+    orbits: Array.from({ length: k }, (_, j) => ({ a: k === 1 ? 90 : 50 + (82 * j) / (k - 1), dashed: j * 2 >= planets })),
+    places: Array.from({ length: planets }, (_, i) => ({ orbit: Math.floor(i / 2), phase: Math.PI * (i % 2) + 2.4 * Math.floor(i / 2) })),
+  };
 }

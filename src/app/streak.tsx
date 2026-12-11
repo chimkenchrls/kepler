@@ -1,7 +1,9 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 
+import { PlanetList } from '../components/Planet';
 import { Screen } from '../components/Screen';
+import { SolarSystem } from '../components/SolarSystem';
 import { Loading, useLoaded } from '../components/Spinner';
 import { Wardrobe } from '../components/Wardrobe';
 import { loadStreak, type StreakState } from '../db/streak';
@@ -25,7 +27,15 @@ export default function StreakScreen() {
 
   return (
     <Screen header={{ title: shown && streak ? streakLabel(streak.days) : 'Streak', back: 'HOME' }}>
-      {shown && streak ? <Wardrobe best={streak.best} /> : <Loading />}
+      {shown && streak ? (
+        <>
+          <SolarSystem planets={streak.planets} />
+          <PlanetList planets={streak.planets} days={streak.days} />
+          <Wardrobe best={streak.best} />
+        </>
+      ) : (
+        <Loading />
+      )}
     </Screen>
   );
 }

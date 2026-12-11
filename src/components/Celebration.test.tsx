@@ -22,6 +22,7 @@ async function show(news: News, visible = true) {
 const all = () => JSON.stringify(root.container.toJSON());
 const wait = (ms: number) => act(async () => jest.advanceTimersByTime(ms));
 const tap = () => act(async () => root.container.queryAll((n) => !!n.props.onClick)[0].props.onClick({}));
+const back = () => act(async () => root.container.queryAll((n) => !!n.props.onRequestClose)[0].props.onRequestClose());
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -57,7 +58,7 @@ test('a tap ends it sooner, and only once', async () => {
 
 test("Android's Back ends it", async () => {
   await show(CHEER);
-  await act(async () => root.container.queryAll((n) => !!n.props.onRequestClose)[0].props.onRequestClose());
+  await back();
   expect(onDone).toHaveBeenCalledTimes(1);
 });
 
@@ -100,4 +101,52 @@ test('nothing to show ends at once', async () => {
   await show({ ...CHEER, cheer: false, wear: 'party' });
   expect(all()).not.toContain('Orbi');
   expect(onDone).toHaveBeenCalledTimes(1);
+});
+
+test('a planet: the cheer, then its card, which stays until the button', async () => {
+  await show({ ...CHEER, days: 21, planet: 2 });
+  expect(all()).toContain('"21 days!"');
+  expect(all()).not.toContain('Kepler-16b');
+  await wait(1700);
+  expect(all()).not.toContain('21 days!');
+  for (const s of ['"You discovered a planet"', '"Kepler-16b"', '"It orbits two suns, like Tatooine in Star Wars."']) expect(all()).toContain(s);
+  expect(AccessibilityInfo.announceForAccessibility).toHaveBeenLastCalledWith('You discovered a planet: Kepler-16b. It orbits two suns, like Tatooine in Star Wars.');
+  await wait(60_000);
+  expect(onDone).not.toHaveBeenCalled();
+  expect(root.container.queryAll((n) => n.props.accessibilityLabel === 'Add to my planets')).not.toHaveLength(0);
+  await tap();
+  await tap();
+  expect(onDone).toHaveBeenCalledTimes(1);
+});
+
+test('a planet on a day already cheered goes straight to its card, and Back ends it', async () => {
+  await show({ ...CHEER, cheer: false, planet: 0 });
+  expect(all()).toContain('"Kepler-22b"');
+  expect(all()).not.toContain('19 days');
+  await back();
+  expect(onDone).toHaveBeenCalledTimes(1);
+});
+
+test('a tap or Back during the cheer goes on to the card', async () => {
+  await show({ ...CHEER, planet: 0 });
+  await tap();
+  expect(all()).toContain('"Kepler-22b"');
+  await show({ ...CHEER, planet: 1 });
+  expect(all()).toContain('"19 days!"');
+  await back();
+  expect(all()).toContain('"Kepler-186f"');
+  expect(onDone).not.toHaveBeenCalled();
+});
+
+test('hidden, the card waits; shown again, it is still the card', async () => {
+  const news = { ...CHEER, planet: 2 };
+  await show(news);
+  await wait(1700);
+  await show(news, false);
+  expect(all()).not.toContain('Kepler-16b');
+  await wait(5000);
+  await show(news);
+  expect(all()).toContain('"Kepler-16b"');
+  expect(all()).not.toContain('19 days!');
+  expect(onDone).not.toHaveBeenCalled();
 });

@@ -1,5 +1,5 @@
 import { addDays } from './dates';
-import { nextPrize, PLANETS, streakLabel, streakOf, weekOf, wonOutfits } from './streak';
+import { nextPrize, PLANETS, streakLabel, streakOf, systemLayout, weekOf, wonOutfits } from './streak';
 
 const T = '2026-12-11'; // a Friday
 const run = (end: string, n: number) => Array.from({ length: n }, (_, i) => addDays(end, -i));
@@ -45,4 +45,15 @@ test('the next prize', () => {
   expect(nextPrize(20, 2, 20)).toBe('PLANET IN 1 DAY');
   expect(nextPrize(84, 12, 84)).toBe('CROWN IN 16 DAYS');
   expect(nextPrize(100, 12, 100)).toBeNull();
+});
+
+test('the solar system: two planets to an orbit, and a dashed orbit for the next', () => {
+  const orbits = (n: number) => systemLayout(n).orbits;
+  expect(systemLayout(0)).toEqual({ orbits: [{ a: 90, dashed: true }], places: [] });
+  expect(orbits(2)).toEqual([{ a: 50, dashed: false }, { a: 132, dashed: true }]);
+  expect(orbits(3)).toEqual([{ a: 50, dashed: false }, { a: 132, dashed: false }]);
+  expect(orbits(12).map((o) => o.dashed)).toEqual(Array(6).fill(false));
+  const { places } = systemLayout(12);
+  expect(places).toHaveLength(12);
+  expect(new Set(places.map((p) => `${p.orbit} ${p.phase}`)).size).toBe(12);
 });
