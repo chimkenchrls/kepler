@@ -3,7 +3,7 @@ import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { ChevronRight } from 'lucide-react-native';
 import { useCallback, useContext, useRef, useState } from 'react';
-import { Pressable, type ScrollViewInstance, type StyleProp, StyleSheet, Text, type TextStyle, View } from 'react-native';
+import { Alert, Pressable, type ScrollViewInstance, type StyleProp, StyleSheet, Text, type TextStyle, View } from 'react-native';
 
 import { CategoryIcon } from '../../components/CategoryIcon';
 import { Celebration } from '../../components/Celebration';
@@ -88,9 +88,14 @@ export default function HomeScreen() {
   }, [db, setOutfit]);
   useReload(reload);
 
-  function spentNothing() {
+  async function spentNothing() {
+    try {
+      await spendNothing(db, today());
+    } catch (e) {
+      return Alert.alert("Couldn't save", e instanceof Error ? e.message : String(e));
+    }
     performAndroidHapticsAsync(AndroidHaptics.Confirm).catch(() => {}); // the buzz a saved Entry gives
-    spendNothing(db, today()).then(reload);
+    reload();
   }
 
   // Orbi's tour, once the tiles are up. Marked done before it starts, so a crash in it can't bring it back.
