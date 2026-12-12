@@ -86,6 +86,21 @@ describe('refreshReminder', () => {
   });
 });
 
+describe('refreshReminder overlap', () => {
+  test('two overlapping calls run one after the other', async () => {
+    settings.set('reminder', 'on');
+    N.getPermissionsAsync.mockResolvedValue(permission(true));
+    scheduled('evening-reminder-2026-12-11');
+    const log: string[] = [];
+    N.cancelScheduledNotificationAsync.mockImplementation(async () => { log.push('cancel'); });
+    N.scheduleNotificationAsync.mockImplementation(async () => { log.push('schedule'); return 'id'; });
+
+    await Promise.all([refreshReminder(db, now), refreshReminder(db, now)]);
+
+    expect(log).toEqual(['cancel', ...Array(7).fill('schedule'), 'cancel', ...Array(7).fill('schedule')]);
+  });
+});
+
 describe('turnReminderOn', () => {
   test('makes the channel first, then saves on and schedules 7 nights', async () => {
     N.getPermissionsAsync.mockResolvedValue(permission(true));

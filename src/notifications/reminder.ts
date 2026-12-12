@@ -23,8 +23,17 @@ async function cancelAll() {
   await Promise.all(scheduled.filter((n) => n.identifier.startsWith(REMINDER_ID)).map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)));
 }
 
+// Refreshes queue up: one's cancel-all would otherwise wipe nights another just scheduled (open + leaving in quick succession).
+let queue: Promise<unknown> = Promise.resolve();
+
 /** Redoes the next 7 nights from the current streak. Never prompts; if permission was taken away it quietly does nothing. */
-export async function refreshReminder(db: SQLiteDatabase, now: Date = new Date()): Promise<void> {
+export function refreshReminder(db: SQLiteDatabase, now: Date = new Date()): Promise<void> {
+  const run = queue.catch(() => {}).then(() => refresh(db, now)); // a failed earlier refresh doesn't block this one
+  queue = run;
+  return run;
+}
+
+async function refresh(db: SQLiteDatabase, now: Date): Promise<void> {
   // Upgrading from 1.0.1, which only kept the daily reminder on the phone: carry it over.
   if ((await getSetting(db, 'reminder')) === null) {
     const scheduled = await Notifications.getAllScheduledNotificationsAsync();
