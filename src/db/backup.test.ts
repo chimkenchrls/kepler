@@ -26,6 +26,18 @@ describe('restoreBackup keeps this phone\'s Orbi choice', () => {
   });
 });
 
+describe('restoreBackup keeps this phone\'s reminder choice', () => {
+  it.each([['on', 'on'], ['off', 'off'], [null, 'off']])('live %p: writes %p before the swap', async (liveValue, written) => {
+    const backupSettings = new Map<string, string>([['reminder', 'on']]);
+    (getSetting as jest.Mock).mockImplementation(async (d) => (d === live ? liveValue : null));
+    (setSetting as jest.Mock).mockImplementation(async (d, k, v) => { if (d === backup) backupSettings.set(k, v); });
+    let atSwap: string | undefined;
+    mockSwap.mockImplementation(async () => { atSwap = backupSettings.get('reminder'); });
+    await restoreBackup(live, backup);
+    expect(atSwap).toBe(written);
+  });
+});
+
 describe('writeBackup counts as a Backup only once it is done', () => {
   it.each([['2026-11-01T00:00:00.000Z'], [null]])('last Backup %p', async (before) => {
     let last = before;

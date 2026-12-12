@@ -33,13 +33,14 @@ beforeEach(() => {
 });
 
 describe('refreshReminder', () => {
-  test('on and allowed: clears the old evening reminders only, then schedules 7 nights', async () => {
+  test('on and allowed: schedules 7 nights, then clears only the old evening reminders not among them', async () => {
     settings.set('reminder', 'on');
     N.getPermissionsAsync.mockResolvedValue(permission(true));
-    scheduled('evening-reminder-2026-12-11', 'quick-log');
+    scheduled('evening-reminder-2026-12-11', 'evening-reminder-2026-12-13', 'quick-log');
 
     await refreshReminder(db, now);
 
+    expect(N.scheduleNotificationAsync.mock.invocationCallOrder[6]).toBeLessThan(N.cancelScheduledNotificationAsync.mock.invocationCallOrder[0]);
     expect(N.cancelScheduledNotificationAsync).toHaveBeenCalledTimes(1);
     expect(N.cancelScheduledNotificationAsync).toHaveBeenCalledWith('evening-reminder-2026-12-11');
     expect(N.scheduleNotificationAsync).toHaveBeenCalledTimes(7);
@@ -67,11 +68,21 @@ describe('refreshReminder', () => {
     expect(setSetting).not.toHaveBeenCalled();
   });
 
-  test('off: schedules nothing', async () => {
+  test('off: cancels every evening reminder and schedules nothing', async () => {
     settings.set('reminder', 'off');
     N.getPermissionsAsync.mockResolvedValue(permission(true));
+    scheduled('evening-reminder-2026-12-13', 'quick-log');
     await refreshReminder(db, now);
+    expect(N.cancelScheduledNotificationAsync.mock.calls).toEqual([['evening-reminder-2026-12-13']]);
     expect(N.scheduleNotificationAsync).not.toHaveBeenCalled();
+  });
+
+  test('makes the channel before scheduling, in case this phone never had it', async () => {
+    settings.set('reminder', 'on');
+    N.getPermissionsAsync.mockResolvedValue(permission(true));
+    await refreshReminder(db, now);
+    expect(N.setNotificationChannelAsync).toHaveBeenCalledWith('reminders', { name: 'Evening reminder', importance: 5 });
+    expect(N.setNotificationChannelAsync.mock.invocationCallOrder[0]).toBeLessThan(N.scheduleNotificationAsync.mock.invocationCallOrder[0]);
   });
 
   test('on but permission taken away: never asks, schedules nothing, stays on', async () => {
@@ -97,7 +108,7 @@ describe('refreshReminder overlap', () => {
 
     await Promise.all([refreshReminder(db, now), refreshReminder(db, now)]);
 
-    expect(log).toEqual(['cancel', ...Array(7).fill('schedule'), 'cancel', ...Array(7).fill('schedule')]);
+    expect(log).toEqual([...Array(7).fill('schedule'), 'cancel', ...Array(7).fill('schedule'), 'cancel']);
   });
 });
 
@@ -139,7 +150,8 @@ describe('turnReminderOn', () => {
   });
 });
 
-test('turnReminderOff saves off and cancels every evening reminder', async () => {
+test('turnReminderOff saves off and cancels every evening reminder through the refresh', async () => {
+  N.getPermissionsAsync.mockResolvedValue(permission(true));
   scheduled('evening-reminder-2026-12-12', 'evening-reminder-2026-12-13', 'quick-log');
 
   await turnReminderOff(db);
