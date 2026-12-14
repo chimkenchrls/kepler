@@ -13,7 +13,7 @@ import { useStyles, useTheme } from '../../prefs';
 const BLOCKED = 'Notifications are off for Kepler. Turn them on in Android Settings → Apps → Kepler → Notifications.';
 const FAILED = "Couldn't change this. Close Kepler, open it, and try again.";
 
-/** Settings → Reminders: the 9 PM nudge (On schedules it on the phone, Off cancels it) and the pinned quick log notification. */
+/** Settings → Reminders: the smart 9 PM nudge (On schedules the next nights on the phone, Off cancels them; it skips days that already count) and the pinned quick log notification. */
 export default function ReminderSettings() {
   const t = useTheme();
   const styles = useStyles(makeStyles);
@@ -26,7 +26,7 @@ export default function ReminderSettings() {
   const [quickNote, setQuickNote] = useState<string | null>(null);
 
   useEffect(() => {
-    isReminderOn().then(setOn);
+    isReminderOn(db).then(setOn);
     isQuickLogOn(db).then(setQuickOn);
   }, [db]);
 
@@ -35,11 +35,11 @@ export default function ReminderSettings() {
     setBusy(true);
     try {
       if (next) {
-        const result = await turnReminderOn();
+        const result = await turnReminderOn(db);
         setNote(result === 'blocked' ? BLOCKED : null);
         setOn(result === 'on');
       } else {
-        await turnReminderOff();
+        await turnReminderOff(db);
         setOn(false);
         setNote(null);
       }
@@ -73,8 +73,8 @@ export default function ReminderSettings() {
   return (
     <Screen header={{ title: 'Reminders', back: 'SETTINGS' }}>
       <Surface style={styles.section}>
-        <Label>9 PM every night</Label>
-        <Text style={t.type.body}>“Did you log all your cash today?” Tap it to open Kepler.</Text>
+        <Label>{"9 PM, if you haven't logged"}</Label>
+        <Text style={t.type.body}>{"“Keep your 12-day streak.” Only on days you haven't logged anything or tapped “I spent nothing today”. Tap it to open Kepler."}</Text>
         {on !== null && (
           <Chips>
             <Chip label="On" selected={on} onPress={() => choose(true)} disabled={busy} />

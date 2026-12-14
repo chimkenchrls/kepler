@@ -89,6 +89,8 @@ export async function restoreBackup(db: SQLiteDatabase, backup: SQLiteDatabase) 
     await migrate(backup);
     // Turning Orbi on is this phone's own choice: a Backup never switches it on.
     await setSetting(backup, 'orbi', (await getSetting(db, 'orbi')) ?? 'off');
+    // The reminder schedule lives on this phone too, so its choice wins as well.
+    await setSetting(backup, 'reminder', (await getSetting(db, 'reminder')) ?? 'off');
     await backupDatabaseAsync({ sourceDatabase: backup, destDatabase: db });
   } finally {
     await backup.closeAsync();
