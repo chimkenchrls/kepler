@@ -7,11 +7,11 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { getSetting, setSetting } from '../db/settings';
 import { loadStreak } from '../db/streak';
-import { today } from '../rules/dates';
-import { reminderNights } from '../rules/reminder';
+import { today, toLocalDate } from '../rules/dates';
+import { REMINDER_HOUR, reminderNights } from '../rules/reminder';
 import { allowNotifications } from './permission';
 
-export const REMINDER_ID = 'evening-reminder'; // the old daily one; each night is `${REMINDER_ID}-YYYY-MM-DD`
+const REMINDER_ID = 'evening-reminder'; // the old daily one; each night is `${REMINDER_ID}-YYYY-MM-DD`
 const CHANNEL = 'reminders';
 
 export async function isReminderOn(db: SQLiteDatabase): Promise<boolean> {
@@ -53,12 +53,14 @@ async function refresh(db: SQLiteDatabase, now: Date): Promise<void> {
   // Schedule first (the same id replaces its old one), then drop the rest, so there's never a window with no nights.
   const kept: string[] = [];
   for (const { date, title, body } of reminderNights(now, todayCounts, days)) {
-    const [y, m, d] = date.split('-').map(Number);
-    kept.push(`${REMINDER_ID}-${date}`);
+    const id = `${REMINDER_ID}-${date}`;
+    const at = toLocalDate(date);
+    at.setHours(REMINDER_HOUR, 0);
+    kept.push(id);
     await Notifications.scheduleNotificationAsync({
-      identifier: `${REMINDER_ID}-${date}`,
+      identifier: id,
       content: { title, body, data: { url: '/' } },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(y, m - 1, d, 21, 0), channelId: CHANNEL },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
     });
   }
   await cancelOthers(kept);

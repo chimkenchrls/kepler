@@ -74,7 +74,7 @@ export default function ReminderSettings() {
     <Screen header={{ title: 'Reminders', back: 'SETTINGS' }}>
       <Surface style={styles.section}>
         <Label>{"9 PM, if you haven't logged"}</Label>
-        <Text style={t.type.body}>{"“Keep your 12-day streak.” Only on days you haven't logged anything or tapped “I spent nothing today”. Tap it to open Kepler."}</Text>
+        <Text style={t.type.body}>{"Only on days you haven't logged anything or tapped “I spent nothing today”. Tap it to open Kepler."}</Text>
         {on !== null && (
           <Chips>
             <Chip label="On" selected={on} onPress={() => choose(true)} disabled={busy} />
