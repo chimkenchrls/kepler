@@ -111,6 +111,16 @@ _Avoid_: Badge, trophy, achievement
 Something Orbi wears, won at 3, 7, 14, 30 and 100 days of Streak. The user can put it on or take it off from the Streak screen.
 _Avoid_: Skin, costume, reward
 
+### Reminders
+
+**9 PM reminder**
+
+An optional notification that opens Kepler when tapped. Kepler skips it if the user has already logged an Entry for today or marked today as a No-spend day.
+
+**Quick log**
+
+An optional, silent notification that stays in the notification bar. Tapping it opens the Add screen. It works even when the 9 PM reminder is off.
+
 ### Backup
 
 **Backup**:
