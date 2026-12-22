@@ -1,0 +1,20 @@
+name: Expo doctor
+
+# Weekly, not on every push: Expo doctor fails when Expo recommends newer package
+# versions, even if nothing in Kepler changed. To fix a red run: npx expo install --fix
+on:
+  schedule:
+    - cron: '23 1 * * 1' # Mondays, 9:23 AM in Manila (GitHub uses UTC)
+  workflow_dispatch: # also adds a "Run workflow" button on GitHub
+
+jobs:
+  doctor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx expo-doctor
