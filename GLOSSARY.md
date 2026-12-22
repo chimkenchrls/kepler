@@ -28,6 +28,10 @@ _Avoid_: Saved balance
 How much the user can spend today and still have money until the next allowance or salary: the money in Spending Accounts divided by the days left. (In the code: `daily`.)
 _Avoid_: Today's number, daily number, daily budget
 
+**Payday**:
+A day of the month the user picks as when their allowance or salary is due, such as the 15th and 30th. Pay may really come a few days early or late.
+_Avoid_: Pay date, cutoff
+
 ### Entries
 
 **Entry**:

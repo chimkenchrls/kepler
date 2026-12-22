@@ -1,4 +1,4 @@
-import { dailyNumber, nextAllowance, type DailyEntry, type DailyInput } from './daily';
+import { dailyNumber, nextAllowance, ordinal, parsePaydays, type DailyEntry, type DailyInput } from './daily';
 
 describe('nextAllowance', () => {
   test.each([
@@ -6,6 +6,11 @@ describe('nextAllowance', () => {
     ['2026-01-31', '2026-02-28'],
     ['2028-01-31', '2028-02-29'],
     ['2026-12-15', '2027-01-15'],
+    ['2027-02-28', '2027-03-30'], // February's last day counts as the 30th
+    ['2028-02-29', '2028-03-30'],
+    ['2028-02-28', '2028-03-28'], // not the last day in a leap year
+    ['2026-04-30', '2026-05-30'],
+    ['2026-12-31', '2027-01-31'],
   ])('%s → %s (one calendar month, day clamped)', (last, next) => {
     expect(nextAllowance(last, 'monthly')).toBe(next);
   });
@@ -33,6 +38,78 @@ describe('nextAllowance', () => {
   });
 });
 
+describe('nextAllowance with chosen paydays: the first one more than 5 days after pay last came', () => {
+  test.each([
+    // 15 & 30: early, on time, late
+    ['2026-12-13', [15, 30], '2026-12-30'],
+    ['2026-12-10', [15, 30], '2026-12-30'], // exactly 5 days early is still that payday
+    ['2026-12-09', [15, 30], '2026-12-15'], // 6 days before is not
+    ['2026-12-15', [15, 30], '2026-12-30'],
+    ['2026-12-18', [15, 30], '2026-12-30'],
+    // New Year
+    ['2026-12-29', [15, 30], '2027-01-15'],
+    ['2026-12-30', [15, 30], '2027-01-15'],
+    ['2027-01-02', [15, 30], '2027-01-15'],
+    // February: the 30th is the last day
+    ['2027-02-15', [15, 30], '2027-02-28'],
+    ['2028-02-15', [15, 30], '2028-02-29'],
+    ['2027-02-26', [15, 30], '2027-03-15'],
+    ['2027-02-28', [15, 30], '2027-03-15'],
+    ['2027-03-01', [15, 30], '2027-03-15'],
+    // the other pairs
+    ['2026-12-10', [10, 25], '2026-12-25'],
+    ['2026-12-23', [10, 25], '2027-01-10'],
+    ['2026-12-04', [5, 20], '2026-12-20'],
+    ['2026-12-31', [5, 20], '2027-01-20'], // the 5th's pay, 5 days early
+  ])('twice a month: %s on %j → %s', (last, paydays, next) => {
+    expect(nextAllowance(last, 'twice', paydays)).toBe(next);
+  });
+
+  test.each([
+    ['2026-12-23', [25], '2027-01-25'], // early
+    ['2026-12-25', [25], '2027-01-25'], // on time
+    ['2026-12-28', [25], '2027-01-25'], // late
+    ['2026-12-10', [25], '2026-12-25'], // the day was changed: the next one is this month's
+    ['2026-12-29', [1], '2027-02-01'], // early, over New Year
+    ['2027-01-30', [30], '2027-02-28'],
+    ['2027-02-26', [30], '2027-03-30'],
+    ['2027-02-28', [30], '2027-03-30'],
+    ['2027-01-31', [31], '2027-02-28'],
+    ['2027-02-28', [31], '2027-03-31'],
+    ['2027-03-31', [31], '2027-04-30'],
+  ])('monthly: %s on %j → %s', (last, paydays, next) => {
+    expect(nextAllowance(last, 'monthly', paydays)).toBe(next);
+  });
+
+  test('weekly pay ignores them', () => {
+    expect(nextAllowance('2026-12-13', 'weekly', [15, 30])).toBe('2026-12-20');
+  });
+});
+
+describe('parsePaydays', () => {
+  test.each([
+    ['15,30', 'twice', [15, 30]],
+    ['10,25', 'twice', [10, 25]],
+    ['5,20', 'twice', [5, 20]],
+    ['1', 'monthly', [1]],
+    ['31', 'monthly', [31]],
+  ] as const)('%s, %s', (value, every, days) => {
+    expect(parsePaydays(value, every)).toEqual(days);
+  });
+
+  test.each([
+    [null, 'twice'], ['', 'twice'], ['', 'monthly'], // Same as last time
+    ['25', 'twice'], ['15,30', 'monthly'], // picked for the other frequency
+    ['15,30', 'weekly'], ['7,22', 'twice'], ['0', 'monthly'], ['32', 'monthly'], ['2.5', 'monthly'], ['abc', 'monthly'],
+  ] as const)('%j, %s is Same as last time', (value, every) => {
+    expect(parsePaydays(value, every)).toBeNull();
+  });
+});
+
+test('ordinal', () => {
+  expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 30, 31].map(ordinal)).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '30th', '31st']);
+});
+
 const input = (overrides: Partial<DailyInput> = {}): DailyInput => ({
   today: '2026-11-29',
   pool: new Set(['gcash', 'cash']),
@@ -42,6 +119,7 @@ const input = (overrides: Partial<DailyInput> = {}): DailyInput => ({
   lastCycleIncome: '2026-11-05',
   allowanceSince: null,
   every: 'monthly',
+  paydays: null,
   ...overrides,
 });
 
@@ -60,6 +138,10 @@ describe('dailyNumber', () => {
 
   test('twice a month on payday: 15 days left', () => {
     expect(dailyNumber(input({ today: '2026-12-15', lastCycleIncome: '2026-12-15', poolBalance: 750000, every: 'twice' }))).toMatchObject({ state: 'ok', daysLeft: 15, today: 50000 });
+  });
+
+  test('chosen paydays: paid on the 13th for the 15th, the money lasts until the 30th', () => {
+    expect(dailyNumber(input({ today: '2026-12-13', lastCycleIncome: '2026-12-13', poolBalance: 850000, every: 'twice', paydays: [15, 30] }))).toMatchObject({ state: 'ok', next: '2026-12-30', daysLeft: 17, today: 50000 });
   });
 
   describe("today's Entries", () => {

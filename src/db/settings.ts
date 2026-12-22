@@ -2,7 +2,7 @@ import { randomUUID } from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 // Small settings live in the database, not AsyncStorage, so a Backup holds them too.
-export type SettingKey = 'last_backup' | 'last_used_account' | 'cycle_kind' | 'cycle_category' | 'cycle_every' | 'allowance_since'
+export type SettingKey = 'last_backup' | 'last_used_account' | 'cycle_kind' | 'cycle_category' | 'cycle_every' | 'paydays' | 'allowance_since'
   | 'untracked_expense' | 'untracked_income' | 'quick_log' | 'setup_done' | 'name' | 'theme' | 'app_lock' | 'hide_balances'
   | 'install_id' | 'orbi_line' | 'orbi' | 'orbi_messages' | 'tour' | 'latest_version'
   | 'no_spend_days' | 'streak_best' | 'planets' | 'streak_cheered' | 'outfit' | 'streak_on_home' | 'reminder';

@@ -153,3 +153,5 @@ Tests cover:
 4. **Home hero:** today's number with all its states, and the month line.
 
 **2026-12-07:** the next allowance is now guessed from how often it comes (`cycle_every`: weekly, twice a month, monthly), not always one month after the last.
+
+**2026-12-22:** paydays can be chosen (`paydays`: "15,30", "10,25", "5,20", or one day for monthly; empty = same as last time). The next one is the first chosen payday more than 5 days after pay last came; a day the month doesn't have means its last day. Without chosen days, monthly pay on February's last day now counts as the 30th.
