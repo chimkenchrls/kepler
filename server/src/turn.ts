@@ -18,15 +18,31 @@ const result = (name: string, callId: string, text: string): Step => ({
 const unknownResult = (c: Call) => result(c.name, c.id, '{"error":"unknown function"}');
 const mood = (m: unknown): Mood => (MOODS.includes(m as Mood) ? (m as Mood) : 'happy');
 
+const withNumbers = (summary: Summary, message: string) => 'Numbers now (pesos): ' + JSON.stringify(summary) + '\n\n' + message;
+// The numbers are one line of JSON, then a blank line; anything after that is what the user typed.
+const OLD_NUMBERS = /^Numbers now \(pesos\): \{[^\n]*\}\n\n/;
+
+/** Earlier messages without their numbers: those are out of date, and sending them again makes long chats expensive. */
+function dropOldNumbers(history: Step[]): Step[] {
+  return history.map((step) => {
+    if (step?.type !== 'user_input' || !Array.isArray(step.content)) return step;
+    const content = (step.content as ({ text?: unknown } | null)[]).map((c) =>
+      typeof c?.text === 'string' ? { ...c, text: c.text.replace(OLD_NUMBERS, '') } : c);
+    return { ...step, content };
+  });
+}
+
 export async function chatTurn(model: Model, req: ChatRequest): Promise<Omit<ChatResponse, 'messages'>> {
   const fresh: Step[] = [];
   if (req.message) {
-    const text = 'Numbers now (pesos): ' + JSON.stringify(req.summary) + '\n\n' + req.message;
+    const text = withNumbers(req.summary, req.message);
     fresh.push({ type: 'user_input', content: [{ type: 'text', text }] });
   }
   for (const r of req.results ?? []) fresh.push(result(r.name, r.callId, JSON.stringify(r.result)));
 
-  let input = [...(req.history as Step[]), ...fresh];
+  // Answering a look-up sends no new message, so the numbers already in the history are still the current ones.
+  const history = req.history as Step[];
+  let input = [...(req.message ? dropOldNumbers(history) : history), ...fresh];
   for (let attempt = 0; ; attempt++) {
     const { steps } = await model({ input, system: SYSTEM, tools: TOOLS });
     const next = [...input, ...steps];
@@ -69,7 +85,7 @@ export async function chatTurn(model: Model, req: ChatRequest): Promise<Omit<Cha
 }
 
 export async function homeLine(model: Model, summary: Summary): Promise<HomeLineResponse> {
-  const text = 'Numbers now (pesos): ' + JSON.stringify(summary) + '\n\nGive one short line for the Home screen about today, using reply.';
+  const text = withNumbers(summary, 'Give one short line for the Home screen about today, using reply.');
   const { steps } = await model({
     input: [{ type: 'user_input', content: [{ type: 'text', text }] }],
     system: SYSTEM,

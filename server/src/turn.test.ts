@@ -56,6 +56,50 @@ test('lookup calls are returned, and their results go back as function_result', 
   });
 });
 
+const texts = (input: Step[]) => input.filter((s) => s.type === 'user_input').map((s) => (s.content as { text: string }[])[0].text);
+const numbers = (s: Summary) => 'Numbers now (pesos): ' + JSON.stringify(s) + '\n\n';
+
+test('a new message drops the old numbers from earlier messages and keeps the words', async () => {
+  const later = { ...summary, date: '2026-12-06' };
+  const newest = { ...summary, date: '2026-12-07' };
+  const { model, inputs } = fake([call('c1', 'reply', { text: 'Hi', mood: 'happy' })]);
+  const typed = 'ulam 85\n\nload 50'; // a blank line of the user's own stays
+  const first = await chatTurn(model, { history: [], summary, message: typed });
+  const second = await chatTurn(model, { history: first.history, summary: later, message: 'two' });
+  await chatTurn(model, { history: second.history, summary: newest, message: 'three' });
+  assert.deepEqual(texts(inputs[1]), [typed, numbers(later) + 'two']);
+  assert.deepEqual(texts(inputs[2]), [typed, 'two', numbers(newest) + 'three']);
+  // only the user's messages change: the replies between them are sent back as they were
+  const others = (steps: unknown[]) => (steps as Step[]).filter((s) => s.type !== 'user_input');
+  assert.deepEqual(others(inputs[2]), others(second.history));
+});
+
+test('words that only look like the numbers stay', async () => {
+  const typed = 'Numbers now (pesos): 500\n\nright?';
+  const { model, inputs } = fake([call('c1', 'reply', { text: 'Hi', mood: 'happy' })]);
+  const first = await chatTurn(model, { history: [], summary, message: typed });
+  const second = await chatTurn(model, { history: first.history, summary, message: 'two' });
+  await chatTurn(model, { history: second.history, summary, message: 'three' });
+  assert.equal(texts(inputs[2])[0], typed);
+});
+
+test('a look-up keeps the numbers of the message it is answering, and only those', async () => {
+  const args = { from: '2026-12-01', to: '2026-12-05' };
+  const first = await chatTurn(fake([call('c1', 'reply', { text: 'Hi', mood: 'happy' })]).model, { history: [], summary, message: 'one' });
+  const asked = await chatTurn(fake([call('f1', 'totals', args)]).model, { history: first.history, summary, message: 'two' });
+  const { model, inputs } = fake([call('c2', 'reply', { text: 'Done', mood: 'happy' })]);
+  await chatTurn(model, { history: asked.history, summary, results: [{ callId: 'f1', name: 'totals', result: [1] }] });
+  assert.deepEqual(texts(inputs[0]), ['one', numbers(summary) + 'two']);
+  assert.equal(inputs[0].at(-1)?.type, 'function_result');
+});
+
+test('odd history steps pass through untouched', async () => {
+  const odd = [null, { type: 'user_input' }, { type: 'user_input', content: 'hi' }, { type: 'user_input', content: [null, { type: 'image' }] }];
+  const { model, inputs } = fake([call('c1', 'reply', { text: 'Hi', mood: 'happy' })]);
+  await chatTurn(model, { history: odd, summary, message: 'x' });
+  assert.deepEqual(inputs[0].slice(0, -1), odd);
+});
+
 test('unknown function: model called twice', async () => {
   const { model, inputs } = fake([call('u1', 'nope', {})], [call('c2', 'reply', { text: 'ok', mood: 'happy' })]);
   const r = await chatTurn(model, { history: [], summary, message: 'x' });
