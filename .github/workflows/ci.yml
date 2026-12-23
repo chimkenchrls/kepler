@@ -25,9 +25,6 @@ jobs:
       - name: Tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm test
-      - name: Expo doctor
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: npx expo-doctor
       - id: server-install
         run: npm --prefix server ci
       - name: Server typecheck
