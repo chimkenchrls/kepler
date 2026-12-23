@@ -1,7 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { currentBalance } from '../rules/balance';
-import { dailyNumber, type Daily } from '../rules/daily';
+import { dailyNumber, parsePaydays, type Daily, type PayEvery } from '../rules/daily';
 import { listAccounts } from './accounts';
 import { listEntries } from './entries';
 import { getSetting } from './settings';
@@ -19,9 +19,10 @@ export async function lastCycleIncome(db: SQLiteDatabase, categoryId: string, to
 
 /** Today's number, worked out fresh from the database on every call; nothing derived is stored. */
 export async function loadDaily(db: SQLiteDatabase, today: string): Promise<{ daily: Daily; kind: CycleKind }> {
-  const [kind, every, cycleSetting, allowanceSince, accounts, todays] = await Promise.all([
+  const [kind, everySetting, paydays, cycleSetting, allowanceSince, accounts, todays] = await Promise.all([
     getSetting(db, 'cycle_kind'),
     getSetting(db, 'cycle_every'),
+    getSetting(db, 'paydays'),
     getSetting(db, 'cycle_category'),
     getSetting(db, 'allowance_since'),
     listAccounts(db),
@@ -29,6 +30,7 @@ export async function loadDaily(db: SQLiteDatabase, today: string): Promise<{ da
   ]);
   const cycle = cycleSetting === null ? null : await db.getFirstAsync<{ id: string }>('SELECT id FROM categories WHERE id = ?', cycleSetting);
   const counted = accounts.filter((a) => a.archived === 0 && a.inDaily === 1);
+  const every: PayEvery = everySetting === 'weekly' || everySetting === 'twice' ? everySetting : 'monthly';
   const daily = dailyNumber({
     today,
     pool: new Set(counted.map((a) => a.id)),
@@ -37,7 +39,8 @@ export async function loadDaily(db: SQLiteDatabase, today: string): Promise<{ da
     cycleCategoryId: cycle?.id ?? null,
     lastCycleIncome: cycle ? await lastCycleIncome(db, cycle.id, today) : null,
     allowanceSince,
-    every: every === 'weekly' || every === 'twice' ? every : 'monthly',
+    every,
+    paydays: parsePaydays(paydays, every),
   });
   return { daily, kind: kind === 'salary' ? 'salary' : 'allowance' };
 }

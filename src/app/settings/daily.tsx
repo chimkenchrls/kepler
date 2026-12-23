@@ -9,7 +9,7 @@ import { Label, Surface, PRESSED } from '../../components/ui';
 import { type Category, listCategories } from '../../db/categories';
 import { type CycleKind, lastCycleIncome } from '../../db/daily';
 import { getSetting, type SettingKey, setSetting } from '../../db/settings';
-import type { PayEvery } from '../../rules/daily';
+import { ordinal, parsePaydays, type PayEvery, TWICE_PAYDAYS } from '../../rules/daily';
 import { shortDate, toLocalDate, today } from '../../rules/dates';
 import { fonts, radii, space, type Theme } from '../../theme';
 import { useStyles, useTheme } from '../../prefs';
@@ -17,6 +17,8 @@ import { useStyles, useTheme } from '../../prefs';
 const KINDS: [CycleKind, string][] = [['allowance', 'Allowance'], ['salary', 'Salary']];
 
 const EVERY: [PayEvery, string][] = [['weekly', 'Weekly'], ['twice', 'Twice a month'], ['monthly', 'Monthly']];
+
+const MONTH_DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 
 /** Settings → Safe to spend: what kind of money starts a cycle, which Income Category it is, and when it last came. */
 export default function DailySettings() {
@@ -26,6 +28,8 @@ export default function DailySettings() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [kind, setKind] = useState<CycleKind>('allowance');
   const [every, setEvery] = useState<PayEvery>('monthly');
+  const [paydays, setPaydays] = useState<string | null>(null); // as saved; '' or null is Same as last time
+  const [pickingDay, setPickingDay] = useState(false);
   const [cycle, setCycle] = useState<string | null>(null);
   const [since, setSince] = useState<string | null>(null);
   const [logged, setLogged] = useState<{ cycle: string; date: string | null } | null>(null);
@@ -34,13 +38,14 @@ export default function DailySettings() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([listCategories(db, 'income'), getSetting(db, 'cycle_kind'), getSetting(db, 'cycle_category'), getSetting(db, 'allowance_since'), getSetting(db, 'cycle_every')]).then(
-      ([income, k, c, s, e]) => {
+    Promise.all([listCategories(db, 'income'), getSetting(db, 'cycle_kind'), getSetting(db, 'cycle_category'), getSetting(db, 'allowance_since'), getSetting(db, 'cycle_every'), getSetting(db, 'paydays')]).then(
+      ([income, k, c, s, e, p]) => {
         setCategories(income.filter((i) => !i.archived));
         setKind(k === 'salary' ? 'salary' : 'allowance');
         setCycle(c);
         setSince(s);
         setEvery(e === 'weekly' || e === 'twice' ? e : 'monthly');
+        setPaydays(p);
       },
     );
   }, [db]);
@@ -68,6 +73,13 @@ export default function DailySettings() {
     save(named ? { cycle_kind: k, cycle_category: named.id } : { cycle_kind: k });
   }
 
+  function choosePaydays(value: string) {
+    setPaydays(value);
+    setPickingDay(false);
+    save({ paydays: value });
+  }
+  const chosen = parsePaydays(paydays, every);
+
   const word = kind; // lower case: "allowance" / "salary"
   const kindName = KINDS.find(([k]) => k === kind)![1];
   const cycleName = categories.find((c) => c.id === cycle)?.name;
@@ -87,10 +99,33 @@ export default function DailySettings() {
         <Label>How often it comes</Label>
         <Chips>
           {EVERY.map(([e, name]) => (
-            <Chip key={e} label={name} selected={every === e} onPress={() => { setEvery(e); save({ cycle_every: e }); }} />
+            <Chip key={e} label={name} selected={every === e} onPress={() => { setEvery(e); setPickingDay(false); save({ cycle_every: e }); }} />
           ))}
         </Chips>
       </Surface>
+
+      {every !== 'weekly' && (
+        <Surface style={styles.section}>
+          <Label>Paydays</Label>
+          <Chips>
+            <Chip label="Same as last time" selected={chosen === null} onPress={() => choosePaydays('')} />
+            {every === 'twice' && TWICE_PAYDAYS.map((pair) => (
+              <Chip key={pair.join()} label={pair.join(' & ')} selected={chosen === pair} onPress={() => choosePaydays(pair.join(','))} />
+            ))}
+            {every === 'monthly' && (
+              <Chip label={chosen ? `Every ${ordinal(chosen[0])}` : 'Pick a day'} selected={chosen !== null} onPress={() => setPickingDay(!pickingDay)} />
+            )}
+          </Chips>
+          {every === 'monthly' && pickingDay && (
+            <Chips>
+              {MONTH_DAYS.map((day) => (
+                <Chip key={day} label={String(day)} selected={chosen?.[0] === day} onPress={() => choosePaydays(String(day))} />
+              ))}
+            </Chips>
+          )}
+          {chosen && <Text style={t.type.bodySmall}>Paid a few days early or late? Safe to spend still counts to the next payday. In a short month, a day it doesn&apos;t have means the last day.</Text>}
+        </Surface>
+      )}
 
       <Surface style={styles.section}>
         <Label>Which Income starts a new cycle</Label>

@@ -58,6 +58,8 @@ See `CLAUDE.md` for the phase list and the current phase.
 
 - **Smart 9 PM reminder** (2026-12-12): the 9 PM reminder only comes on days with no Entry and no "I spent nothing today", says "Keep your N-day streak", and opens Home. Kepler schedules the next 7 nights and redoes them on open and whenever it goes to the background. Bill reminders still wait for Google Play; budget warnings aren't needed because Safe to spend changes as you log. Full design: `docs/superpowers/specs/2026-12-12-smart-reminder-design.md`.
 
+- **Paydays** (2026-12-22): Settings → Safe to spend lets people paid twice a month (15 & 30, 10 & 25, 5 & 20) or monthly (any day) pick their paydays; setup doesn't ask. The next payday is the first chosen one more than 5 days after pay last came, so early or late pay doesn't move it. "Same as last time" stays the default. Treating pay on the 13th or 14th as the 15th automatically was turned down: wrong for people really paid then. Plan: `docs/superpowers/plans/2026-12-22-kepler-1.0.3.md`.
+
 - **New logo** (2026-12-07): "Swing", picked from four mockups (https://claude.ai/artifact/AaEdY3TFLyBj4V6vDyZqmt). Same orbit, sun and planet, but the orbit is thick by the sun and thin on the far side, so it reads at small sizes. Source: `assets/logo.svg`; the app draws it in `src/components/Logo.tsx`.
 
 - **Landing page address** (2026-12-07): https://keplerph.vercel.app, on Vercel's free plan (personal, non-commercial use only, so it needs a paid plan or another host before Orbi is paid). `kepler.vercel.app` was taken. The APK stays in GitHub Releases. Deploy: `npx vercel@latest deploy --prod --cwd site --project kepler`.
